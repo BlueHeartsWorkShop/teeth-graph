@@ -1,0 +1,26 @@
+{
+  "name": "storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@blueheart0/teeth-graph": "workspace:*",
+    "@blueheart0/teeth-graph-react": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/react-vite": "11.0.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "storybook": "11.0.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,47 @@
+.tg {
+  color-scheme: light dark;
+  --tg-fg: light-dark(#171717, #f5f5f5);
+  --tg-bg: light-dark(#fff, #151515);
+  --tg-axis: currentcolor;
+  --tg-missing: light-dark(#a12832, #ff9b9d);
+  --tg-primary: light-dark(#16576c, #9ddded);
+  --tg-hover-bg: light-dark(#dbeafe, #243b58);
+  --tg-focus-ring: light-dark(#164bad, #a7c7ff);
+  --tg-font-family: ui-monospace, monospace;
+  vertical-align: middle;
+}
+
+.tg--light {
+  color-scheme: light;
+}
+
+.tg--dark {
+  color-scheme: dark;
+}
+
+.tg__axes {
+  stroke: var(--tg-axis, currentcolor);
+}
+
+.tg__glyph[data-kind="primary"] {
+  fill: var(--tg-primary, currentcolor);
+}
+
+.tg__glyph[data-kind="missing"] {
+  fill: var(--tg-missing, currentcolor);
+}
+
+.tg__target {
+  cursor: pointer;
+}
+
+.tg__target:hover,
+.tg__target:focus-visible {
+  fill: var(--tg-hover-bg, #dbeafe);
+}
+
+.tg__target:focus-visible {
+  outline: none;
+  stroke: var(--tg-focus-ring, #164bad);
+  stroke-width: 2px;
+}

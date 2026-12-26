@@ -1,0 +1,25 @@
+.sb-scheme {
+  color-scheme: light dark;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  background: light-dark(#fff, #151515);
+  color: light-dark(#171717, #f5f5f5);
+  font-family: system-ui, sans-serif;
+}
+
+.sb-scheme.tg--light {
+  color-scheme: light;
+}
+
+.sb-scheme.tg--dark {
+  color-scheme: dark;
+}
+
+/* `.tg` sets its own color-scheme, so the toolbar choice has to reach charts without an explicit theme class. */
+.sb-scheme.tg--light :where(.tg:not(.tg--light, .tg--dark)) {
+  color-scheme: light;
+}
+
+.sb-scheme.tg--dark :where(.tg:not(.tg--light, .tg--dark)) {
+  color-scheme: dark;
+}

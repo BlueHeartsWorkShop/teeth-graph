@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: light-dark(#f6f7f9, #0d0f12);
+  color: light-dark(#171717, #f5f5f5);
+}
+
+:root[data-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.5rem;
+}
+
+.panel {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid light-dark(#d9dde3, #2b3038);
+  border-radius: 0.75rem;
+  background: light-dark(#fff, #151515);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid light-dark(#d9dde3, #2b3038);
+  border-radius: 0.5rem;
+}
+
+button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid light-dark(#c3c9d2, #414854);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  border-color: light-dark(#164bad, #a7c7ff);
+  background: light-dark(#dbeafe, #243b58);
+}
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editor {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+/* Outline the clickable cells so that an empty chart still shows where to click. */
+.editor .tg__target:not(:focus-visible) {
+  stroke: color-mix(in srgb, currentcolor 18%, transparent);
+  stroke-width: 0.5px;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.compare figure {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.compare svg,
+.compare canvas {
+  max-width: 100%;
+}
+
+figcaption {
+  font-weight: 600;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+dd {
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  opacity: 0.6;
+}

@@ -1,0 +1,17 @@
+packages:
+  - packages/*
+  - apps/*
+minimumReleaseAgeExclude:
+  - "@storybook/addon-docs@11.0.5"
+  - "@storybook/builder-vite@11.0.5"
+  - "@storybook/react-vite@11.0.5"
+  - "@storybook/react@11.0.5"
+  - storybook@11.0.5
+  - "@stryker-mutator/api@10.2.0"
+  - "@stryker-mutator/core@10.2.0"
+  - "@stryker-mutator/instrumenter@10.2.0"
+  - "@stryker-mutator/util@10.2.0"
+  - "@stryker-mutator/vitest-runner@10.2.0"
+
+allowBuilds:
+  esbuild: true

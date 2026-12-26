@@ -1,0 +1,50 @@
+{
+  "name": "@blueheart0/teeth-graph-svelte",
+  "version": "0.1.0",
+  "description": "Dental charts and tooth numbering for Svelte.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "teeth-graph-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.svelte.js",
+      "node": "./dist/index.server.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": {
+      "teeth-graph-source": "./src/styles.css",
+      "default": "./dist/styles.css"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "README.md",
+    "README.ko.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && node scripts/build.mjs --check"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@blueheart0/teeth-graph": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^5.20.0"
+  },
+  "devDependencies": {
+    "svelte": "^5.61.0"
+  }
+}

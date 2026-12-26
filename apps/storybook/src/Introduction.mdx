@@ -1,0 +1,78 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# teeth-graph
+
+**EN** — Dental charts and tooth numbering for JavaScript: ISO 3950 (FDI) and ADA Universal conversion, range
+formatting, and SVG, HiDPI Canvas and text charts. These stories use the React package; the Vue, Svelte and
+Web Component packages share the same core.
+
+**KO** — JavaScript용 치아 차트와 치아 번호 라이브러리입니다. ISO 3950(FDI)과 ADA Universal 변환, 범위 서식,
+SVG·HiDPI Canvas·텍스트 차트를 제공합니다. 이 스토리는 React 패키지를 사용하며, Vue·Svelte·Web Component
+패키지도 같은 코어를 공유합니다.
+
+## Quick install · 설치
+
+| Target        | Command                                     |
+| ------------- | ------------------------------------------- |
+| Core          | `pnpm add @blueheart0/teeth-graph`          |
+| React         | `pnpm add @blueheart0/teeth-graph-react`    |
+| Vue           | `pnpm add @blueheart0/teeth-graph-vue`      |
+| Svelte        | `pnpm add @blueheart0/teeth-graph-svelte`   |
+| Web Component | `pnpm add @blueheart0/teeth-graph-wc`       |
+
+## Core
+
+```ts
+import { fdiToUniversal, formatToothRange } from "@blueheart0/teeth-graph";
+
+fdiToUniversal([11, 55]); // ["8", "A"]
+formatToothRange([11, 12, 13, 21]); // "#11-13,21"
+```
+
+## React
+
+```tsx
+import { TeethGraph } from "@blueheart0/teeth-graph-react";
+import "@blueheart0/teeth-graph-react/styles.css";
+
+<TeethGraph selected={[11, 21]} missing={[48]} />;
+```
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { TeethGraph } from "@blueheart0/teeth-graph-vue";
+import "@blueheart0/teeth-graph-vue/styles.css";
+</script>
+
+<template>
+  <TeethGraph :selected="[11, 21]" :missing="[48]" />
+</template>
+```
+
+## Svelte
+
+```svelte
+<script lang="ts">
+  import { TeethGraph } from "@blueheart0/teeth-graph-svelte";
+  import "@blueheart0/teeth-graph-svelte/styles.css";
+</script>
+
+<TeethGraph selected={[11, 21]} missing={[48]} />
+```
+
+## Web Component
+
+```ts
+import { defineTeethGraph } from "@blueheart0/teeth-graph-wc";
+import "@blueheart0/teeth-graph-wc/styles.css";
+
+defineTeethGraph();
+```
+
+```html
+<teeth-graph selected="11,21" missing="48"></teeth-graph>
+```
