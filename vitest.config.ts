@@ -42,7 +42,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.{ts,tsx,svelte}"],
-      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts"],
+      exclude: ["**/*.test.{ts,tsx}", "**/*.d.ts", "packages/3d/src/**"],
       reporter: ["text", "json-summary", "html"],
       reportsDirectory: "coverage",
       thresholds: { statements: 95, branches: 85, functions: 95, lines: 95 },

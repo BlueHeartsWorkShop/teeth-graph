@@ -1,15 +1,23 @@
 import {
+  type AnatomicalLayout,
+  CHART_THEMES,
+  type ChartTheme,
   type Dentition,
   type FdiTooth,
   formatToothRange,
   groupContiguousTeeth,
   isFdiTooth,
   isPrimaryTooth,
+  TOOTH_STATUS_COLORS,
+  type ToothStatus,
+  type ToothStatusMap,
 } from "@blueheartsworkshop/teeth-graph";
-import { FdiTeethGraph, UniversalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import dentalArchUrl from "@blueheartsworkshop/teeth-graph-3d/dental-arch.glb?url";
+import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+import { AnatomicalTeethGraph, FdiTeethGraph, UniversalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
 import { type CSSProperties, useEffect, useState } from "react";
 
-type EditMode = "select" | "missing";
+type EditMode = "select" | "missing" | Exclude<ToothStatus, "healthy" | "missing">;
 type Scheme = "system" | "light" | "dark";
 type ColorName = "--tg-fg" | "--tg-bg" | "--tg-missing" | "--tg-primary";
 type ChartStyle = CSSProperties & Partial<Record<ColorName, string>>;
@@ -17,15 +25,36 @@ type ChartStyle = CSSProperties & Partial<Record<ColorName, string>>;
 interface ChartState {
   selected: readonly FdiTooth[];
   missing: readonly FdiTooth[];
+  statuses: ToothStatusMap;
 }
 
-const EMPTY: ChartState = { selected: [], missing: [] };
+const EMPTY: ChartState = { selected: [], missing: [], statuses: {} };
+
+const INITIAL_DEMO: ChartState = {
+  selected: [11, 21],
+  missing: [18, 48],
+  statuses: {
+    16: "caries",
+    26: "crown",
+    36: "implant",
+    46: "filled",
+    22: "root-canal",
+  },
+};
 
 const COLOR_CONTROLS: ReadonlyArray<{ name: ColorName; light: string; dark: string }> = [
   { name: "--tg-fg", light: "#171717", dark: "#f5f5f5" },
   { name: "--tg-bg", light: "#ffffff", dark: "#151515" },
   { name: "--tg-missing", light: "#a12832", dark: "#ff9b9d" },
   { name: "--tg-primary", light: "#16576c", dark: "#9ddded" },
+];
+
+const STATUS_MODES: ReadonlyArray<{ id: Exclude<ToothStatus, "healthy" | "missing">; label: string }> = [
+  { id: "caries", label: "Caries" },
+  { id: "filled", label: "Filled" },
+  { id: "crown", label: "Crown" },
+  { id: "implant", label: "Implant" },
+  { id: "root-canal", label: "Root canal" },
 ];
 
 const MIXED_DENTITION: readonly FdiTooth[] = [
@@ -35,19 +64,34 @@ const MIXED_DENTITION: readonly FdiTooth[] = [
 
 const PRESETS: ReadonlyArray<{
   label: string;
-  /** Dentition the preset switches to. Without it, the current one is kept. */
   dentition?: Dentition;
-  teeth: (dentition: Dentition) => readonly FdiTooth[];
+  apply: (dentition: Dentition) => ChartState;
 }> = [
-  { label: "Wisdom teeth", dentition: "permanent", teeth: () => [18, 28, 38, 48] },
+  {
+    label: "Clinical case",
+    dentition: "permanent",
+    apply: () => INITIAL_DEMO,
+  },
+  {
+    label: "Wisdom teeth",
+    dentition: "permanent",
+    apply: () => ({ selected: [18, 28, 38, 48], missing: [], statuses: {} }),
+  },
   {
     label: "Upper anterior",
-    teeth: (dentition) => (dentition === "primary" ? [53, 52, 51, 61, 62, 63] : [13, 12, 11, 21, 22, 23]),
+    apply: (dentition) => ({
+      selected: dentition === "primary" ? [53, 52, 51, 61, 62, 63] : [13, 12, 11, 21, 22, 23],
+      missing: [],
+      statuses: {},
+    }),
   },
-  { label: "Mixed dentition", dentition: "permanent", teeth: () => MIXED_DENTITION },
+  {
+    label: "Mixed dentition",
+    dentition: "permanent",
+    apply: () => ({ selected: MIXED_DENTITION, missing: [], statuses: {} }),
+  },
 ];
 
-/** Empty cells report permanent teeth, so primary mode maps positions 1-5 to the matching primary tooth. */
 function resolveTooth(tooth: FdiTooth, dentition: Dentition): FdiTooth | undefined {
   if (dentition === "permanent" || isPrimaryTooth(tooth)) return tooth;
   const primary = tooth % 10 <= 5 ? tooth + 40 : undefined;
@@ -65,12 +109,16 @@ function without(teeth: readonly FdiTooth[], tooth: FdiTooth): FdiTooth[] {
 export function App() {
   const [dentition, setDentition] = useState<Dentition>("permanent");
   const [mode, setMode] = useState<EditMode>("select");
-  const [chart, setChart] = useState<ChartState>(EMPTY);
+  const [chart, setChart] = useState<ChartState>(INITIAL_DEMO);
+  const [theme, setTheme] = useState<ChartTheme>("clinical");
   const [scheme, setScheme] = useState<Scheme>("system");
+  const [anatomicalLayout, setAnatomicalLayout] = useState<AnatomicalLayout>("arch");
+  const [jawOpen, setJawOpen] = useState(0.28);
+  const [hovered3D, setHovered3D] = useState<FdiTooth | null>(null);
   const [colors, setColors] = useState<Partial<Record<ColorName, string>>>({});
   const [width, setWidth] = useState(480);
   const [height, setHeight] = useState(120);
-  const { selected, missing } = chart;
+  const { selected, missing, statuses } = chart;
 
   useEffect(() => {
     document.documentElement.dataset.scheme = scheme;
@@ -79,11 +127,36 @@ export function App() {
   function handleToothClick(clicked: FdiTooth) {
     const tooth = resolveTooth(clicked, dentition);
     if (tooth === undefined) return;
-    setChart((current) =>
-      mode === "select"
-        ? { selected: toggle(current.selected, tooth), missing: without(current.missing, tooth) }
-        : { selected: without(current.selected, tooth), missing: toggle(current.missing, tooth) },
-    );
+    setChart((current) => {
+      if (mode === "select") {
+        return {
+          ...current,
+          selected: toggle(current.selected, tooth),
+          missing: without(current.missing, tooth),
+        };
+      }
+      if (mode === "missing") {
+        const nextStatuses = { ...current.statuses };
+        delete nextStatuses[tooth];
+        return {
+          selected: without(current.selected, tooth),
+          missing: toggle(current.missing, tooth),
+          statuses: nextStatuses,
+        };
+      }
+      // Status brush toggle
+      const nextStatuses = { ...current.statuses };
+      if (nextStatuses[tooth] === mode) {
+        delete nextStatuses[tooth];
+      } else {
+        nextStatuses[tooth] = mode;
+      }
+      return {
+        selected: without(current.selected, tooth),
+        missing: without(current.missing, tooth),
+        statuses: nextStatuses,
+      };
+    });
   }
 
   function changeDentition(next: Dentition) {
@@ -91,29 +164,55 @@ export function App() {
     setChart(EMPTY);
   }
 
-  const themeClass = scheme === "system" ? undefined : `tg--${scheme}`;
+  const schemeClass = scheme === "system" ? undefined : `tg--${scheme}`;
   const style: ChartStyle = { ...colors };
-  const chartProps = { selected, missing, width, height, style, className: themeClass };
-  // Canvas reads its color when it is painted, so remount it when the theme changes.
-  const canvasKey = `${scheme}:${colors["--tg-fg"] ?? ""}`;
+  const chartProps = { selected, missing, theme, width, height, style, className: schemeClass };
+  const canvasKey = `${theme}:${scheme}:${colors["--tg-fg"] ?? ""}`;
 
   return (
     <main>
       <header>
         <h1>teeth-graph</h1>
-        <p>Click a cell to edit the chart. Teeth are stored as FDI (ISO 3950) codes.</p>
+        <p>
+          Interactive 2D Grid, 2D Anatomical Odontogram, and Blender 3D Dental Arch — all synchronized via FDI (ISO
+          3950) codes.
+        </p>
       </header>
+
+      <section className="panel" aria-label="Theme presets">
+        <div className="toolbar">
+          <fieldset>
+            <legend>Theme preset</legend>
+            {CHART_THEMES.map((item) => (
+              <button key={item.id} type="button" aria-pressed={theme === item.id} onClick={() => setTheme(item.id)}>
+                <span
+                  className="swatch"
+                  style={{ background: item.previewBg, borderColor: item.previewAccent }}
+                  aria-hidden="true"
+                />
+                {item.label}
+              </button>
+            ))}
+          </fieldset>
+        </div>
+      </section>
 
       <section className="panel" aria-label="Chart editor">
         <div className="toolbar">
           <fieldset>
-            <legend>Edit mode</legend>
+            <legend>Edit brush</legend>
             <button type="button" aria-pressed={mode === "select"} onClick={() => setMode("select")}>
               Select
             </button>
             <button type="button" aria-pressed={mode === "missing"} onClick={() => setMode("missing")}>
-              Mark missing
+              Missing (×)
             </button>
+            {STATUS_MODES.map((s) => (
+              <button key={s.id} type="button" aria-pressed={mode === s.id} onClick={() => setMode(s.id)}>
+                <span className="dot" style={{ background: TOOTH_STATUS_COLORS[s.id] }} aria-hidden="true" />
+                {s.label}
+              </button>
+            ))}
           </fieldset>
           <fieldset>
             <legend>Dentition</legend>
@@ -133,7 +232,7 @@ export function App() {
                 onClick={() => {
                   const next = preset.dentition ?? dentition;
                   setDentition(next);
-                  setChart({ selected: preset.teeth(next), missing: [] });
+                  setChart(preset.apply(next));
                 }}
               >
                 {preset.label}
@@ -149,6 +248,79 @@ export function App() {
         </div>
       </section>
 
+      <section className="visual-grid" aria-label="Anatomical 2D and Blender 3D views">
+        <article className="panel">
+          <div className="panel-head">
+            <h2>2D Anatomical Odontogram</h2>
+            <div className="inline-controls">
+              <button
+                type="button"
+                aria-pressed={anatomicalLayout === "arch"}
+                onClick={() => setAnatomicalLayout("arch")}
+              >
+                Arch
+              </button>
+              <button
+                type="button"
+                aria-pressed={anatomicalLayout === "linear"}
+                onClick={() => setAnatomicalLayout("linear")}
+              >
+                Linear
+              </button>
+            </div>
+          </div>
+          <div className="anatomical-wrap">
+            <AnatomicalTeethGraph
+              layout={anatomicalLayout}
+              dentition={dentition}
+              theme={theme}
+              selected={selected}
+              missing={missing}
+              statuses={statuses}
+              className={schemeClass}
+              style={style}
+              width="100%"
+              height={anatomicalLayout === "arch" ? 360 : 220}
+              onToothClick={handleToothClick}
+            />
+          </div>
+        </article>
+
+        <article className="panel">
+          <div className="panel-head">
+            <h2>3D Dental Arch (Blender GLB)</h2>
+            <div className="inline-controls">
+              <label>
+                Jaw {Math.round(jawOpen * 100)}%
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={jawOpen}
+                  onChange={(event) => setJawOpen(Number(event.target.value))}
+                />
+              </label>
+            </div>
+          </div>
+          <TeethGraph3D
+            modelUrl={dentalArchUrl}
+            dentition={dentition}
+            theme={theme}
+            selected={selected}
+            missing={missing}
+            statuses={statuses}
+            jawOpen={jawOpen}
+            height={360}
+            onToothClick={handleToothClick}
+            onToothHover={setHovered3D}
+          />
+          <p className="muted caption-note">
+            Drag to orbit · Scroll to zoom · Click any tooth {hovered3D !== null ? `· Hovering FDI #${hovered3D}` : ""}
+          </p>
+        </article>
+      </section>
+
       <section className="compare" aria-label="Renderer comparison">
         <figure className="panel">
           <figcaption>FDI SVG</figcaption>
@@ -160,7 +332,13 @@ export function App() {
         </figure>
         <figure className="panel">
           <figcaption>Universal text</figcaption>
-          <UniversalTeethGraph selected={selected} missing={missing} style={style} className={themeClass} />
+          <UniversalTeethGraph
+            selected={selected}
+            missing={missing}
+            theme={theme}
+            style={style}
+            className={schemeClass}
+          />
           {selected.length === 0 && <span className="muted">Nothing selected</span>}
         </figure>
       </section>
@@ -174,8 +352,8 @@ export function App() {
           <dd>{formatToothRange(selected, "UNIVERSAL") || "—"}</dd>
           <dt>Missing (FDI)</dt>
           <dd>{formatToothRange(missing, "FDI") || "—"}</dd>
-          <dt>Missing (Universal)</dt>
-          <dd>{formatToothRange(missing, "UNIVERSAL") || "—"}</dd>
+          <dt>Statuses</dt>
+          <dd>{Object.keys(statuses).length > 0 ? JSON.stringify(statuses) : "—"}</dd>
         </dl>
         <h3>groupContiguousTeeth(selected)</h3>
         <pre>{JSON.stringify(groupContiguousTeeth(selected))}</pre>
@@ -212,7 +390,7 @@ export function App() {
             </button>
           </fieldset>
           <fieldset>
-            <legend>Size</legend>
+            <legend>Grid size</legend>
             <label>
               Width {width}px
               <input

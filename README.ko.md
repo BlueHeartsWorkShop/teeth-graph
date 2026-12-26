@@ -2,7 +2,7 @@
 
 # 🦷 teeth-graph
 
-**React · Vue · Svelte · Web Component를 모두 지원하는 의존성 제로(Zero-dependency) 치아 차트 & 치아 번호(FDI · Universal) 라이브러리.**
+**React · Vue · Svelte · Web Component · Three.js 3D를 모두 지원하는 의존성 제로(Zero-dependency) 치아 차트 · 2D 해부학적 오돈토그램 · 치아 번호(FDI · Universal) 라이브러리.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/BlueHeartsWorkShop/teeth-graph/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/BlueHeartsWorkShop/teeth-graph/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/@blueheartsworkshop/teeth-graph?style=flat-square&color=0f766e&label=npm)](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph)
@@ -21,7 +21,7 @@
 
 <img src="./docs/media/demo.gif" alt="teeth-graph 인터랙티브 치아 차트 시연" width="880" />
 
-<sub>인터랙티브 치아 차트 시연: 프리셋 적용, 치아 개별 선택, 결손치(×) 마킹, 혼합치열, HiDPI Canvas·Universal 범위 실시간 동기화 및 다크 모드 전환.</sub>
+<sub>인터랙티브 2D 해부학적 오돈토그램 + Blender 3D 치아 아치 시연: 아치·리니어 레이아웃 전환, 턱 개폐·회전·클릭 선택, 치아 임상 상태 컬러링 및 5종 빌트인 테마 전환.</sub>
 
 </div>
 
@@ -31,22 +31,30 @@
 
 치과 EMR·차팅 UI·환자 포털을 만들다 보면 매번 같은 난관에 부딪힙니다. FDI와 ADA Universal 번호 변환, 영구치와 유치가 섞인 혼합치열, 중앙선(midline)에서 끊어지는 범위 표기, 고해상도(HiDPI) 캔버스 출력, 그리고 키보드 접근성까지 — **`teeth-graph`는 이 모든 요구사항을 런타임 의존성 0개의 코어와 4대 프레임워크 공식 어댑터로 한 번에 해결합니다.**
 
-| 항목                       | 제공 기능                                                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **52개 치아 번호 변환**    | 영구치 32개 + 유치 20개 전체의 ISO 3950(FDI) ↔ ADA Universal 무손실 변환 및 엄격한 TypeScript 타입 가드.                           |
-| **혼합치열 & 결손치(`×`)** | 상·하악 영구치/유치 4개 해부학적 치열, 유치 전용 컬러 구분, 결손치 `×` 표시, 중앙선 기준 범위 포맷팅(`#11-13,21` / `#6-8,9`).      |
-| **3종 렌더러**             | 클릭·키보드(`Enter`/`Space`) 인터랙티브 **SVG**, `ResizeObserver` 대응 **HiDPI Canvas**, 컴팩트한 **Universal 범위 텍스트**.       |
-| **멀티 프레임워크**        | **Core (Vanilla JS/TS)**, **React 18+**, **Vue 3.5+**, **Svelte 5.20+**, **Web Component (`<teeth-graph>`)** 공식 지원 (ESM 전용). |
-| **테마 & 다크 모드**       | CSS 사용자 정의 속성(`--tg-*`) 기반 커스터마이징과 자동 시스템 다크 모드 또는 `tg--light` / `tg--dark` 강제 전환.                  |
-| **프로덕션급 품질 검증**   | 라인 커버리지 **99.4%**, Stryker 뮤테이션 **86.5%**, Playwright + `axe-core` WCAG 접근성 자동 검사, `publint`·`attw` 통과.         |
+| 항목                            | 제공 기능                                                                                                                                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **52개 치아 번호 변환**         | 영구치 32개 + 유치 20개 전체의 ISO 3950(FDI) ↔ ADA Universal 무손실 변환 및 엄격한 TypeScript 타입 가드.                                                                                                    |
+| **혼합치열 & 결손치(`×`)**      | 상·하악 영구치/유치 4개 해부학적 치열, 유치 전용 컬러 구분, 결손치 `×` 표시, 중앙선 기준 범위 포맷팅(`#11-13,21` / `#6-8,9`).                                                                               |
+| **2D 해부학적 오돈토그램**      | 말굽형 **`arch`** 및 치관+치근 **`linear`** SVG 레이아웃(`AnatomicalTeethGraph` + `buildAnatomicalChart`), 영구치 32개·유치 20개, 상태 컬러링, 키보드·`axe-core` 접근성 지원.                               |
+| **3D 치아 아치 (Blender GLB)**  | `@blueheartsworkshop/teeth-graph-3d`는 클린룸 MIT 자작 52개 치아·잇몸·턱 개폐 피벗 GLB(`dental-arch.glb`)와 Three.js 뷰어(`createTeethGraph3D` / `TeethGraph3D`)를 제공하며 2D FDI 상태와 실시간 동기화.    |
+| **5종 테마 프리셋 & 임상 상태** | 5종 빌트인 테마(`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`) 및 6종 치아 상태(`caries`, `filled`, `crown`, `implant`, `root-canal`, `missing`) 컬러링과 CSS 변수(`--tg-*`) 커스터마이징. |
+| **3종 클래식 렌더러**           | 클릭·키보드(`Enter`/`Space`) 인터랙티브 **SVG**, `ResizeObserver` 대응 **HiDPI Canvas**, 컴팩트한 **Universal 범위 텍스트**.                                                                                |
+| **멀티 프레임워크**             | **Core (Vanilla JS/TS)**, **React 18+**, **Vue 3.5+**, **Svelte 5.20+**, **Web Component (`<teeth-graph>`)**, **3D (Three.js)** 공식 지원 (ESM 전용).                                                       |
+| **프로덕션급 품질 검증**        | 라인 커버리지 **99.4%**, Stryker 뮤테이션 **86.5%**, Playwright + `axe-core` WCAG 접근성 및 WebGL 브라우저 자동 검사, `publint`·`attw` 통과.                                                                |
 
 ---
 
 ## 스크린샷
 
-|                        라이트 모드 (Light Mode)                         |                        다크 모드 (Dark Mode)                         |
-| :---------------------------------------------------------------------: | :------------------------------------------------------------------: |
-| <img src="./docs/media/demo-light.png" alt="teeth-graph 라이트 모드" /> | <img src="./docs/media/demo-dark.png" alt="teeth-graph 다크 모드" /> |
+|                               Clinical 라이트 — 2D 아치 + 3D (`clinical`)                               |                              Radiology 다크 — 2D 아치 + 3D (`radiology`)                              |
+| :-----------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
+| <img src="./docs/media/demo-light.png" alt="Clinical 라이트 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> | <img src="./docs/media/demo-dark.png" alt="Radiology 다크 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> |
+
+<div align="center">
+<img src="./docs/media/demo-linear-theme.png" alt="Pediatric 테마: 2D 리니어 해부학적 레이아웃과 3D 치아 아치" width="760" />
+<br />
+<sub><b>소아 파스텔 테마 (<code>pediatric</code>)</b> — 치관·치근이 표현된 2D 리니어 해부학적 레이아웃과 3D 치아 아치 실시간 동기화.</sub>
+</div>
 
 ---
 
@@ -68,7 +76,10 @@ pnpm add @blueheartsworkshop/teeth-graph-svelte
 # Web Component (<teeth-graph>)
 pnpm add @blueheartsworkshop/teeth-graph-wc
 
-# 코어만 사용 (프레임워크 없는 번호 변환·범위·그리드·HiDPI Canvas)
+# 3D 치아 아치 뷰어 (Three.js + 선택적 React 래퍼)
+pnpm add @blueheartsworkshop/teeth-graph-3d three
+
+# 코어만 사용 (프레임워크 없는 번호 변환·범위·그리드·테마·HiDPI Canvas)
 pnpm add @blueheartsworkshop/teeth-graph
 ```
 
@@ -78,13 +89,14 @@ pnpm add @blueheartsworkshop/teeth-graph
 
 ## 패키지 구성
 
-| 패키지                                                        | 대상            | 주요 내용                                                                                      |
-| ------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| [`@blueheartsworkshop/teeth-graph`](./packages/core)          | Vanilla JS / TS | 의존성 제로 번호 변환, 연속 치아 그룹화·범위 포맷팅, 320×80 그리드 좌표 및 HiDPI Canvas 렌더러 |
-| [`@blueheartsworkshop/teeth-graph-react`](./packages/react)   | React 18+       | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` + 코어 재내보내기                         |
-| [`@blueheartsworkshop/teeth-graph-vue`](./packages/vue)       | Vue 3.5+        | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` (`@tooth-click`) + 코어 재내보내기        |
-| [`@blueheartsworkshop/teeth-graph-svelte`](./packages/svelte) | Svelte 5.20+    | Runes 네이티브 `TeethGraph` + 코어 재내보내기                                                  |
-| [`@blueheartsworkshop/teeth-graph-wc`](./packages/wc)         | Web Platform    | `<teeth-graph>` 커스텀 엘리먼트 (`defineTeethGraph`, `tooth-click` 이벤트) + 코어 재내보내기   |
+| 패키지                                                        | 대상                | 주요 내용                                                                                                                 |
+| ------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [`@blueheartsworkshop/teeth-graph`](./packages/core)          | Vanilla JS / TS     | 의존성 제로 번호 변환, 연속 치아 그룹화·범위 포맷팅, 320×80 그리드, 2D 해부학적 레이아웃, 5종 테마 프리셋 및 HiDPI Canvas |
+| [`@blueheartsworkshop/teeth-graph-react`](./packages/react)   | React 18+           | `TeethGraph`, `AnatomicalTeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` + 코어 재내보내기                            |
+| [`@blueheartsworkshop/teeth-graph-vue`](./packages/vue)       | Vue 3.5+            | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` (`@tooth-click`) + 코어 재내보내기                                   |
+| [`@blueheartsworkshop/teeth-graph-svelte`](./packages/svelte) | Svelte 5.20+        | Runes 네이티브 `TeethGraph` + 코어 재내보내기                                                                             |
+| [`@blueheartsworkshop/teeth-graph-wc`](./packages/wc)         | Web Platform        | `<teeth-graph>` 커스텀 엘리먼트 (`defineTeethGraph`, `tooth-click` 이벤트) + 코어 재내보내기                              |
+| [`@blueheartsworkshop/teeth-graph-3d`](./packages/3d)         | Three.js / React 18 | 인터랙티브 3D 치아 아치 뷰어 (`createTeethGraph3D`, `TeethGraph3D`) + MIT 절차적 52개 치아 Blender GLB                    |
 
 ---
 
@@ -123,6 +135,87 @@ export function DentalChart() {
   return <TeethGraph selected={selected} missing={[48]} onToothClick={toggle} />;
 }
 ```
+
+### 2D 해부학적 오돈토그램 (React)
+
+```tsx
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import type { FdiTooth, ToothStatusMap } from "@blueheartsworkshop/teeth-graph";
+import { useState } from "react";
+
+const statuses: ToothStatusMap = {
+  16: "caries",
+  22: "root-canal",
+  26: "crown",
+  36: "implant",
+  46: "filled",
+};
+
+export function Odontogram() {
+  const [selected, setSelected] = useState<FdiTooth[]>([11, 21]);
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]));
+
+  return (
+    <AnatomicalTeethGraph
+      layout="arch"
+      dentition="permanent"
+      theme="clinical"
+      selected={selected}
+      missing={[18, 48]}
+      statuses={statuses}
+      onToothClick={toggle}
+    />
+  );
+}
+```
+
+### 3D 치아 아치 (`@blueheartsworkshop/teeth-graph-3d`)
+
+Blender `bpy` 스크립트([`packages/3d/scripts/generate-dental-arch.py`](./packages/3d/scripts/generate-dental-arch.py))로 절차적 생성한 클린룸 MIT 52개 치아·상하악 잇몸·턱 개폐 피벗 GLB(`dental-arch.glb`)와 Three.js 뷰어를 포함합니다. FDI 선택·임상 상태 컬러·턱 개폐(`jawOpen`)·마우스 회전/확대/클릭 피킹·테마를 2D 차트와 실시간 동기화합니다.
+
+```tsx
+// React 래퍼 (@blueheartsworkshop/teeth-graph-3d/react)
+import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+
+export function DentalArch3D() {
+  return (
+    <TeethGraph3D
+      selected={[11, 21]}
+      missing={[18, 48]}
+      statuses={{ 16: "caries", 26: "crown", 36: "implant", 46: "filled" }}
+      theme="clinical"
+      jawOpen={0.28}
+      height={360}
+      onToothClick={(tooth) => console.log("클릭한 FDI 치아:", tooth)}
+    />
+  );
+}
+```
+
+<details>
+<summary><b>Vanilla Three.js (<code>createTeethGraph3D</code>)</b></summary>
+
+```ts
+import { createTeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d";
+
+const viewer = createTeethGraph3D(document.getElementById("arch-3d")!, {
+  selected: [11, 21],
+  missing: [18, 48],
+  statuses: { 16: "caries", 26: "crown" },
+  theme: "radiology",
+  jawOpen: 0.3,
+  onToothClick: (tooth) => console.log("클릭한 FDI 치아:", tooth),
+});
+
+// 상태 실시간 갱신 및 정리
+viewer.setState({ jawOpen: 0.6, theme: "pediatric" });
+// viewer.resetCamera();
+// viewer.dispose();
+```
+
+</details>
 
 <details>
 <summary><b>Vue 3.5+</b></summary>
@@ -179,14 +272,16 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 ### 차트 옵션
 
-| 옵션                       | 타입                   | 기본값                | 비고                                            |
-| -------------------------- | ---------------------- | --------------------- | ----------------------------------------------- |
-| `notation`                 | `"FDI" \| "UNIVERSAL"` | `"FDI"`               | 표시 방식 전용. 입력은 항상 FDI 코드입니다.     |
-| `renderer`                 | `"svg" \| "canvas"`    | `"svg"`               | Canvas 차트는 클릭할 수 없는 읽기 전용입니다.   |
-| `selected`, `missing`      | `readonly FdiTooth[]`  | `[]`                  | 결손치는 `×`로 표시합니다.                      |
-| `width`, `height`          | `number` (CSS 픽셀)    | `160`, `40`           | Universal 텍스트는 내용 크기에 맞춰집니다.      |
-| `foreground`, `background` | CSS 색상               | `--tg-fg`, `--tg-bg`  | 인라인 색상 덮어쓰기.                           |
-| `ariaLabel`                | `string`               | 차트 상태로 자동 생성 | Web Component는 `aria-label` 속성을 사용합니다. |
+| 옵션                       | 타입                   | 기본값                | 비고                                                                                                    |
+| -------------------------- | ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------- |
+| `notation`                 | `"FDI" \| "UNIVERSAL"` | `"FDI"`               | 표시 방식 전용. 입력은 항상 FDI 코드입니다.                                                             |
+| `renderer`                 | `"svg" \| "canvas"`    | `"svg"`               | Canvas 차트는 클릭할 수 없는 읽기 전용입니다.                                                           |
+| `selected`, `missing`      | `readonly FdiTooth[]`  | `[]`                  | 결손치는 `×`로 표시합니다.                                                                              |
+| `width`, `height`          | `number` (CSS 픽셀)    | `160`, `40`           | Universal 텍스트는 내용 크기에 맞춰집니다.                                                              |
+| `foreground`, `background` | CSS 색상               | `--tg-fg`, `--tg-bg`  | 인라인 색상 덮어쓰기.                                                                                   |
+| `theme`                    | `ChartTheme`           | `"default"`           | 5종 빌트인 프리셋(`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`) 및 `default`.         |
+| `statuses`                 | `ToothStatusMap`       | `{}`                  | 2D 해부학적·3D 뷰의 임상 상태 컬러 맵(`caries`, `filled`, `crown`, `implant`, `root-canal`, `missing`). |
+| `ariaLabel`                | `string`               | 차트 상태로 자동 생성 | Web Component는 `aria-label` 속성을 사용합니다.                                                         |
 
 ### 프레임워크별 차이
 
@@ -199,19 +294,31 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 ### 코어 함수
 
-| Export                                                  | 설명                                                    |
-| ------------------------------------------------------- | ------------------------------------------------------- |
-| `fdiToUniversal`, `universalToFdi`                      | 코드 하나 또는 배열을 상호 변환합니다.                  |
-| `isFdiTooth`, `isUniversalTooth`, `isPrimaryTooth`      | 런타임·TypeScript 타입 가드.                            |
-| `getToothQuadrant`                                      | 영구치·유치의 사분면(`1`–`4`)을 반환합니다.             |
-| `groupContiguousTeeth(teeth, options)`                  | 각 치열에서 인접한 치아를 연속 그룹으로 묶습니다.       |
-| `formatToothRange(teeth, notation)`                     | 중앙선에서 나눈 범위 문자열(`#11-13,21`)을 생성합니다.  |
-| `describeTeethGraph(state)`                             | 스크린 리더용 영어 접근성 설명을 생성합니다.            |
-| `buildFdiGridCells`, `getToothAtPoint`                  | 320 × 80 좌표계 배치 및 히트 테스트.                    |
-| `renderFdiCanvas`, `observeFdiCanvas`                   | HiDPI Canvas 1회 그리기 또는 리사이즈 자동 다시 그리기. |
-| `DENTAL_ARCHES`, `FDI_TO_UNIVERSAL`, `UNIVERSAL_TO_FDI` | 정적 번호표 상수.                                       |
+| Export                                                     | 설명                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------- |
+| `fdiToUniversal`, `universalToFdi`                         | 코드 하나 또는 배열을 상호 변환합니다.                        |
+| `isFdiTooth`, `isUniversalTooth`, `isPrimaryTooth`         | 런타임·TypeScript 타입 가드.                                  |
+| `getToothQuadrant`                                         | 영구치·유치의 사분면(`1`–`4`)을 반환합니다.                   |
+| `groupContiguousTeeth(teeth, options)`                     | 각 치열에서 인접한 치아를 연속 그룹으로 묶습니다.             |
+| `formatToothRange(teeth, notation)`                        | 중앙선에서 나눈 범위 문자열(`#11-13,21`)을 생성합니다.        |
+| `describeTeethGraph(state)`                                | 스크린 리더용 영어 접근성 설명을 생성합니다.                  |
+| `buildFdiGridCells`, `getToothAtPoint`                     | 320 × 80 좌표계 배치 및 히트 테스트.                          |
+| `renderFdiCanvas`, `observeFdiCanvas`                      | HiDPI Canvas 1회 그리기 또는 리사이즈 자동 다시 그리기.       |
+| `buildAnatomicalChart(options)`                            | 2D `arch` / `linear` 치관·디테일·잇몸 SVG 경로를 생성합니다.  |
+| `CHART_THEMES`, `TOOTH_STATUS_COLORS`, `getThemeClassName` | 5종 빌트인 테마 프리셋, 치아 상태 컬러 팔레트 및 클래스 헬퍼. |
+| `DENTAL_ARCHES`, `FDI_TO_UNIVERSAL`, `UNIVERSAL_TO_FDI`    | 정적 번호표 상수.                                             |
 
-### 테마 커스터마이징
+### 테마 프리셋 및 커스터마이징
+
+`TeethGraph`, `AnatomicalTeethGraph`, `TeethGraph3D`에 `theme` prop(`"clinical" | "radiology" | "pediatric" | "high-contrast" | "paper"`)을 전달하거나 `getThemeClassName(theme)`(`tg--theme-<name>`) 클래스를 직접 적용할 수 있습니다.
+
+| 테마            | 스타일         | 추천 용도                    |
+| --------------- | -------------- | ---------------------------- |
+| `clinical`      | 쿨 메디컬 블루 | 주간 치과 EMR·진료 차팅      |
+| `radiology`     | 다크 PACS      | X-ray·CBCT 판독 다크룸 환경  |
+| `pediatric`     | 웜 파스텔      | 소아·혼합치열 환자 상담 화면 |
+| `high-contrast` | 고대비 블랙    | WCAG 고대비 접근성 환경      |
+| `paper`         | 웜 프린트 잉크 | 인쇄·PDF 진료 리포트         |
 
 스타일시트가 `.tg`에 CSS 변수를 정의하므로 차트 요소 선택자에서 덮어쓰면 즉시 반영됩니다(`tg--light` / `tg--dark` 클래스로 색 구성표 강제 가능):
 
@@ -242,8 +349,8 @@ pnpm lint                 # Biome 린트·포맷 검사
 pnpm typecheck            # 전 워크스페이스 TypeScript 검사
 pnpm test:coverage        # 단위 + Playwright 브라우저 + axe-core 접근성 테스트 (88 tests, 99.4%)
 pnpm test:mutation:core   # Stryker 뮤테이션 테스트 (86.5%)
-pnpm build                # 5개 ESM 패키지 빌드
-pnpm check:packages       # publint + are-the-types-wrong + tarball 검증
+pnpm build                # 6개 ESM 패키지 빌드
+pnpm check:packages       # publint + are-the-types-wrong + tarball 검증 (6개 패키지)
 pnpm check:release        # 버전 및 변경 이력 일관성 검증
 ```
 

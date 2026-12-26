@@ -1,0 +1,62 @@
+{
+  "name": "@blueheartsworkshop/teeth-graph-3d",
+  "version": "0.1.0",
+  "description": "Interactive 3D dental arch viewer (Blender GLB + Three.js) synced with @blueheartsworkshop/teeth-graph FDI state.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/BlueHeartsWorkShop/teeth-graph#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueHeartsWorkShop/teeth-graph.git",
+    "directory": "packages/3d"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/teeth-graph/issues"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "teeth-graph-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "teeth-graph-source": "./src/react.tsx",
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./dental-arch.glb": "./assets/dental-arch.glb"
+  },
+  "files": [
+    "dist",
+    "src",
+    "assets",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "README.md",
+    "README.ko.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build:glb": "blender --background --python scripts/generate-dental-arch.py -- assets/dental-arch.glb",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@blueheartsworkshop/teeth-graph": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

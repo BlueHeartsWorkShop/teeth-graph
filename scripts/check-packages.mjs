@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const PACKAGES = ["core", "react", "vue", "svelte", "wc"];
+const PACKAGES = ["core", "react", "vue", "svelte", "wc", "3d"];
 const REQUIRED_FILES = ["README.md", "README.ko.md", "LICENSE"];
 
 const run = (command, args, cwd = root) => execFileSync(command, args, { cwd, stdio: "inherit" });
@@ -54,7 +54,16 @@ try {
       const tarball = join(destination, archive);
 
       run("pnpm", ["exec", "publint", "run", tarball, "--strict"]);
-      run("pnpm", ["exec", "attw", tarball, "--profile", "esm-only", "--exclude-entrypoints", "styles.css"]);
+      run("pnpm", [
+        "exec",
+        "attw",
+        tarball,
+        "--profile",
+        "esm-only",
+        "--exclude-entrypoints",
+        "styles.css",
+        "dental-arch.glb",
+      ]);
 
       run("tar", ["-xzf", tarball, "-C", extracted]);
       for (const problem of checkContents(join(extracted, "package"))) failures.push(`${name}: ${problem}`);

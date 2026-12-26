@@ -1,7 +1,7 @@
 // All packages release together: one version, noted in both changelogs.
 import { readFileSync } from "node:fs";
 
-const PACKAGES = ["core", "react", "vue", "svelte", "wc"];
+const PACKAGES = ["core", "react", "vue", "svelte", "wc", "3d"];
 const CHANGELOGS = ["CHANGELOG.md", "CHANGELOG.ko.md"];
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");

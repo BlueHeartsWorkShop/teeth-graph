@@ -9,6 +9,16 @@ export type Dentition = "permanent" | "primary";
 export type ChartRenderer = "svg" | "canvas";
 export type Quadrant = 1 | 2 | 3 | 4;
 
+export type ChartTheme = "default" | "clinical" | "radiology" | "pediatric" | "high-contrast" | "paper";
+
+export type ToothStatus = "healthy" | "caries" | "filled" | "crown" | "implant" | "root-canal" | "missing";
+
+export type ToothStatusMap = Partial<Record<FdiTooth, ToothStatus>>;
+
+export type ToothKind = "incisor" | "canine" | "premolar" | "molar";
+
+export type AnatomicalLayout = "arch" | "linear";
+
 export interface ToothGroupOptions {
   exactLength?: number;
   minLength?: number;
@@ -30,6 +40,7 @@ export interface FdiCanvasRenderOptions {
 export interface ChartOptions {
   notation?: DentalNotation | undefined;
   renderer?: ChartRenderer | undefined;
+  theme?: ChartTheme | undefined;
   selected?: readonly FdiTooth[] | undefined;
   missing?: readonly FdiTooth[] | undefined;
   width?: number | undefined;

@@ -134,3 +134,59 @@ pre {
 .muted {
   opacity: 0.6;
 }
+
+.swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.4rem;
+  border: 2px solid;
+  border-radius: 0.25rem;
+  vertical-align: -1px;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+.visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1rem;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.anatomical-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.caption-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+}

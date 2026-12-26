@@ -8,6 +8,16 @@
   --tg-hover-bg: light-dark(#dbeafe, #243b58);
   --tg-focus-ring: light-dark(#164bad, #a7c7ff);
   --tg-font-family: ui-monospace, monospace;
+  --tg-tooth-fill: light-dark(#faf8f3, #2b313a);
+  --tg-tooth-stroke: light-dark(#64748b, #94a3b8);
+  --tg-gum-stroke: light-dark(#f3c6cc, #5b343c);
+  --tg-selected-fill: light-dark(#2563eb, #3b82f6);
+  --tg-selected-stroke: light-dark(#1d4ed8, #93c5fd);
+  --tg-status-caries: #dc2626;
+  --tg-status-filled: #2563eb;
+  --tg-status-crown: #d97706;
+  --tg-status-implant: #7c3aed;
+  --tg-status-root-canal: #db2777;
   vertical-align: middle;
 }
 
@@ -17,6 +27,87 @@
 
 .tg--dark {
   color-scheme: dark;
+}
+
+/* Built-in Theme Presets */
+.tg--theme-clinical {
+  color-scheme: light;
+  --tg-fg: #0f2942;
+  --tg-bg: #f0f7ff;
+  --tg-axis: #0284c7;
+  --tg-missing: #be123c;
+  --tg-primary: #0d9488;
+  --tg-hover-bg: #bae6fd;
+  --tg-focus-ring: #0369a1;
+  --tg-tooth-fill: #ffffff;
+  --tg-tooth-stroke: #38bdf8;
+  --tg-gum-stroke: #cbd5e1;
+  --tg-selected-fill: #0284c7;
+  --tg-selected-stroke: #0369a1;
+}
+
+.tg--theme-radiology {
+  color-scheme: dark;
+  --tg-fg: #e2f1ff;
+  --tg-bg: #090f18;
+  --tg-axis: #38bdf8;
+  --tg-missing: #fb7185;
+  --tg-primary: #2dd4bf;
+  --tg-hover-bg: #16304c;
+  --tg-focus-ring: #7dd3fc;
+  --tg-tooth-fill: #172436;
+  --tg-tooth-stroke: #38bdf8;
+  --tg-gum-stroke: #1e293b;
+  --tg-selected-fill: #0ea5e9;
+  --tg-selected-stroke: #bae6fd;
+}
+
+.tg--theme-pediatric {
+  color-scheme: light;
+  --tg-fg: #3b2f2f;
+  --tg-bg: #fffaf2;
+  --tg-axis: #fb923c;
+  --tg-missing: #e11d48;
+  --tg-primary: #0ea5e9;
+  --tg-hover-bg: #fed7aa;
+  --tg-focus-ring: #ea580c;
+  --tg-tooth-fill: #fffefb;
+  --tg-tooth-stroke: #f59e0b;
+  --tg-gum-stroke: #fecdd3;
+  --tg-selected-fill: #f97316;
+  --tg-selected-stroke: #c2410c;
+}
+
+.tg--theme-high-contrast {
+  color-scheme: dark;
+  --tg-fg: #ffffff;
+  --tg-bg: #000000;
+  --tg-axis: #fde047;
+  --tg-missing: #ff4d6d;
+  --tg-primary: #22d3ee;
+  --tg-hover-bg: #333300;
+  --tg-focus-ring: #fde047;
+  --tg-tooth-fill: #111111;
+  --tg-tooth-stroke: #ffffff;
+  --tg-gum-stroke: #52525b;
+  --tg-selected-fill: #fde047;
+  --tg-selected-stroke: #ffffff;
+}
+
+.tg--theme-paper {
+  color-scheme: light;
+  --tg-fg: #1c1917;
+  --tg-bg: #faf8f3;
+  --tg-axis: #57534e;
+  --tg-missing: #991b1b;
+  --tg-primary: #3f6212;
+  --tg-hover-bg: #e7e5e4;
+  --tg-focus-ring: #292524;
+  --tg-tooth-fill: #ffffff;
+  --tg-tooth-stroke: #44403c;
+  --tg-gum-stroke: #d6d3d1;
+  --tg-selected-fill: #44403c;
+  --tg-selected-stroke: #1c1917;
 }
 
 .tg__axes {
@@ -44,4 +135,128 @@
   outline: none;
   stroke: var(--tg-focus-ring, #164bad);
   stroke-width: 2px;
+}
+
+/* 2D Anatomical Odontogram Styles */
+.tg-anatomical {
+  display: inline-block;
+  border-radius: 10px;
+  background: var(--tg-bg, transparent);
+  color: var(--tg-fg, #171717);
+  font-family: var(--tg-font-family, ui-monospace, monospace);
+}
+
+.tg-anatomical__gum {
+  fill: none;
+  stroke: var(--tg-gum-stroke, #f3c6cc);
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.tg-anatomical__midline {
+  stroke: var(--tg-axis, currentcolor);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.35;
+}
+
+.tg-anatomical__tooth {
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.tg-anatomical__crown {
+  fill: var(--tg-tooth-fill, #faf8f3);
+  stroke: var(--tg-tooth-stroke, #64748b);
+  stroke-width: 1.5;
+  transition:
+    fill 120ms ease,
+    stroke 120ms ease;
+}
+
+.tg-anatomical__detail {
+  fill: none;
+  stroke: var(--tg-tooth-stroke, #64748b);
+  stroke-width: 1;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.tg-anatomical__tooth:focus-visible {
+  outline: none;
+}
+
+.tg-anatomical__tooth:focus-visible .tg-anatomical__crown {
+  stroke: var(--tg-focus-ring, #164bad);
+  stroke-width: 2.5;
+}
+
+.tg-anatomical__tooth:hover .tg-anatomical__crown {
+  fill: var(--tg-hover-bg, #dbeafe);
+}
+
+.tg-anatomical__tooth[data-status="caries"] .tg-anatomical__crown {
+  fill: var(--tg-status-caries, #dc2626);
+  stroke: #991b1b;
+}
+
+.tg-anatomical__tooth[data-status="filled"] .tg-anatomical__crown {
+  fill: var(--tg-status-filled, #2563eb);
+  stroke: #1e40af;
+}
+
+.tg-anatomical__tooth[data-status="crown"] .tg-anatomical__crown {
+  fill: var(--tg-status-crown, #d97706);
+  stroke: #92400e;
+}
+
+.tg-anatomical__tooth[data-status="implant"] .tg-anatomical__crown {
+  fill: var(--tg-status-implant, #7c3aed);
+  stroke: #5b21b6;
+}
+
+.tg-anatomical__tooth[data-status="root-canal"] .tg-anatomical__crown {
+  fill: var(--tg-status-root-canal, #db2777);
+  stroke: #9d174d;
+}
+
+.tg-anatomical__tooth[data-selected="true"] .tg-anatomical__crown {
+  fill: var(--tg-selected-fill, #2563eb);
+  stroke: var(--tg-selected-stroke, #1d4ed8);
+  stroke-width: 2.2;
+}
+
+.tg-anatomical__tooth[data-missing="true"] .tg-anatomical__crown {
+  fill: transparent;
+  stroke: var(--tg-missing, #a12832);
+  stroke-dasharray: 3 2;
+  opacity: 0.65;
+}
+
+.tg-anatomical__tooth[data-missing="true"] .tg-anatomical__detail {
+  opacity: 0;
+}
+
+.tg-anatomical__missing-x {
+  stroke: var(--tg-missing, #a12832);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.tg-anatomical__label {
+  fill: var(--tg-fg, currentcolor);
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tg-anatomical__label[data-primary="true"] {
+  fill: var(--tg-primary, currentcolor);
 }

@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { FdiTeethGraph, TeethGraph, UniversalTeethGraph } from "./index.js";
+import { AnatomicalTeethGraph, FdiTeethGraph, TeethGraph, UniversalTeethGraph } from "./index.js";
 
 describe("React TeethGraph", () => {
   it("renders an accessible SVG", async () => {
@@ -39,5 +39,36 @@ describe("React TeethGraph", () => {
     await userEvent.keyboard(" ");
     expect(onToothClick.mock.calls).toEqual([[11], [11], [11]]);
     expect((await axe.run(container)).violations).toEqual([]);
+  });
+
+  it("applies built-in theme classes and renders interactive AnatomicalTeethGraph", async () => {
+    const onToothClick = vi.fn();
+    const { container } = await render(
+      <AnatomicalTeethGraph
+        layout="arch"
+        theme="clinical"
+        selected={[11]}
+        missing={[48]}
+        statuses={{ 16: "caries" }}
+        onToothClick={onToothClick}
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg?.getAttribute("class")).toContain("tg--theme-clinical");
+    expect(container.querySelectorAll("[data-tooth]")).toHaveLength(32);
+    expect(container.querySelector('[data-tooth="16"]')?.getAttribute("data-status")).toBe("caries");
+    expect(container.querySelector('[data-tooth="48"]')?.getAttribute("data-missing")).toBe("true");
+
+    const tooth11 = container.querySelector<SVGGElement>('[data-tooth="11"]');
+    if (!tooth11) throw new Error("Missing tooth 11");
+    await userEvent.click(tooth11);
+    tooth11.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onToothClick.mock.calls).toEqual([[11], [11]]);
+    expect((await axe.run(container)).violations).toEqual([]);
+
+    const staticView = await render(<AnatomicalTeethGraph layout="linear" dentition="primary" theme="pediatric" />);
+    expect(staticView.container.querySelector("svg")?.getAttribute("role")).toBe("img");
+    expect(staticView.container.querySelectorAll("[data-tooth]")).toHaveLength(20);
   });
 });

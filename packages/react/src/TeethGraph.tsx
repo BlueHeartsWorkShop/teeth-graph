@@ -9,6 +9,7 @@ import {
   chartCells,
   chartPresentation,
   type FdiTooth,
+  getThemeClassName,
   observeFdiCanvas,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
@@ -22,14 +23,15 @@ export interface TeethGraphProps extends ChartOptions {
 }
 
 export function TeethGraph(props: TeethGraphProps): ReactElement {
-  const { className, style, onToothClick, selected, missing } = props;
+  const { className, style, onToothClick, selected, missing, theme } = props;
   const interactive = onToothClick !== undefined;
   const { surface, width, height, label, color, backgroundColor, fontFamily, glyphSize } = chartPresentation(
     props,
     interactive,
   );
   const canvas = useRef<HTMLCanvasElement>(null);
-  const classes = className ? `tg ${className}` : "tg";
+  const themeClass = getThemeClassName(theme);
+  const classes = ["tg", themeClass, className].filter(Boolean).join(" ");
   const css: CSSProperties = { color, backgroundColor, fontFamily, ...style };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: size and color changes require a repaint.
