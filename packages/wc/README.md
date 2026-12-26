@@ -1,16 +1,16 @@
-# @blueheart0/teeth-graph-wc
+# @blueheartsworkshop/teeth-graph-wc
 
 [한국어](./README.ko.md)
 
 A `<teeth-graph>` custom element for dental charts and tooth numbering. ESM only.
 
 ```sh
-pnpm add @blueheart0/teeth-graph-wc
+pnpm add @blueheartsworkshop/teeth-graph-wc
 ```
 
 ```ts
-import { defineTeethGraph } from "@blueheart0/teeth-graph-wc";
-import "@blueheart0/teeth-graph-wc/styles.css";
+import { defineTeethGraph } from "@blueheartsworkshop/teeth-graph-wc";
+import "@blueheartsworkshop/teeth-graph-wc/styles.css";
 
 defineTeethGraph();
 document.addEventListener("tooth-click", (event) => console.log((event as CustomEvent).detail.tooth));
@@ -24,7 +24,7 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 Attributes and properties: `notation`, `renderer`, `selected`, `missing`, `width`, `height`, `foreground`,
 `background` and `interactive`. Tooth inputs are FDI codes. The element renders into the light DOM.
 
-Full documentation: <https://github.com/blueheart0/teeth-graph#readme>
+Full documentation: <https://github.com/BlueHeartsWorkShop/teeth-graph#readme>
 
 ## License
 

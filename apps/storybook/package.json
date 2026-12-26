@@ -8,8 +8,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@blueheart0/teeth-graph": "workspace:*",
-    "@blueheart0/teeth-graph-react": "workspace:*",
+    "@blueheartsworkshop/teeth-graph": "workspace:*",
+    "@blueheartsworkshop/teeth-graph-react": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

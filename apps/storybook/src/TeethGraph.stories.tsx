@@ -1,5 +1,5 @@
-import { type FdiTooth, formatToothRange } from "@blueheart0/teeth-graph";
-import { TeethGraph, type TeethGraphProps } from "@blueheart0/teeth-graph-react";
+import { type FdiTooth, formatToothRange } from "@blueheartsworkshop/teeth-graph";
+import { TeethGraph, type TeethGraphProps } from "@blueheartsworkshop/teeth-graph-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { translate } from "./i18n.js";

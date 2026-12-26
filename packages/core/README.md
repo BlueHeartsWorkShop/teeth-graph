@@ -1,4 +1,4 @@
-# @blueheart0/teeth-graph
+# @blueheartsworkshop/teeth-graph
 
 [한국어](./README.ko.md)
 
@@ -6,11 +6,11 @@ Framework-free dental charts and tooth numbering: ISO 3950 (FDI) and ADA Univers
 range formatting, grid layout and HiDPI Canvas rendering. ESM only.
 
 ```sh
-pnpm add @blueheart0/teeth-graph
+pnpm add @blueheartsworkshop/teeth-graph
 ```
 
 ```ts
-import { fdiToUniversal, formatToothRange, renderFdiCanvas, universalToFdi } from "@blueheart0/teeth-graph";
+import { fdiToUniversal, formatToothRange, renderFdiCanvas, universalToFdi } from "@blueheartsworkshop/teeth-graph";
 
 fdiToUniversal([11, 55]); // ["8", "A"]
 universalToFdi("8"); // 11
@@ -22,7 +22,7 @@ if (canvas) renderFdiCanvas({ canvas, width: 320, height: 80, selected: [11, 21]
 
 Set the canvas CSS size to the same `width` and `height`.
 
-Full documentation: <https://github.com/blueheart0/teeth-graph#readme>
+Full documentation: <https://github.com/BlueHeartsWorkShop/teeth-graph#readme>
 
 ## License
 

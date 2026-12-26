@@ -4,18 +4,18 @@
 
 JavaScript용 치아 차트와 치아 번호 라이브러리입니다. React, Vue, Svelte, Web Component를 지원합니다.
 
-[Storybook](https://blueheart0.github.io/teeth-graph/) · [데모](https://blueheart0.github.io/teeth-graph/demo/) ·
+[Storybook](https://blueheartsworkshop.github.io/teeth-graph/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) ·
 [변경 이력](./CHANGELOG.ko.md)
 
 ## 패키지
 
-| 패키지                                                | 내용                                         |
-| ----------------------------------------------------- | -------------------------------------------- |
-| [`@blueheart0/teeth-graph`](./packages/core)          | 프레임워크 없는 번호 변환·범위·그리드·Canvas |
-| [`@blueheart0/teeth-graph-react`](./packages/react)   | React 18 이상 컴포넌트                       |
-| [`@blueheart0/teeth-graph-vue`](./packages/vue)       | Vue 3.5 이상 컴포넌트                        |
-| [`@blueheart0/teeth-graph-svelte`](./packages/svelte) | Svelte 5.20 이상 컴포넌트                    |
-| [`@blueheart0/teeth-graph-wc`](./packages/wc)         | `<teeth-graph>` 커스텀 엘리먼트              |
+| 패키지                                                        | 내용                                         |
+| ------------------------------------------------------------- | -------------------------------------------- |
+| [`@blueheartsworkshop/teeth-graph`](./packages/core)          | 프레임워크 없는 번호 변환·범위·그리드·Canvas |
+| [`@blueheartsworkshop/teeth-graph-react`](./packages/react)   | React 18 이상 컴포넌트                       |
+| [`@blueheartsworkshop/teeth-graph-vue`](./packages/vue)       | Vue 3.5 이상 컴포넌트                        |
+| [`@blueheartsworkshop/teeth-graph-svelte`](./packages/svelte) | Svelte 5.20 이상 컴포넌트                    |
+| [`@blueheartsworkshop/teeth-graph-wc`](./packages/wc)         | `<teeth-graph>` 커스텀 엘리먼트              |
 
 UI 패키지 네 개는 코어 패키지에 의존하며 코어를 다시 내보냅니다. 모든 패키지는 ESM 전용입니다.
 
@@ -31,11 +31,11 @@ UI 패키지 네 개는 코어 패키지에 의존하며 코어를 다시 내보
 ## 설치
 
 ```sh
-pnpm add @blueheart0/teeth-graph         # 코어만
-pnpm add @blueheart0/teeth-graph-react   # React
-pnpm add @blueheart0/teeth-graph-vue     # Vue
-pnpm add @blueheart0/teeth-graph-svelte  # Svelte
-pnpm add @blueheart0/teeth-graph-wc      # Web Component
+pnpm add @blueheartsworkshop/teeth-graph         # 코어만
+pnpm add @blueheartsworkshop/teeth-graph-react   # React
+pnpm add @blueheartsworkshop/teeth-graph-vue     # Vue
+pnpm add @blueheartsworkshop/teeth-graph-svelte  # Svelte
+pnpm add @blueheartsworkshop/teeth-graph-wc      # Web Component
 ```
 
 사용하는 UI 패키지의 스타일시트(`<패키지>/styles.css`)를 함께 가져오세요.
@@ -45,7 +45,12 @@ pnpm add @blueheart0/teeth-graph-wc      # Web Component
 ### Core
 
 ```ts
-import { fdiToUniversal, formatToothRange, groupContiguousTeeth, universalToFdi } from "@blueheart0/teeth-graph";
+import {
+  fdiToUniversal,
+  formatToothRange,
+  groupContiguousTeeth,
+  universalToFdi,
+} from "@blueheartsworkshop/teeth-graph";
 
 fdiToUniversal([11, 55]); // ["8", "A"]
 universalToFdi(["8", "a"]); // [11, 55]
@@ -57,9 +62,9 @@ formatToothRange([11, 12, 13, 21], "UNIVERSAL"); // "#6-8,9"
 ### React
 
 ```tsx
-import { TeethGraph } from "@blueheart0/teeth-graph-react";
-import "@blueheart0/teeth-graph-react/styles.css";
-import type { FdiTooth } from "@blueheart0/teeth-graph";
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
 import { useState } from "react";
 
 export function Chart() {
@@ -75,8 +80,8 @@ export function Chart() {
 
 ```vue
 <script setup lang="ts">
-import { TeethGraph } from "@blueheart0/teeth-graph-vue";
-import "@blueheart0/teeth-graph-vue/styles.css";
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-vue";
+import "@blueheartsworkshop/teeth-graph-vue/styles.css";
 
 const onToothClick = (tooth: number) => console.log(tooth);
 </script>
@@ -90,8 +95,8 @@ const onToothClick = (tooth: number) => console.log(tooth);
 
 ```svelte
 <script lang="ts">
-  import { TeethGraph } from "@blueheart0/teeth-graph-svelte";
-  import "@blueheart0/teeth-graph-svelte/styles.css";
+  import { TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
+  import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
 </script>
 
 <TeethGraph selected={[11, 21]} missing={[48]} onToothClick={(tooth) => console.log(tooth)} />
@@ -100,8 +105,8 @@ const onToothClick = (tooth: number) => console.log(tooth);
 ### Web Component
 
 ```ts
-import { defineTeethGraph } from "@blueheart0/teeth-graph-wc";
-import "@blueheart0/teeth-graph-wc/styles.css";
+import { defineTeethGraph } from "@blueheartsworkshop/teeth-graph-wc";
+import "@blueheartsworkshop/teeth-graph-wc/styles.css";
 
 defineTeethGraph();
 document.addEventListener("tooth-click", (event) => console.log((event as CustomEvent).detail.tooth));

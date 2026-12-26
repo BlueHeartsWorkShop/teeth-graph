@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { createElement } from "react";
-import "@blueheart0/teeth-graph-react/styles.css";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
 import "./preview.css";
 
 const withLocaleAndScheme: Decorator = (Story, { globals }) => {

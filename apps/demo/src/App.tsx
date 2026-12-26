@@ -5,8 +5,8 @@ import {
   groupContiguousTeeth,
   isFdiTooth,
   isPrimaryTooth,
-} from "@blueheart0/teeth-graph";
-import { FdiTeethGraph, UniversalTeethGraph } from "@blueheart0/teeth-graph-react";
+} from "@blueheartsworkshop/teeth-graph";
+import { FdiTeethGraph, UniversalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
 import { type CSSProperties, useEffect, useState } from "react";
 
 type EditMode = "select" | "missing";

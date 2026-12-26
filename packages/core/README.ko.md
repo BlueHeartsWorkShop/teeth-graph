@@ -1,4 +1,4 @@
-# @blueheart0/teeth-graph
+# @blueheartsworkshop/teeth-graph
 
 [English](./README.md)
 
@@ -6,11 +6,11 @@
 서식, 그리드 배치, HiDPI Canvas 렌더링을 제공합니다. ESM 전용입니다.
 
 ```sh
-pnpm add @blueheart0/teeth-graph
+pnpm add @blueheartsworkshop/teeth-graph
 ```
 
 ```ts
-import { fdiToUniversal, formatToothRange, renderFdiCanvas, universalToFdi } from "@blueheart0/teeth-graph";
+import { fdiToUniversal, formatToothRange, renderFdiCanvas, universalToFdi } from "@blueheartsworkshop/teeth-graph";
 
 fdiToUniversal([11, 55]); // ["8", "A"]
 universalToFdi("8"); // 11
@@ -22,7 +22,7 @@ if (canvas) renderFdiCanvas({ canvas, width: 320, height: 80, selected: [11, 21]
 
 캔버스의 CSS 크기를 `width`, `height`와 같게 지정하세요.
 
-전체 문서: <https://github.com/blueheart0/teeth-graph/blob/main/README.ko.md>
+전체 문서: <https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md>
 
 ## 라이선스
 

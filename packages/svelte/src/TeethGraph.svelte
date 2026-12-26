@@ -10,7 +10,7 @@
     chartPresentation,
     observeFdiCanvas,
     universalChartText,
-  } from "@blueheart0/teeth-graph";
+  } from "@blueheartsworkshop/teeth-graph";
   import type { TeethGraphProps } from "./types.js";
 
   let props: TeethGraphProps = $props();

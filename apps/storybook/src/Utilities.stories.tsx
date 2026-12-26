@@ -5,7 +5,7 @@ import {
   formatToothRange,
   groupContiguousTeeth,
   universalToFdi,
-} from "@blueheart0/teeth-graph";
+} from "@blueheartsworkshop/teeth-graph";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { translate } from "./i18n.js";
 

@@ -16,16 +16,16 @@ SVG·HiDPI Canvas·텍스트 차트를 제공합니다. 이 스토리는 React �
 
 | Target        | Command                                     |
 | ------------- | ------------------------------------------- |
-| Core          | `pnpm add @blueheart0/teeth-graph`          |
-| React         | `pnpm add @blueheart0/teeth-graph-react`    |
-| Vue           | `pnpm add @blueheart0/teeth-graph-vue`      |
-| Svelte        | `pnpm add @blueheart0/teeth-graph-svelte`   |
-| Web Component | `pnpm add @blueheart0/teeth-graph-wc`       |
+| Core          | `pnpm add @blueheartsworkshop/teeth-graph`          |
+| React         | `pnpm add @blueheartsworkshop/teeth-graph-react`    |
+| Vue           | `pnpm add @blueheartsworkshop/teeth-graph-vue`      |
+| Svelte        | `pnpm add @blueheartsworkshop/teeth-graph-svelte`   |
+| Web Component | `pnpm add @blueheartsworkshop/teeth-graph-wc`       |
 
 ## Core
 
 ```ts
-import { fdiToUniversal, formatToothRange } from "@blueheart0/teeth-graph";
+import { fdiToUniversal, formatToothRange } from "@blueheartsworkshop/teeth-graph";
 
 fdiToUniversal([11, 55]); // ["8", "A"]
 formatToothRange([11, 12, 13, 21]); // "#11-13,21"
@@ -34,8 +34,8 @@ formatToothRange([11, 12, 13, 21]); // "#11-13,21"
 ## React
 
 ```tsx
-import { TeethGraph } from "@blueheart0/teeth-graph-react";
-import "@blueheart0/teeth-graph-react/styles.css";
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
 
 <TeethGraph selected={[11, 21]} missing={[48]} />;
 ```
@@ -44,8 +44,8 @@ import "@blueheart0/teeth-graph-react/styles.css";
 
 ```vue
 <script setup lang="ts">
-import { TeethGraph } from "@blueheart0/teeth-graph-vue";
-import "@blueheart0/teeth-graph-vue/styles.css";
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-vue";
+import "@blueheartsworkshop/teeth-graph-vue/styles.css";
 </script>
 
 <template>
@@ -57,8 +57,8 @@ import "@blueheart0/teeth-graph-vue/styles.css";
 
 ```svelte
 <script lang="ts">
-  import { TeethGraph } from "@blueheart0/teeth-graph-svelte";
-  import "@blueheart0/teeth-graph-svelte/styles.css";
+  import { TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
+  import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
 </script>
 
 <TeethGraph selected={[11, 21]} missing={[48]} />
@@ -67,8 +67,8 @@ import "@blueheart0/teeth-graph-vue/styles.css";
 ## Web Component
 
 ```ts
-import { defineTeethGraph } from "@blueheart0/teeth-graph-wc";
-import "@blueheart0/teeth-graph-wc/styles.css";
+import { defineTeethGraph } from "@blueheartsworkshop/teeth-graph-wc";
+import "@blueheartsworkshop/teeth-graph-wc/styles.css";
 
 defineTeethGraph();
 ```

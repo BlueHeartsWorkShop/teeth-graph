@@ -11,7 +11,7 @@ import {
   type FdiTooth,
   observeFdiCanvas,
   universalChartText,
-} from "@blueheart0/teeth-graph";
+} from "@blueheartsworkshop/teeth-graph";
 import { type CSSProperties, type ReactElement, useEffect, useRef } from "react";
 
 export interface TeethGraphProps extends ChartOptions {

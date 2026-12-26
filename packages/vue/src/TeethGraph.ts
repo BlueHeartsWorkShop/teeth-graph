@@ -13,7 +13,7 @@ import {
   type FdiTooth,
   observeFdiCanvas,
   universalChartText,
-} from "@blueheart0/teeth-graph";
+} from "@blueheartsworkshop/teeth-graph";
 import { defineComponent, getCurrentInstance, h, type PropType, ref, watchPostEffect } from "vue";
 
 export const chartProps = {

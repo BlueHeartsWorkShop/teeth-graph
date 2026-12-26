@@ -1,4 +1,4 @@
-import type { ChartOptions, FdiTooth } from "@blueheart0/teeth-graph";
+import type { ChartOptions, FdiTooth } from "@blueheartsworkshop/teeth-graph";
 
 export interface TeethGraphProps extends ChartOptions {
   class?: string | undefined;

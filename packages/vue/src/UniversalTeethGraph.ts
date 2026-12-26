@@ -1,4 +1,4 @@
-import type { FdiTooth } from "@blueheart0/teeth-graph";
+import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
 import { defineComponent, getCurrentInstance, h } from "vue";
 import { chartProps, TeethGraph } from "./TeethGraph.js";
 

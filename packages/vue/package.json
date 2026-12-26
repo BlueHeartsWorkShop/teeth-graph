@@ -1,9 +1,18 @@
 {
-  "name": "@blueheart0/teeth-graph-vue",
+  "name": "@blueheartsworkshop/teeth-graph-vue",
   "version": "0.1.0",
   "description": "Dental charts and tooth numbering for Vue.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/BlueHeartsWorkShop/teeth-graph#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueHeartsWorkShop/teeth-graph.git",
+    "directory": "packages/vue"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueHeartsWorkShop/teeth-graph/issues"
+  },
   "sideEffects": [
     "**/*.css"
   ],
@@ -37,7 +46,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@blueheart0/teeth-graph": "workspace:*"
+    "@blueheartsworkshop/teeth-graph": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
