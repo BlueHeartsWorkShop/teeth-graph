@@ -3,7 +3,9 @@
 [English](./README.md)
 
 프레임워크 없이 쓰는 치아 차트·번호 라이브러리입니다. ISO 3950(FDI)·ADA Universal 변환, 연속 치아 그룹화, 범위
-서식, 그리드 배치, HiDPI Canvas 렌더링을 제공합니다. ESM 전용입니다.
+서식, 320×80 그리드 배치, 2D 해부학적 오돈토그램 레이아웃(`buildAnatomicalChart`, `arch`/`linear`), 5종 빌트인 테마
+프리셋(`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`), 임상 `ToothStatus` 컬러링, HiDPI Canvas
+렌더링을 제공합니다. ESM 전용입니다.
 
 ```sh
 pnpm add @blueheartsworkshop/teeth-graph

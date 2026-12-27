@@ -3,7 +3,9 @@
 [한국어](./README.ko.md)
 
 Framework-free dental charts and tooth numbering: ISO 3950 (FDI) and ADA Universal conversion, contiguous grouping,
-range formatting, grid layout and HiDPI Canvas rendering. ESM only.
+range formatting, 320×80 grid layout, 2D anatomical odontogram geometry (`buildAnatomicalChart` for `arch`/`linear`),
+5 built-in theme presets (`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`), clinical `ToothStatus`
+coloring, and HiDPI Canvas rendering. ESM only.
 
 ```sh
 pnpm add @blueheartsworkshop/teeth-graph

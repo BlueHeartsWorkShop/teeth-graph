@@ -22,7 +22,7 @@
 
 <img src="./docs/media/demo.gif" alt="teeth-graph interactive dental chart demo" width="880" />
 
-<sub>Interactive 2D anatomical odontogram + Blender 3D dental arch demo: arch & linear layouts, jaw open/close, orbit & picking, clinical tooth statuses, and 5 built-in theme presets.<br />인터랙티브 2D 해부학적 오돈토그램 + Blender 3D 치아 아치 시연: 아치·리니어 레이아웃, 턱 개폐·회전·클릭 선택, 치아 상태 컬러링 및 5종 빌트인 테마 전환.</sub>
+<sub>Interactive 2D anatomical odontogram + Blender 3D dental arch demo: arch & linear layouts, jaw open/close, orbit & picking, clinical tooth statuses, and 5 built-in theme presets. · <a href="./docs/media/demo.mp4">Watch HD MP4 (1280×720)</a><br />인터랙티브 2D 해부학적 오돈토그램 + Blender 3D 치아 아치 시연: 아치·리니어 레이아웃, 턱 개폐·회전·클릭 선택, 치아 상태 컬러링 및 5종 빌트인 테마 전환. · <a href="./docs/media/demo.mp4">고화질 MP4 보기 (1280×720)</a></sub>
 
 </div>
 

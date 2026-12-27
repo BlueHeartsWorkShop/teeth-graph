@@ -4,23 +4,31 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # teeth-graph
 
-**EN** — Dental charts and tooth numbering for JavaScript: ISO 3950 (FDI) and ADA Universal conversion, range
-formatting, and SVG, HiDPI Canvas and text charts. These stories use the React package; the Vue, Svelte and
-Web Component packages share the same core.
+**EN** — Dental charts, 2D anatomical odontograms, Blender 3D dental arch viewer, 5 built-in theme presets, and tooth
+numbering for JavaScript: ISO 3950 (FDI) and ADA Universal conversion, range formatting, and SVG, HiDPI Canvas,
+anatomical 2D, and Three.js 3D charts.
 
-**KO** — JavaScript용 치아 차트와 치아 번호 라이브러리입니다. ISO 3950(FDI)과 ADA Universal 변환, 범위 서식,
-SVG·HiDPI Canvas·텍스트 차트를 제공합니다. 이 스토리는 React 패키지를 사용하며, Vue·Svelte·Web Component
-패키지도 같은 코어를 공유합니다.
+**KO** — JavaScript용 치아 차트·2D 해부학적 오돈토그램·Blender 3D 치아 아치 뷰어·5종 테마 프리셋·치아 번호
+라이브러리입니다. ISO 3950(FDI)과 ADA Universal 변환, 범위 서식, SVG·HiDPI Canvas·2D 해부학적 아치·Three.js 3D
+차트를 제공합니다.
 
 ## Quick install · 설치
 
-| Target        | Command                                     |
-| ------------- | ------------------------------------------- |
-| Core          | `pnpm add @blueheartsworkshop/teeth-graph`          |
-| React         | `pnpm add @blueheartsworkshop/teeth-graph-react`    |
-| Vue           | `pnpm add @blueheartsworkshop/teeth-graph-vue`      |
-| Svelte        | `pnpm add @blueheartsworkshop/teeth-graph-svelte`   |
-| Web Component | `pnpm add @blueheartsworkshop/teeth-graph-wc`       |
+| Target        | Command                                                      |
+| ------------- | ------------------------------------------------------------ |
+| Core          | `pnpm add @blueheartsworkshop/teeth-graph`                   |
+| React         | `pnpm add @blueheartsworkshop/teeth-graph-react`             |
+| Vue           | `pnpm add @blueheartsworkshop/teeth-graph-vue`               |
+| Svelte        | `pnpm add @blueheartsworkshop/teeth-graph-svelte`            |
+| Web Component | `pnpm add @blueheartsworkshop/teeth-graph-wc`                |
+| 3D (Three.js) | `pnpm add @blueheartsworkshop/teeth-graph-3d three`          |
+
+## Stories · 스토리 구성
+
+- **Components/TeethGraph** — Classic FDI SVG, HiDPI Canvas, and Universal range text charts.
+- **Components/AnatomicalTeethGraph** — 2D `arch` / `linear` anatomical odontogram, clinical `ToothStatus` coloring, and all 5 theme presets (`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`).
+- **Components/TeethGraph3D** — Interactive Blender GLB + Three.js 3D dental arch with jaw open/close and live 2D ↔ 3D sync.
+- **Utilities** — FDI ↔ Universal conversion, contiguous grouping, and range formatting.
 
 ## Core
 
