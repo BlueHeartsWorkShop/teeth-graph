@@ -1,4 +1,4 @@
-import { type FdiTooth, formatToothRange } from "@blueheartsworkshop/teeth-graph";
+import { type FdiTooth, formatToothRange, type SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
 import { TeethGraph, type TeethGraphProps } from "@blueheartsworkshop/teeth-graph-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, type ReactNode, useState } from "react";
@@ -18,6 +18,12 @@ const meta = {
     renderer: { control: "inline-radio", options: ["svg", "canvas"], description: "FDI drawing surface." },
     selected: { control: "object", description: "Selected teeth (FDI codes)." },
     missing: { control: "object", description: "Missing teeth (FDI codes)." },
+    supernumerary: { control: "object", description: "Supernumerary teeth listed below the chart." },
+    theme: {
+      control: "select",
+      options: ["clinical", "radiology", "pediatric", "high-contrast", "paper"],
+      description: "CSS theme preset applied to the chart.",
+    },
     width: { control: { type: "number", min: 0, step: 10 }, description: "Width in CSS pixels." },
     height: { control: { type: "number", min: 0, step: 10 }, description: "Height in CSS pixels." },
     foreground: { control: "color", description: "Overrides --tg-fg." },
@@ -26,6 +32,7 @@ const meta = {
     className: { control: "text" },
     style: { control: "object" },
     onToothClick: { control: false, description: "Makes the SVG chart interactive." },
+    onSupernumeraryClick: { control: false, description: "Makes supernumerary teeth interactive." },
   },
 } satisfies Meta<typeof TeethGraph>;
 
@@ -82,6 +89,63 @@ function SelectionDemo({ locale, ...props }: TeethGraphProps & { locale: unknown
 export const InteractiveSelection: Story = {
   args: { selected: [11, 21], width: 480, height: 120 },
   render: (args, { globals }) => <SelectionDemo {...args} locale={globals.locale} />,
+};
+
+const MIXED_SUPERNUMERARY: SupernumeraryTooth[] = [
+  { id: "S1", label: "Mesiodens", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+  { id: "S2", label: "Paramolar", arch: "upper", near: 16, side: "buccal", kind: "tuberculate" },
+];
+
+function MixedAndSupernumeraryDemo({ locale, ...props }: TeethGraphProps & { locale: unknown }) {
+  const [selected, setSelected] = useState<readonly FdiTooth[]>(props.selected ?? []);
+  const [supernumerary, setSupernumerary] = useState<readonly SupernumeraryTooth[]>(props.supernumerary ?? []);
+
+  const toggleTooth = (tooth: FdiTooth) =>
+    setSelected((current) =>
+      current.includes(tooth) ? current.filter((other) => other !== tooth) : [...current, tooth],
+    );
+  const toggleSupernumerary = ({ id }: SupernumeraryTooth) =>
+    setSupernumerary((current) =>
+      current.map((tooth) => (tooth.id === id ? { ...tooth, selected: !tooth.selected } : tooth)),
+    );
+
+  const selectedSupernumerary = supernumerary.filter((tooth) => tooth.selected).map((tooth) => tooth.label ?? tooth.id);
+
+  return (
+    <div style={{ display: "grid", gap: "0.75rem", justifyItems: "center" }}>
+      <p>
+        {translate(
+          locale,
+          "Mixed dentition: click a tooth or supernumerary tooth to toggle it.",
+          "혼합 치열: 치아 또는 과잉치를 클릭해 선택을 전환하세요.",
+        )}
+      </p>
+      <TeethGraph
+        {...props}
+        selected={selected}
+        supernumerary={supernumerary}
+        onToothClick={toggleTooth}
+        onSupernumeraryClick={toggleSupernumerary}
+      />
+      <output>
+        {translate(locale, "Selected", "선택")}: {formatToothRange(selected) || translate(locale, "none", "없음")}
+        {" · "}
+        {translate(locale, "Supernumerary", "과잉치")}:{" "}
+        {selectedSupernumerary.join(", ") || translate(locale, "none", "없음")}
+      </output>
+    </div>
+  );
+}
+
+export const MixedAndSupernumerary: Story = {
+  args: {
+    selected: [16, 11, 21, 55, 65, 36],
+    missing: [48],
+    supernumerary: MIXED_SUPERNUMERARY,
+    width: 480,
+    height: 120,
+  },
+  render: (args, { globals }) => <MixedAndSupernumeraryDemo {...args} locale={globals.locale} />,
 };
 
 export const CustomCssVariables: Story = {

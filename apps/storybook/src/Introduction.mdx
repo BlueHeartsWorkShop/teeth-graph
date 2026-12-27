@@ -25,10 +25,30 @@ anatomical 2D, and Three.js 3D charts.
 
 ## Stories · 스토리 구성
 
-- **Components/TeethGraph** — Classic FDI SVG, HiDPI Canvas, and Universal range text charts.
-- **Components/AnatomicalTeethGraph** — 2D `arch` / `linear` anatomical odontogram, clinical `ToothStatus` coloring, and all 5 theme presets (`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`).
-- **Components/TeethGraph3D** — Interactive Blender GLB + Three.js 3D dental arch with jaw open/close and live 2D ↔ 3D sync.
-- **Utilities** — FDI ↔ Universal conversion, contiguous grouping, and range formatting.
+- **Components/TeethGraph** — Classic FDI SVG, HiDPI Canvas, Universal range text charts, and supernumerary teeth (`supernumerary`, `onSupernumeraryClick`).
+- **Components/AnatomicalTeethGraph** — 2D `arch` / `linear` anatomical odontogram, mixed dentition (`dentition="mixed"`), supernumerary teeth, extended clinical statuses (`impacted`, `pontic`, `retained-root`), and all 5 theme presets (`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`).
+- **Components/TeethGraph3D** — Interactive Blender GLB + Three.js 3D dental arch with jaw open/close, live 2D ↔ 3D sync, mixed dentition, supernumerary teeth, and extended clinical statuses (`impacted`, `pontic`, `retained-root`).
+- **Core/Utilities** — FDI ↔ Universal conversion, contiguous grouping, range formatting, and accessible summaries (`describeTeethGraph`).
+
+## Non-standard dentition · 표준 외 치열
+
+**EN** — Mixed dentition (`dentition="mixed"`) shows permanent and primary teeth together. `supernumerary` accepts `SupernumeraryTooth[]` for extra teeth placed by `id`, `arch`, `between` or `near`, `side`, and `kind`. The extended `ToothStatus` values `impacted`, `pontic`, and `retained-root` can be set through `statuses`.
+
+**KO** — 혼합 치열(`dentition="mixed"`)은 영구치와 유치를 함께 표시합니다. `supernumerary`는 `SupernumeraryTooth[]`를 받아 `id`, `arch`, `between` 또는 `near`, `side`, `kind`로 과잉치를 배치합니다. 확장 `ToothStatus` 값인 `impacted`, `pontic`, `retained-root`는 `statuses`로 지정합니다.
+
+```tsx
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+
+<AnatomicalTeethGraph
+  dentition="mixed"
+  selected={[16, 11, 21, 55, 65]}
+  missing={[48]}
+  statuses={{ 38: "impacted", 46: "pontic", 36: "retained-root" }}
+  supernumerary={[{ id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" }]}
+  onSupernumeraryClick={(tooth) => console.log(tooth.id)}
+/>;
+```
 
 ## Core
 

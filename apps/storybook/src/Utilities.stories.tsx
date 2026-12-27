@@ -1,9 +1,11 @@
 import {
   DENTAL_ARCHES,
+  describeTeethGraph,
   type FdiTooth,
   fdiToUniversal,
   formatToothRange,
   groupContiguousTeeth,
+  type SupernumeraryTooth,
   universalToFdi,
 } from "@blueheartsworkshop/teeth-graph";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -73,6 +75,7 @@ const SAMPLES: ReadonlyArray<readonly FdiTooth[]> = [
   [12, 11, 21, 48],
   [18, 17, 16, 26, 27],
   [55, 54, 53, 85],
+  [16, 11, 21, 55, 65],
 ];
 
 export const GroupContiguousTeeth: Story = {
@@ -93,6 +96,29 @@ export const FormatToothRange: Story = {
         formatToothRange(teeth),
         formatToothRange(teeth, "UNIVERSAL"),
       ])}
+    />
+  ),
+};
+
+const SUPERNUMERARY_SAMPLE: SupernumeraryTooth[] = [
+  { id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+];
+
+export const DescribeTeethGraph: Story = {
+  render: (_, { globals }) => (
+    <Table
+      head={[translate(globals.locale, "Options", "옵션"), "describeTeethGraph()"]}
+      rows={[
+        [
+          JSON.stringify({ selected: [11, 21], missing: [48] }),
+          describeTeethGraph({ selected: [11, 21], missing: [48] }),
+        ],
+        [JSON.stringify({ selected: [16, 11, 21, 55, 65] }), describeTeethGraph({ selected: [16, 11, 21, 55, 65] })],
+        [
+          JSON.stringify({ selected: [11, 21], supernumerary: SUPERNUMERARY_SAMPLE }),
+          describeTeethGraph({ selected: [11, 21], supernumerary: SUPERNUMERARY_SAMPLE }),
+        ],
+      ]}
     />
   ),
 };
