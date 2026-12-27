@@ -32,6 +32,20 @@ jobs:
           mkdir -p site/demo
           cp -R apps/storybook/storybook-static/. site/
           cp -R apps/demo/dist/. site/demo/
+          cp docs/media/demo-light.png site/og-image.png
+          cat > site/robots.txt <<'EOF'
+          User-agent: *
+          Allow: /
+
+          Sitemap: https://blueheartsworkshop.github.io/teeth-graph/sitemap.xml
+          EOF
+          cat > site/sitemap.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/</loc></url>
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/demo/</loc></url>
+          </urlset>
+          EOF
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
