@@ -9,6 +9,7 @@ import {
 } from "@blueheartsworkshop/teeth-graph";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export interface TeethGraph3DState {
@@ -55,8 +56,9 @@ const THEME_SELECTED_COLOR: Readonly<Record<ChartTheme, number>> = {
   paper: 0x44403c,
 };
 
-const DEFAULT_ENAMEL_PERM = 0xf4efe6;
-const DEFAULT_ENAMEL_PRIM = 0xf7f7f4;
+// Neutral white tint lets baked vertex-color enamel gradients (cervical dentin -> incisal white + groove AO) shine through
+const DEFAULT_ENAMEL_PERM = 0xffffff;
+const DEFAULT_ENAMEL_PRIM = 0xfefefe;
 
 function parseToothFromName(name: string): FdiTooth | undefined {
   const match = /^tooth_(\d{2})$/.exec(name);
@@ -87,38 +89,59 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   const width = Math.max(container.clientWidth || 480, 1);
   const height = Math.max(container.clientHeight || 340, 1);
 
-  const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-  camera.position.set(0, 0.55, 3.25);
+  const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 100);
+  camera.position.set(0, 0.42, 3.35);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height, false);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.04;
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   renderer.domElement.style.display = "block";
   container.appendChild(renderer.domElement);
 
+  // Studio IBL environment map for realistic enamel & moist gingiva specular reflections
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTexture;
+
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 1.6;
+  controls.minDistance = 1.5;
   controls.maxDistance = 6.5;
   controls.target.set(0, 0.0, 0.05);
   controls.update();
 
-  // Studio 3-point lighting for realistic enamel & gingiva shading
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d99ae, 1.1);
+  // Studio 3-point dental photography lighting with soft shadows
+  const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x7c8594, 0.75);
   hemiLight.position.set(0, 4, 2);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
-  keyLight.position.set(2.5, 3.5, 4.0);
+  const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.35);
+  keyLight.position.set(2.4, 3.8, 4.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 1.0;
+  keyLight.shadow.camera.far = 12.0;
+  keyLight.shadow.camera.left = -1.6;
+  keyLight.shadow.camera.right = 1.6;
+  keyLight.shadow.camera.top = 1.6;
+  keyLight.shadow.camera.bottom = -1.6;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.normalBias = 0.012;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.7);
-  rimLight.position.set(-3.0, 1.5, -2.5);
+  const fillLight = new THREE.DirectionalLight(0xdceeff, 0.55);
+  fillLight.position.set(-2.8, 1.2, 2.6);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.65);
+  rimLight.position.set(-2.5, 2.0, -3.2);
   scene.add(rimLight);
 
   const toothMeshes = new Map<FdiTooth, THREE.Mesh>();
@@ -185,13 +208,42 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
           lowerJawGroup = obj;
         }
         if (obj instanceof THREE.Mesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          const hasVColor = Boolean(obj.geometry.getAttribute("color"));
           const tooth = parseToothFromName(obj.name);
           if (tooth !== undefined) {
-            // Clone material per tooth so each tooth can be highlighted independently
-            const cloned = (obj.material as THREE.MeshStandardMaterial).clone();
-            obj.material = cloned;
+            // Upgrade each tooth to MeshPhysicalMaterial with wet enamel clearcoat & baked vertex-color gradient
+            const mat = new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              vertexColors: hasVColor,
+              roughness: 0.17,
+              metalness: 0.0,
+              clearcoat: 0.85,
+              clearcoatRoughness: 0.11,
+              ior: 1.54,
+              envMapIntensity: 1.05,
+            });
+            if (obj.material instanceof THREE.Material) obj.material.dispose();
+            obj.material = mat;
             obj.userData.tooth = tooth;
             toothMeshes.set(tooth, obj);
+          } else {
+            // Moist anatomical gingiva with soft clearcoat & subtle sheen
+            const mat = new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              vertexColors: hasVColor,
+              roughness: 0.34,
+              metalness: 0.0,
+              clearcoat: 0.55,
+              clearcoatRoughness: 0.24,
+              sheen: 0.25,
+              sheenRoughness: 0.6,
+              sheenColor: new THREE.Color(0xffd6dc),
+              envMapIntensity: 0.8,
+            });
+            if (obj.material instanceof THREE.Material) obj.material.dispose();
+            obj.material = mat;
           }
         }
       });
@@ -276,7 +328,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       applyStateToScene();
     },
     resetCamera() {
-      camera.position.set(0, 0.55, 3.25);
+      camera.position.set(0, 0.42, 3.35);
       controls.target.set(0, 0.0, 0.05);
       controls.update();
     },
@@ -288,6 +340,8 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
       renderer.domElement.removeEventListener("pointerup", handlePointerUp);
       controls.dispose();
+      envTexture.dispose();
+      pmrem.dispose();
       for (const mesh of toothMeshes.values()) {
         mesh.geometry.dispose();
         (mesh.material as THREE.Material).dispose();
