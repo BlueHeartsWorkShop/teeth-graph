@@ -29,7 +29,7 @@ export const CHART_AXES = `M 0 ${CHART_HEIGHT / 2} H ${CHART_WIDTH} M ${CHART_WI
  * @returns 실제 표시 모드, 글리프 크기, 표시 치수, 접근성 이름 및 시각 스타일 값.
  */
 export function chartPresentation(options: ChartOptions, interactive: boolean) {
-  const { notation = "FDI", renderer = "svg", selected, missing, ariaLabel, foreground, background } = options;
+  const { notation = "FDI", renderer = "svg", ariaLabel, foreground, background } = options;
   const universal = notation === "UNIVERSAL";
   const surface = universal && !(interactive && renderer === "svg") ? "text" : renderer;
   return {
@@ -38,7 +38,7 @@ export function chartPresentation(options: ChartOptions, interactive: boolean) {
     glyphSize: universal ? UNIVERSAL_FONT_SIZE : FONT_SIZE,
     width: options.width ?? (surface === "text" ? undefined : 160),
     height: options.height ?? (surface === "text" ? undefined : 40),
-    label: ariaLabel ?? describeTeethGraph({ notation, selected, missing }),
+    label: ariaLabel ?? describeTeethGraph(options),
     color: foreground ?? "var(--tg-fg, #171717)",
     backgroundColor: background ?? "var(--tg-bg, transparent)",
     fontFamily: "var(--tg-font-family, ui-monospace, monospace)",

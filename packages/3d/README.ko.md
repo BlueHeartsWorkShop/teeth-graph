@@ -18,23 +18,24 @@ pnpm add @blueheartsworkshop/teeth-graph-3d three
 | 모듈 형식     | ESM 전용                                          |
 | 실행 환경     | WebGL 2와 `ResizeObserver`를 지원하는 브라우저    |
 
-| 서브패스            | 내용                                                       |
-| ------------------- | ---------------------------------------------------------- |
-| `.`                 | `createTeethGraph3D`, `getDefaultDentalArchModelUrl`, 타입 |
-| `./react`           | `TeethGraph3D`, `TeethGraph3DProps`                        |
-| `./dental-arch.glb` | 번들 모델 에셋                                             |
+| 서브패스            | 내용                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `.`                 | `createTeethGraph3D`, `getDefaultDentalArchModelUrl`, 타입 `TeethGraph3DState`, `TeethGraph3DOptions`, `TeethGraph3DController` |
+| `./react`           | `TeethGraph3D`, `TeethGraph3DProps`                                                                                             |
+| `./dental-arch.glb` | 번들 모델 에셋(타입 없음, 에셋 URL로 import)                                                                                    |
 
-스타일시트 엔트리는 없습니다.
+스타일시트 엔트리는 없습니다. 내부 `createDentalPbrTextures` 헬퍼는 공개 export가 아닙니다.
 
 ## React
 
 ```tsx
-import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
-import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+import { TeethGraph3D, type TeethGraph3DProps } from "@blueheartsworkshop/teeth-graph-3d/react";
 import { useState } from "react";
 
+type Selected = NonNullable<TeethGraph3DProps["selected"]>;
+
 export function Dental3D() {
-  const [selected, setSelected] = useState<FdiTooth[]>([11, 21]);
+  const [selected, setSelected] = useState<Selected>([11, 21]);
 
   return (
     <TeethGraph3D
@@ -64,10 +65,10 @@ export function Dental3D() {
 | `style`     | `CSSProperties`    | 컨테이너 스타일 덮어쓰기       |
 | `ariaLabel` | `string`           | `"Interactive 3D dental arch"` |
 
-- 상태 prop(`selected`, `missing`, `statuses`, `dentition`, `jawOpen`, `theme`, `background`)은 현재 장면에 반영됩니다.
+- 상태 prop(`selected`, `missing`, `statuses`, `supernumerary`, `dentition`, `jawOpen`, `theme`, `background`)은 현재 장면에 반영됩니다.
 - `modelUrl`을 바꾸면 뷰어를 해제하고 다시 만듭니다.
 - 콜백은 렌더 사이에 바뀌어도 최신 함수가 호출됩니다.
-- **`jawOpen`을 명시적으로 전달하세요.** React에서는 생략하면 턱이 닫힌 상태(`0`)이며, 팩토리 기본값 `0.25`와 다릅니다.
+- `jawOpen`의 기본값은 팩토리와 같은 `0.25`입니다.
 
 ## Vanilla Three.js
 
@@ -94,44 +95,50 @@ WebGL 초기화 오류는 동기 예외로 발생하고, GLB 로드 오류는 `o
 
 상태 필드 (`TeethGraph3DState`):
 
-| 필드         | 타입                       | 팩토리 기본값 | 비고                                                                        |
-| ------------ | -------------------------- | ------------- | --------------------------------------------------------------------------- |
-| `selected`   | `readonly FdiTooth[]`      | `[]`          | 선택색이 상태색보다 우선합니다.                                             |
-| `missing`    | `readonly FdiTooth[]`      | `[]`          | 메시를 숨기고 선택 대상에서 제외합니다.                                     |
-| `statuses`   | `ToothStatusMap`           | `{}`          | 보이는 치아에 색을 적용합니다. 여기의 `"missing"`은 치아를 숨기지 않습니다. |
-| `dentition`  | `"permanent" \| "primary"` | `"permanent"` | 다른 치열을 숨깁니다.                                                       |
-| `jawOpen`    | `number`                   | `0.25`        | 0–1로 제한합니다.                                                           |
-| `theme`      | `ChartTheme`               | `"default"`   | 장면 배경과 선택색.                                                         |
-| `background` | `string`                   | —             | Three.js 색상 문자열. 테마 배경보다 우선합니다.                             |
+| 필드            | 타입                            | 팩토리 기본값 | 비고                                                                         |
+| --------------- | ------------------------------- | ------------- | ---------------------------------------------------------------------------- |
+| `selected`      | `readonly FdiTooth[]`           | `[]`          | 선택색이 상태색보다 우선합니다.                                              |
+| `missing`       | `readonly FdiTooth[]`           | `[]`          | 메시를 숨기고 선택 대상에서 제외합니다.                                      |
+| `statuses`      | `ToothStatusMap`                | `{}`          | 보이는 치아에 색을 적용합니다. 여기의 `"missing"`은 치아를 숨기지 않습니다.  |
+| `dentition`     | `Dentition`                     | `"permanent"` | `"mixed"`는 두 치열을 표시하며, 후속 영구치가 있는 유치는 안쪽으로 옮깁니다. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | —             | 갱신하려면 새 배열을 전달합니다. `status: "missing"`인 항목은 숨깁니다.      |
+| `jawOpen`       | `number`                        | `0.25`        | 0–1로 제한합니다.                                                            |
+| `theme`         | `ChartTheme`                    | `"default"`   | 장면 배경과 선택색.                                                          |
+| `background`    | `string`                        | —             | Three.js 색상 문자열. 테마 배경보다 우선합니다.                              |
 
 생성 시에만 쓰는 필드 (`TeethGraph3DOptions`):
 
-| 필드           | 타입                                | 비고                                                        |
-| -------------- | ----------------------------------- | ----------------------------------------------------------- |
-| `modelUrl`     | `string`                            | 생략하면 번들 GLB.                                          |
-| `onToothClick` | `(tooth: FdiTooth) => void`         | 누른 위치와 뗀 위치의 거리가 5 CSS px 이하일 때 호출합니다. |
-| `onToothHover` | `(tooth: FdiTooth \| null) => void` | 호버 대상 치아가 바뀌면 호출합니다.                         |
-| `onLoad`       | `() => void`                        | 모델 추가와 상태 적용 후 호출합니다.                        |
-| `onError`      | `(error: unknown) => void`          | GLB 로더 실패.                                              |
+| 필드                   | 타입                                          | 비고                                                        |
+| ---------------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| `modelUrl`             | `string`                                      | 생략하면 번들 GLB.                                          |
+| `onToothClick`         | `(tooth: FdiTooth) => void`                   | 누른 위치와 뗀 위치의 거리가 5 CSS px 이하일 때 호출합니다. |
+| `onToothHover`         | `(tooth: FdiTooth \| null) => void`           | 호버 대상 치아가 바뀌면 호출합니다.                         |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void`         | 과잉치를 클릭하면 호출합니다.                               |
+| `onSupernumeraryHover` | `(tooth: SupernumeraryTooth \| null) => void` | 호버 대상 과잉치가 바뀌면 호출합니다.                       |
+| `onLoad`               | `() => void`                                  | 모델 추가와 상태 적용 후 호출합니다.                        |
+| `onError`              | `(error: unknown) => void`                    | GLB 로더 실패.                                              |
 
 ### 컨트롤러
 
-| 메서드           | 동작                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------------------------------- |
-| `setState(next)` | 얕은 병합. 생략한 필드는 유지하고, 명시적 `undefined`는 장면 기본값을 사용합니다(`jawOpen` → `0`).       |
-| `resetCamera()`  | 초기 카메라 위치와 주시점으로 되돌립니다.                                                                |
-| `dispose()`      | 프레임 루프를 멈추고 리스너·컨트롤·GPU 리소스를 해제한 뒤 canvas를 제거합니다. 반복 호출해도 안전합니다. |
+컨트롤러는 정확히 다음 메서드만 노출합니다:
 
-`getDefaultDentalArchModelUrl(): string`은 `import.meta.url` 기준으로 계산한 번들 GLB URL을 반환합니다.
+| 메서드                              | 동작                                                                                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setState(next: TeethGraph3DState)` | 얕은 병합. 생략한 필드는 유지하고, 명시적 `undefined`는 장면 기본값을 사용합니다(`jawOpen` → `0.25`). 턱은 `setState({ jawOpen })`, 테마는 `setState({ theme })`로 바꿉니다. |
+| `resetCamera(): void`               | 초기 카메라 위치 `(0, 0.42, 3.35)`와 주시점 `(0, 0, 0.05)`로 되돌립니다.                                                                                                     |
+| `dispose(): void`                   | 프레임 루프를 멈추고 리스너·컨트롤·GPU 리소스를 해제한 뒤 canvas를 제거합니다. 반복 호출해도 안전합니다.                                                                     |
+
+`getDefaultDentalArchModelUrl(): string`은 `new URL("../assets/dental-arch.glb", import.meta.url)` 기준으로 계산한 번들 GLB URL을 반환합니다.
 
 ## 렌더링
 
-| 항목   | 내용                                                                                                                               |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 텍스처 | 내부에서 512×512 절차적 `CanvasTexture` 다섯 개(법랑질 노멀·거칠기, 잇몸 알베도·노멀·거칠기)를 생성합니다. 공개 export가 아닙니다. |
-| 재질   | 법랑질과 잇몸에 clearcoat·sheen을 적용한 `MeshPhysicalMaterial`                                                                    |
-| 조명   | `RoomEnvironment` 이미지 기반 조명, 반구광, 키·필·림 방향광                                                                        |
-| 출력   | ACES filmic 톤 매핑, 소프트 섀도, DPR 최대 2                                                                                       |
+| 항목        | 내용                                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 텍스처      | 내부에서 512×512 절차적 `CanvasTexture` 다섯 개(법랑질 노멀·거칠기, 잇몸 알베도·노멀·거칠기)를 생성합니다. 공개 export가 아닙니다. UV가 있는 메시에 적용하며 SSR·헤드리스처럼 `document`나 Canvas 2D를 사용할 수 없으면 생성하지 않습니다. |
+| 재질        | 법랑질(normal scale `0.28`, clearcoat `0.65`, IOR `1.62`)과 잇몸(알베도 맵, normal scale `0.85`, clearcoat `0.42`, IOR `1.38`)에 clearcoat·sheen을 적용한 `MeshPhysicalMaterial`. 정점 색상이 있으면 사용합니다.                           |
+| 조명        | `RoomEnvironment` PMREM 이미지 기반 조명, 반구광(`0.42`), 키(`1.45`, 2048² 섀도)·필(`0.45`)·림(`0.55`) 방향광                                                                                                                              |
+| 출력        | ACES filmic 톤 매핑, PCF 소프트 섀도, DPR 최대 2                                                                                                                                                                                           |
+| 카메라·피킹 | 원근 카메라(`30°` FOV), 감쇠 `OrbitControls`(거리 `1.5`–`6.5`). 보이는 치아·과잉치 메시만 피킹하며 포인터 이동 ≤ 5 CSS px를 클릭으로 처리합니다.                                                                                           |
 
 정확한 값은 [아키텍처 4절](../../docs/ARCHITECTURE.md)을 참조하세요.
 
@@ -194,7 +201,7 @@ blender --background --python scripts/generate-dental-arch.py -- assets/dental-a
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [장애 대응](../../docs/TROUBLESHOOTING.md) · [아키텍처](../../docs/ARCHITECTURE.md)
+[프로젝트 README](../../README.ko.md) · [장애 대응](../../docs/TROUBLESHOOTING.md) · [아키텍처](../../docs/ARCHITECTURE.md) · [접근성](../../docs/ACCESSIBILITY.md)
 
 ## 라이선스
 

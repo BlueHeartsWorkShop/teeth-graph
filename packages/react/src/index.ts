@@ -4,6 +4,12 @@
  * @packageDocumentation
  */
 
+export type {
+  AnatomicalSupernumeraryCell,
+  SupernumeraryKind,
+  SupernumerarySide,
+  SupernumeraryTooth,
+} from "@blueheartsworkshop/teeth-graph";
 export * from "@blueheartsworkshop/teeth-graph";
 export { AnatomicalTeethGraph, type AnatomicalTeethGraphProps } from "./AnatomicalTeethGraph.js";
 export { FdiTeethGraph, type FdiTeethGraphProps } from "./FdiTeethGraph.js";

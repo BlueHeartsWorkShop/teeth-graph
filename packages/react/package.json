@@ -68,7 +68,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-styles.mjs",
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/copy-styles.mjs src/styles.css",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "publishConfig": {

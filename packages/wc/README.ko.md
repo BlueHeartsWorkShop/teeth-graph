@@ -30,7 +30,7 @@ defineTeethGraph();
 
 ## Light DOM 및 렌더링
 
-호스트가 DOM에 연결되거나 차트 데이터가 변경되면 호스트의 자식이 `tg` 클래스가 붙은 차트 루트 하나로 교체됩니다. 애플리케이션 콘텐츠는 호스트 바깥에 배치합니다. 페이지 CSS에서 생성된 자식을 직접 선택할 수 있습니다. 예를 들어 `#chart > .tg`에 CSS 사용자 정의 속성을 지정할 수 있습니다. 호스트의 `id` 또는 `class`로 규칙의 적용 범위를 지정합니다.
+호스트가 DOM에 연결되거나 차트 데이터가 변경되면 호스트의 자식이 `tg` 클래스가 붙은 차트 루트로 교체되며, 과잉치가 있으면 뒤에 `.tg__supernumerary` 목록이 붙습니다. 애플리케이션 콘텐츠는 호스트 바깥에 배치합니다. 페이지 CSS에서 생성된 자식을 직접 선택할 수 있습니다. 예를 들어 `#chart > .tg`에 CSS 사용자 정의 속성을 지정할 수 있습니다. 호스트의 `id` 또는 `class`로 규칙의 적용 범위를 지정합니다.
 
 | 표시 표기법 | 요청한 렌더러                          | 출력                                                                        |
 | ----------- | -------------------------------------- | --------------------------------------------------------------------------- |
@@ -45,34 +45,36 @@ defineTeethGraph();
 
 모든 속성은 선택 사항입니다. 아래 속성은 변경 시 관찰되며, DOM에 연결된 차트를 다시 그립니다.
 
-| 속성          | 허용 값                                  | 기본값 또는 대체값                | 동작                                                                                                               |
-| ------------- | ---------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `notation`    | `FDI` 또는 `UNIVERSAL`                   | `FDI`                             | 속성값을 대문자로 변환했을 때 `UNIVERSAL`과 일치하면 Universal을 선택합니다.                                       |
-| `renderer`    | `svg` 또는 `canvas`                      | `svg`                             | 속성값이 정확히 `canvas`이면 Canvas를 요청합니다.                                                                  |
-| `selected`    | 쉼표 또는 공백으로 구분한 FDI 코드       | 빈 목록                           | 각 항목을 숫자로 변환하고 유효하지 않은 FDI 코드를 제외합니다. Universal 범위 텍스트에도 사용합니다.               |
-| `missing`     | 쉼표 또는 공백으로 구분한 FDI 코드       | 빈 목록                           | `selected`와 같은 방식으로 파싱하고 결손 셀을 표시합니다.                                                          |
-| `width`       | `Number.parseFloat`으로 읽는 CSS 픽셀 수 | SVG·Canvas 160px, 텍스트 미지정   | 속성이 없거나 파싱 결과가 유한하지 않으면 기본값을 적용합니다.                                                     |
-| `height`      | `Number.parseFloat`으로 읽는 CSS 픽셀 수 | SVG·Canvas 40px, 텍스트 미지정    | 속성이 없거나 파싱 결과가 유한하지 않으면 기본값을 적용합니다.                                                     |
-| `foreground`  | CSS 색상                                 | `var(--tg-fg, #171717)`           | 차트 전경색을 재정의합니다.                                                                                        |
-| `background`  | CSS 색상                                 | `var(--tg-bg, transparent)`       | 차트 배경색을 재정의합니다.                                                                                        |
-| `interactive` | 불리언 속성                              | 속성 생략 시 꺼짐                 | `interactive="false"`를 포함해 속성이 존재하면 SVG 상호작용이 활성화됩니다. 비활성화하려면 속성을 제거합니다.      |
-| `aria-label`  | 문자열                                   | 자동 생성된 표기법·선택·결손 요약 | 생성된 자식의 접근성 이름을 재정의합니다. 라벨이 있고 호스트에 역할이 없으면 호스트에 `role="group"`을 설정합니다. |
+| 속성            | 허용 값                                  | 기본값 또는 대체값                | 동작                                                                                                                   |
+| --------------- | ---------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `notation`      | `FDI` 또는 `UNIVERSAL`                   | `FDI`                             | 속성값을 대문자로 변환했을 때 `UNIVERSAL`과 일치하면 Universal을 선택합니다.                                           |
+| `renderer`      | `svg` 또는 `canvas`                      | `svg`                             | 속성값이 정확히 `canvas`이면 Canvas를 요청합니다.                                                                      |
+| `selected`      | 쉼표 또는 공백으로 구분한 FDI 코드       | 빈 목록                           | 각 항목을 숫자로 변환하고 유효하지 않은 FDI 코드를 제외합니다. Universal 범위 텍스트에도 사용합니다.                   |
+| `missing`       | 쉼표 또는 공백으로 구분한 FDI 코드       | 빈 목록                           | `selected`와 같은 방식으로 파싱하고 결손 셀을 표시합니다.                                                              |
+| `supernumerary` | `SupernumeraryTooth`의 JSON 배열         | 빈 목록                           | 차트 뒤에 목록을 표시합니다. 문자열 `id`와 `upper`/`lower` `arch`가 없는 항목은 제외하며, 잘못된 JSON은 빈 목록입니다. |
+| `width`         | `Number.parseFloat`으로 읽는 CSS 픽셀 수 | SVG·Canvas 160px, 텍스트 미지정   | 속성이 없거나 파싱 결과가 유한하지 않으면 기본값을 적용합니다.                                                         |
+| `height`        | `Number.parseFloat`으로 읽는 CSS 픽셀 수 | SVG·Canvas 40px, 텍스트 미지정    | 속성이 없거나 파싱 결과가 유한하지 않으면 기본값을 적용합니다.                                                         |
+| `foreground`    | CSS 색상                                 | `var(--tg-fg, #171717)`           | 차트 전경색을 재정의합니다.                                                                                            |
+| `background`    | CSS 색상                                 | `var(--tg-bg, transparent)`       | 차트 배경색을 재정의합니다.                                                                                            |
+| `interactive`   | 불리언 속성                              | 속성 생략 시 꺼짐                 | `interactive="false"`를 포함해 속성이 존재하면 SVG 상호작용이 활성화됩니다. 비활성화하려면 속성을 제거합니다.          |
+| `aria-label`    | 문자열                                   | 자동 생성된 표기법·선택·결손 요약 | 생성된 자식의 접근성 이름을 재정의합니다. 라벨이 있고 호스트에 역할이 없으면 호스트에 `role="group"`을 설정합니다.     |
 
 ## JavaScript 프로퍼티
 
 차트에서 제공하는 인스턴스 프로퍼티는 모두 읽고 쓸 수 있습니다.
 
-| 프로퍼티      | 타입                  | 할당 동작                                                                 |
-| ------------- | --------------------- | ------------------------------------------------------------------------- |
-| `notation`    | `DentalNotation`      | `notation` 속성에 반영합니다.                                             |
-| `renderer`    | `ChartRenderer`       | `renderer` 속성에 반영합니다.                                             |
-| `selected`    | `readonly FdiTooth[]` | 배열을 프로퍼티에 저장하고 차트를 다시 그립니다.                          |
-| `missing`     | `readonly FdiTooth[]` | 배열을 프로퍼티에 저장하고 차트를 다시 그립니다.                          |
-| `width`       | `number \| undefined` | `width` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다.      |
-| `height`      | `number \| undefined` | `height` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다.     |
-| `foreground`  | `string \| undefined` | `foreground` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다. |
-| `background`  | `string \| undefined` | `background` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다. |
-| `interactive` | `boolean`             | `interactive` 속성을 추가하거나 제거합니다.                               |
+| 프로퍼티        | 타입                            | 할당 동작                                                                 |
+| --------------- | ------------------------------- | ------------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | `notation` 속성에 반영합니다.                                             |
+| `renderer`      | `ChartRenderer`                 | `renderer` 속성에 반영합니다.                                             |
+| `selected`      | `readonly FdiTooth[]`           | 배열을 프로퍼티에 저장하고 차트를 다시 그립니다.                          |
+| `missing`       | `readonly FdiTooth[]`           | 배열을 프로퍼티에 저장하고 차트를 다시 그립니다.                          |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | 배열을 프로퍼티에 저장하고 차트를 다시 그립니다.                          |
+| `width`         | `number \| undefined`           | `width` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다.      |
+| `height`        | `number \| undefined`           | `height` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다.     |
+| `foreground`    | `string \| undefined`           | `foreground` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다. |
+| `background`    | `string \| undefined`           | `background` 속성에 반영합니다. `undefined`를 할당하면 속성이 제거됩니다. |
+| `interactive`   | `boolean`                       | `interactive` 속성을 추가하거나 제거합니다.                               |
 
 치수 getter는 대응하는 속성에서 유한한 값을 읽을 수 없으면 `undefined`를 반환합니다. 표시 기본값은 렌더링 시 적용됩니다.
 
@@ -80,9 +82,10 @@ defineTeethGraph();
 
 ## CustomEvent
 
-| 이벤트        | Detail                | 발생 조건                                                                             | DOM 플래그                                             |
-| ------------- | --------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `tooth-click` | `{ tooth: FdiTooth }` | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누르면 호스트에서 발생합니다. | `bubbles: true`, `composed: true`, `cancelable: false` |
+| 이벤트                | Detail                          | 발생 조건                                                                                | DOM 플래그                                             |
+| --------------------- | ------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `tooth-click`         | `{ tooth: FdiTooth }`           | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누르면 호스트에서 발생합니다.    | `bubbles: true`, `composed: true`, `cancelable: false` |
+| `supernumerary-click` | `{ tooth: SupernumeraryTooth }` | 과잉치 버튼을 활성화하면 호스트에서 발생합니다. `interactive`가 있을 때만 버튼이 됩니다. | `bubbles: true`, `composed: true`, `cancelable: false` |
 
 Universal 표시에서도 `event.detail.tooth`는 숫자 FDI 코드입니다. 이벤트는 치아 활성화를 알립니다. 애플리케이션에서 선택을 갱신하려면 `element.selected`에 새 값을 설정합니다.
 

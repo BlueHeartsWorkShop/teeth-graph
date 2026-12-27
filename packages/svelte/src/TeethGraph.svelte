@@ -3,6 +3,7 @@
   FDI 또는 Universal 격자 차트. SVG에서 onToothClick을 제공하면 클릭, Enter 또는 Space로
   치아를 활성화할 수 있으며, 콜백은 숫자 FDI 코드를 받습니다. Canvas는 읽기 전용입니다.
   Universal 표기는 상호작용을 활성화한 SVG 외에는 선택 범위 텍스트로 표시됩니다.
+  supernumerary가 있으면 차트 뒤에 과잉치 목록을 표시하며, onSupernumeraryClick을 제공하면 버튼이 됩니다.
 -->
 <script lang="ts">
   import {
@@ -32,6 +33,9 @@
   const box = $derived(
     `${view.width === undefined ? "" : `width: ${view.width}px; `}${view.height === undefined ? "" : `height: ${view.height}px; `}${css}`,
   );
+
+  const badge =
+    "margin: 0 0.15em; padding: 0 0.35em; border: 1px solid currentcolor; border-radius: 0.35em; font: inherit; color: inherit; background: transparent";
 
   $effect(() => {
     // Read size and color so that changing them repaints.
@@ -88,4 +92,25 @@
         aria-hidden="true">{cell.symbol}</text>
     {/each}
   </svg>
+{/if}{#if props.supernumerary?.length}
+  <span
+    class="tg__supernumerary"
+    role="group"
+    aria-label="Supernumerary teeth"
+    style="color: {view.color}; background-color: {view.backgroundColor}; font-family: {view.fontFamily}"
+  >
+    {#each props.supernumerary as tooth (tooth.id)}
+      {#if props.onSupernumeraryClick}
+        <button
+          type="button"
+          data-supernumerary-id={tooth.id}
+          aria-pressed={tooth.selected ?? false}
+          style="{badge}{tooth.selected ? '; text-decoration: underline' : ''}"
+          onclick={() => props.onSupernumeraryClick?.(tooth)}>{tooth.label ?? tooth.id}</button>
+      {:else}
+        <span data-supernumerary-id={tooth.id} style="{badge}{tooth.selected ? '; text-decoration: underline' : ''}"
+          >{tooth.label ?? tooth.id}</span>
+      {/if}
+    {/each}
+  </span>
 {/if}

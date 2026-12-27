@@ -8,9 +8,10 @@ import {
   describeTeethGraph,
   type FdiTooth,
   getThemeClassName,
+  type SupernumeraryTooth,
   type ToothStatusMap,
 } from "@blueheartsworkshop/teeth-graph";
-import type { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, KeyboardEvent, ReactElement } from "react";
 
 /** React 해부학 차트의 배치, 치열, 표시 상태, SVG 크기 및 상호작용 설정. */
 export interface AnatomicalTeethGraphProps {
@@ -28,11 +29,13 @@ export interface AnatomicalTeethGraphProps {
   missing?: readonly FdiTooth[] | undefined;
   /** FDI 코드별 표시 상태. 별도 상태가 없으면 healthy입니다. */
   statuses?: ToothStatusMap | undefined;
+  /** 지정한 악궁에 배치할 과잉치 목록. */
+  supernumerary?: readonly SupernumeraryTooth[] | undefined;
   /** SVG width 속성값. 생략하면 모델의 너비를 사용합니다. */
   width?: number | string | undefined;
   /** SVG height 속성값. 생략하면 모델의 높이를 사용합니다. */
   height?: number | string | undefined;
-  /** 선택 및 결손 목록으로 생성한 기본 접근성 이름을 대체할 문자열. */
+  /** 선택, 결손 및 과잉치 목록으로 생성한 기본 접근성 이름을 대체할 문자열. */
   ariaLabel?: string | undefined;
   /** SVG의 기본 클래스에 덧붙일 CSS 클래스. */
   className?: string | undefined;
@@ -40,10 +43,12 @@ export interface AnatomicalTeethGraphProps {
   style?: CSSProperties | undefined;
   /** SVG 치아를 클릭하거나 Enter 또는 Space로 활성화할 때 FDI 코드로 호출하는 함수. */
   onToothClick?: ((tooth: FdiTooth) => void) | undefined;
+  /** 과잉치를 클릭하거나 Enter 또는 Space로 활성화할 때 원본 과잉치 데이터로 호출하는 함수. */
+  onSupernumeraryClick?: ((tooth: SupernumeraryTooth) => void) | undefined;
 }
 
 /**
- * 한 치열의 전체 치아를 치열궁 또는 직선 행의 해부학 SVG로 렌더링합니다.
+ * 지정한 치열과 과잉치를 치열궁 또는 직선 행의 해부학 SVG로 렌더링합니다.
  *
  * 결손 치아는 위치에 남아 ×로 표시됩니다. 콜백을 제공하면 결손 치아를 포함한 모든
  * 치아를 클릭, Enter 또는 Space로 활성화할 수 있습니다. 선택 상태는 호출자가 관리합니다.
@@ -65,19 +70,21 @@ export function AnatomicalTeethGraph(props: AnatomicalTeethGraphProps): ReactEle
     selected,
     missing,
     statuses,
+    supernumerary,
     width,
     height,
     ariaLabel,
     className,
     style,
     onToothClick,
+    onSupernumeraryClick,
   } = props;
 
-  const model = buildAnatomicalChart({ layout, dentition, notation, selected, missing, statuses });
+  const model = buildAnatomicalChart({ layout, dentition, notation, selected, missing, statuses, supernumerary });
   const interactive = onToothClick !== undefined;
   const themeClass = getThemeClassName(theme);
   const classes = ["tg", "tg-anatomical", themeClass, className].filter(Boolean).join(" ");
-  const label = ariaLabel ?? describeTeethGraph({ notation, selected, missing });
+  const label = ariaLabel ?? describeTeethGraph({ notation, selected, missing, supernumerary });
 
   return (
     <svg
@@ -86,7 +93,7 @@ export function AnatomicalTeethGraph(props: AnatomicalTeethGraphProps): ReactEle
       width={width ?? model.width}
       height={height ?? model.height}
       viewBox={model.viewBox}
-      role={interactive ? "group" : "img"}
+      role={interactive || onSupernumeraryClick !== undefined ? "group" : "img"}
       aria-label={label}
     >
       <path className="tg-anatomical__gum" d={model.upperGumPath} />
@@ -156,6 +163,39 @@ export function AnatomicalTeethGraph(props: AnatomicalTeethGraphProps): ReactEle
               y={cell.labelY}
             >
               {cell.code}
+            </text>
+          </g>
+        );
+      })}
+      {model.supernumerary.map((cell) => {
+        const transform = `translate(${cell.x} ${cell.y}) rotate(${cell.rotation}) scale(${cell.scaleX} ${cell.scaleY})`;
+        const interaction = onSupernumeraryClick && {
+          role: "button",
+          tabIndex: 0,
+          "aria-label": `Supernumerary tooth ${cell.label}${cell.status !== "healthy" ? `, ${cell.status}` : ""}`,
+          "aria-pressed": cell.selected,
+          onClick: () => onSupernumeraryClick(cell.source),
+          onKeyDown: (event: KeyboardEvent<SVGGElement>) =>
+            activateTooth(event, () => onSupernumeraryClick(cell.source)),
+        };
+        return (
+          <g key={cell.id}>
+            <g
+              className="tg-anatomical__tooth tg-anatomical__supernumerary"
+              data-supernumerary-id={cell.id}
+              data-supernumerary-kind={cell.kind}
+              data-status={cell.status}
+              data-selected={cell.selected ? "true" : undefined}
+              data-missing={cell.missing ? "true" : undefined}
+              transform={transform}
+              {...interaction}
+            >
+              <path className="tg-anatomical__crown" d={cell.crownPath} />
+              <path className="tg-anatomical__detail" d={cell.detailPath} />
+              {cell.missing && <path className="tg-anatomical__missing-x" d="M -6,-6 L 6,6 M 6,-6 L -6,6" />}
+            </g>
+            <text className="tg-anatomical__label" x={cell.labelX} y={cell.labelY}>
+              {cell.label}
             </text>
           </g>
         );

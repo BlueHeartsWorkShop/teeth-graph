@@ -3,6 +3,7 @@ import {
   type ChartTheme,
   type FdiTooth,
   formatToothRange,
+  type SupernumeraryTooth,
   type ToothStatusMap,
 } from "@blueheartsworkshop/teeth-graph";
 import { AnatomicalTeethGraph, type AnatomicalTeethGraphProps } from "@blueheartsworkshop/teeth-graph-react";
@@ -17,6 +18,16 @@ const SAMPLE_STATUSES: ToothStatusMap = {
   46: "filled",
 };
 
+// Around age 9: first molars and incisors have erupted; primary canines and molars remain.
+const MIXED_MISSING: FdiTooth[] = [
+  18, 17, 15, 14, 13, 23, 24, 25, 27, 28, 38, 37, 35, 34, 33, 43, 44, 45, 47, 48, 51, 52, 61, 62, 71, 72, 81, 82,
+];
+
+const SAMPLE_SUPERNUMERARY: SupernumeraryTooth[] = [
+  { id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+  { id: "S2", arch: "upper", near: 18, side: "distal", kind: "supplemental" },
+];
+
 const meta = {
   title: "Components/AnatomicalTeethGraph",
   component: AnatomicalTeethGraph,
@@ -29,8 +40,8 @@ const meta = {
     },
     dentition: {
       control: "inline-radio",
-      options: ["permanent", "primary"],
-      description: "32 permanent teeth or 20 primary teeth.",
+      options: ["permanent", "primary", "mixed"],
+      description: "32 permanent teeth, 20 primary teeth, or both (mixed).",
     },
     notation: {
       control: "inline-radio",
@@ -46,8 +57,11 @@ const meta = {
     missing: { control: "object", description: "Missing FDI teeth rendered with ×." },
     statuses: {
       control: "object",
-      description: "Clinical ToothStatus map (caries, filled, crown, implant, root-canal).",
+      description:
+        "Clinical ToothStatus map (caries, filled, crown, implant, root-canal, impacted, pontic, retained-root).",
     },
+    supernumerary: { control: "object", description: "Supernumerary teeth, separate from FDI codes." },
+    onSupernumeraryClick: { control: false },
     onToothClick: { control: false },
   },
 } satisfies Meta<typeof AnatomicalTeethGraph>;
@@ -59,10 +73,19 @@ function InteractiveOdontogram(props: AnatomicalTeethGraphProps) {
   const [selected, setSelected] = useState<readonly FdiTooth[]>(props.selected ?? [11, 21]);
   const toggle = (tooth: FdiTooth) =>
     setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]));
+  const [supernumerary, setSupernumerary] = useState(props.supernumerary);
+  const toggleSupernumerary = ({ id }: SupernumeraryTooth) =>
+    setSupernumerary((prev) => prev?.map((t) => (t.id === id ? { ...t, selected: !t.selected } : t)));
 
   return (
     <div style={{ display: "grid", gap: "0.75rem", justifyItems: "center" }}>
-      <AnatomicalTeethGraph {...props} selected={selected} onToothClick={toggle} />
+      <AnatomicalTeethGraph
+        {...props}
+        selected={selected}
+        supernumerary={supernumerary}
+        onToothClick={toggle}
+        onSupernumeraryClick={toggleSupernumerary}
+      />
       <div style={{ fontSize: 13, fontFamily: "ui-monospace, monospace", opacity: 0.85 }}>
         Selected ({props.notation ?? "FDI"}): {formatToothRange(selected, props.notation ?? "FDI") || "—"}
       </div>
@@ -105,6 +128,33 @@ export const PrimaryDentition: Story = {
     selected: [51, 61],
     missing: [55],
     statuses: { 64: "caries", 74: "filled", 85: "crown" },
+  },
+  render: (args) => <InteractiveOdontogram {...args} />,
+};
+
+export const MixedDentition: Story = {
+  args: {
+    layout: "arch",
+    dentition: "mixed",
+    notation: "FDI",
+    theme: "pediatric",
+    selected: [16, 26, 36, 46],
+    missing: MIXED_MISSING,
+    statuses: { 54: "caries", 75: "filled", 85: "crown" },
+  },
+  render: (args) => <InteractiveOdontogram {...args} />,
+};
+
+export const SupernumeraryAndClinicalStatuses: Story = {
+  args: {
+    layout: "arch",
+    dentition: "permanent",
+    notation: "FDI",
+    theme: "clinical",
+    selected: [],
+    missing: [],
+    statuses: { 15: "pontic", 16: "caries", 36: "implant", 46: "retained-root", 48: "impacted" },
+    supernumerary: SAMPLE_SUPERNUMERARY,
   },
   render: (args) => <InteractiveOdontogram {...args} />,
 };

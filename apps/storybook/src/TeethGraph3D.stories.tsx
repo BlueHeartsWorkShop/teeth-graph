@@ -1,4 +1,10 @@
-import type { AnatomicalLayout, ChartTheme, FdiTooth, ToothStatusMap } from "@blueheartsworkshop/teeth-graph";
+import type {
+  AnatomicalLayout,
+  ChartTheme,
+  FdiTooth,
+  SupernumeraryTooth,
+  ToothStatusMap,
+} from "@blueheartsworkshop/teeth-graph";
 import { TeethGraph3D, type TeethGraph3DProps } from "@blueheartsworkshop/teeth-graph-3d/react";
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -11,6 +17,16 @@ const SAMPLE_STATUSES: ToothStatusMap = {
   36: "implant",
   46: "filled",
 };
+
+// Around age 9: first molars and incisors have erupted; primary canines and molars remain.
+const MIXED_MISSING: FdiTooth[] = [
+  18, 17, 15, 14, 13, 23, 24, 25, 27, 28, 38, 37, 35, 34, 33, 43, 44, 45, 47, 48, 51, 52, 61, 62, 71, 72, 81, 82,
+];
+
+const SAMPLE_SUPERNUMERARY: SupernumeraryTooth[] = [
+  { id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+  { id: "S2", arch: "lower", near: 35, side: "lingual", kind: "supplemental" },
+];
 
 const meta = {
   title: "Components/TeethGraph3D",
@@ -25,7 +41,7 @@ const meta = {
     },
     dentition: {
       control: "inline-radio",
-      options: ["permanent", "primary"],
+      options: ["permanent", "primary", "mixed"],
       description: "Visible tooth set inside the 52-tooth Blender GLB arch.",
     },
     jawOpen: {
@@ -35,6 +51,9 @@ const meta = {
     selected: { control: "object" },
     missing: { control: "object" },
     statuses: { control: "object" },
+    supernumerary: { control: "object" },
+    onSupernumeraryClick: { control: false },
+    onSupernumeraryHover: { control: false },
     height: { control: { type: "number", min: 220, max: 720, step: 20 } },
     onToothClick: { control: false },
     onToothHover: { control: false },
@@ -49,10 +68,21 @@ function Interactive3DViewer(props: TeethGraph3DProps) {
   const [hovered, setHovered] = useState<FdiTooth | null>(null);
   const toggle = (tooth: FdiTooth) =>
     setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]));
+  // Kept in state: a new array on every render would rebuild the supernumerary meshes.
+  const [supernumerary, setSupernumerary] = useState(props.supernumerary);
+  const toggleSupernumerary = ({ id }: SupernumeraryTooth) =>
+    setSupernumerary((prev) => prev?.map((t) => (t.id === id ? { ...t, selected: !t.selected } : t)));
 
   return (
     <div style={{ width: 640, maxWidth: "100%", display: "grid", gap: "0.5rem" }}>
-      <TeethGraph3D {...props} selected={selected} onToothClick={toggle} onToothHover={setHovered} />
+      <TeethGraph3D
+        {...props}
+        selected={selected}
+        supernumerary={supernumerary}
+        onToothClick={toggle}
+        onToothHover={setHovered}
+        onSupernumeraryClick={toggleSupernumerary}
+      />
       <div style={{ fontSize: 13, fontFamily: "ui-monospace, monospace", opacity: 0.8 }}>
         Drag to orbit · Scroll to zoom · Click tooth | Selected: [{selected.join(", ")}]
         {hovered !== null ? ` · Hover: #${hovered}` : ""}
@@ -82,6 +112,33 @@ export const RadiologyDark: Story = {
     selected: [11, 21],
     missing: [18, 48],
     statuses: SAMPLE_STATUSES,
+    height: 400,
+  },
+  render: (args) => <Interactive3DViewer {...args} />,
+};
+
+export const MixedDentition3D: Story = {
+  args: {
+    theme: "pediatric",
+    dentition: "mixed",
+    jawOpen: 0.35,
+    selected: [16, 26, 36, 46],
+    missing: MIXED_MISSING,
+    statuses: { 54: "caries", 75: "filled", 85: "crown" },
+    height: 400,
+  },
+  render: (args) => <Interactive3DViewer {...args} />,
+};
+
+export const SupernumeraryAndClinicalStatuses3D: Story = {
+  args: {
+    theme: "clinical",
+    dentition: "permanent",
+    jawOpen: 0.4,
+    selected: [],
+    missing: [],
+    statuses: { 15: "pontic", 46: "retained-root", 48: "impacted" },
+    supernumerary: SAMPLE_SUPERNUMERARY,
     height: 400,
   },
   render: (args) => <Interactive3DViewer {...args} />,

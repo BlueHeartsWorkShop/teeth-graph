@@ -13,6 +13,7 @@ import {
   type FdiTooth,
   isFdiTooth,
   observeFdiCanvas,
+  type SupernumeraryTooth,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
 
@@ -22,12 +23,16 @@ const PROPERTIES = [
   "renderer",
   "selected",
   "missing",
+  "supernumerary",
   "width",
   "height",
   "foreground",
   "background",
   "interactive",
 ] as const;
+
+const BADGE_STYLE =
+  "margin: 0 0.15em; padding: 0 0.35em; border: 1px solid currentcolor; border-radius: 0.35em; font: inherit; color: inherit; background: transparent";
 
 // Lets the module be imported where there is no DOM, for example during server rendering.
 const Base = globalThis.HTMLElement ?? (class {} as typeof HTMLElement);
@@ -37,6 +42,19 @@ function parseTeeth(value: string | null): FdiTooth[] {
     .split(/[\s,]+/)
     .map(Number)
     .filter(isFdiTooth);
+}
+
+function parseSupernumerary(value: string | null): SupernumeraryTooth[] {
+  try {
+    const parsed: unknown = JSON.parse(value ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (tooth): tooth is SupernumeraryTooth =>
+        typeof tooth?.id === "string" && (tooth.arch === "upper" || tooth.arch === "lower"),
+    );
+  } catch {
+    return [];
+  }
 }
 
 function svg(name: string, attributes: Record<string, string | number>): SVGElement {
@@ -53,6 +71,9 @@ function svg(name: string, attributes: Record<string, string | number>): SVGElem
  * shadow DOM 경계를 넘습니다. 선택 상태는 호출자가 관리합니다. Canvas는 읽기 전용이며,
  * Universal 표기는 상호작용을 활성화한 SVG 외에는 선택 범위 텍스트로 표시됩니다.
  *
+ * 과잉치가 있으면 차트 뒤에 목록을 표시합니다. `interactive`이면 각 항목이 버튼이며, 활성화할 때
+ * `detail.tooth`에 SupernumeraryTooth를 담은 `supernumerary-click` 이벤트가 발생합니다.
+ *
  * @example
  * ```html
  * <teeth-graph notation="UNIVERSAL" selected="11, 21" interactive></teeth-graph>
@@ -65,6 +86,7 @@ export class TeethGraphElement extends Base {
   #selected: readonly FdiTooth[] | undefined;
   #missing: readonly FdiTooth[] | undefined;
   #stop: (() => void) | undefined;
+  #supernumerary: readonly SupernumeraryTooth[] | undefined;
 
   /** 표시 표기법. notation 속성을 대문자로 바꿨을 때 "UNIVERSAL"이면 Universal이며, 그 외에는 FDI입니다. */
   get notation(): DentalNotation {
@@ -101,6 +123,16 @@ export class TeethGraphElement extends Base {
   /** 결손 FDI 배열을 프로퍼티에 보관합니다. 이후 missing 속성이 변경되면 속성값을 다시 사용합니다. */
   set missing(value: readonly FdiTooth[]) {
     this.#missing = value;
+    this.#render();
+  }
+
+  /** 과잉치 목록. 프로퍼티 배열이 없으면 supernumerary 속성의 JSON 배열을 읽으며, 잘못된 값은 제외합니다. */
+  get supernumerary(): readonly SupernumeraryTooth[] {
+    return this.#supernumerary ?? parseSupernumerary(this.getAttribute("supernumerary"));
+  }
+  /** 과잉치 배열을 프로퍼티에 보관합니다. 이후 supernumerary 속성이 변경되면 속성값을 다시 사용합니다. */
+  set supernumerary(value: readonly SupernumeraryTooth[]) {
+    this.#supernumerary = value;
     this.#render();
   }
 
@@ -177,7 +209,7 @@ export class TeethGraphElement extends Base {
   }
 
   /**
-   * 관찰 대상 속성이 변경되면 차트를 다시 그립니다. selected 또는 missing 속성의 변경은 해당 프로퍼티의 배열 재정의를 지웁니다.
+   * 관찰 대상 속성이 변경되면 차트를 다시 그립니다. selected, missing 또는 supernumerary 속성의 변경은 해당 프로퍼티의 배열 재정의를 지웁니다.
    *
    * @param name - 브라우저가 전달한 변경 속성 이름.
    * @returns 반환값은 없습니다. 요소가 연결된 동안에만 다시 그립니다.
@@ -185,6 +217,7 @@ export class TeethGraphElement extends Base {
   attributeChangedCallback(name: string): void {
     if (name === "selected") this.#selected = undefined;
     if (name === "missing") this.#missing = undefined;
+    if (name === "supernumerary") this.#supernumerary = undefined;
     this.#render();
   }
 
@@ -201,10 +234,15 @@ export class TeethGraphElement extends Base {
   #render(): void {
     if (!this.isConnected) return;
     const focused = this.contains(document.activeElement) ? document.activeElement?.getAttribute("data-tooth") : null;
+    const focusedExtra = this.contains(document.activeElement)
+      ? document.activeElement?.getAttribute("data-supernumerary-id")
+      : null;
     this.#stop?.();
     this.#stop = undefined;
 
+    const supernumerary = this.supernumerary;
     const options: ChartOptions = {
+      supernumerary,
       notation: this.notation,
       renderer: this.renderer,
       selected: this.selected,
@@ -234,9 +272,43 @@ export class TeethGraphElement extends Base {
       if (view.height !== undefined) element.style.height = `${view.height}px`;
     }
     if (view.surface === "text") element.textContent = universalChartText(options);
-    this.replaceChildren(element);
+    this.replaceChildren(element, ...(supernumerary.length ? [this.#strip(supernumerary, view)] : []));
     if (view.surface === "canvas") this.#stop = observeFdiCanvas(element as HTMLCanvasElement, options);
     if (focused) this.querySelector<SVGElement>(`[data-tooth="${focused}"]`)?.focus();
+    if (focusedExtra) {
+      // Compared as data: an id may contain characters that are not valid in a selector.
+      const buttons = this.querySelectorAll<HTMLButtonElement>("button[data-supernumerary-id]");
+      Array.from(buttons)
+        .find((button) => button.dataset.supernumeraryId === focusedExtra)
+        ?.focus();
+    }
+  }
+
+  #strip(teeth: readonly SupernumeraryTooth[], view: ReturnType<typeof chartPresentation>): HTMLElement {
+    const strip = document.createElement("span");
+    strip.className = "tg__supernumerary";
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", "Supernumerary teeth");
+    strip.style.color = view.color;
+    strip.style.backgroundColor = view.backgroundColor;
+    strip.style.fontFamily = view.fontFamily;
+    for (const tooth of teeth) {
+      const badge = document.createElement(this.interactive ? "button" : "span");
+      badge.dataset.supernumeraryId = tooth.id;
+      badge.style.cssText = `${BADGE_STYLE}${tooth.selected ? "; text-decoration: underline" : ""}`;
+      badge.textContent = tooth.label ?? tooth.id;
+      if (this.interactive) {
+        badge.setAttribute("type", "button");
+        badge.setAttribute("aria-pressed", String(tooth.selected ?? false));
+        badge.addEventListener("click", () => {
+          this.dispatchEvent(
+            new CustomEvent("supernumerary-click", { detail: { tooth }, bubbles: true, composed: true }),
+          );
+        });
+      }
+      strip.append(badge);
+    }
+    return strip;
   }
 
   #svg(options: ChartOptions, view: ReturnType<typeof chartPresentation>): SVGElement {

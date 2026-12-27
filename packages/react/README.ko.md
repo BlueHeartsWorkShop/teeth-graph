@@ -61,25 +61,31 @@ export function DentalChart() {
 
 ## 컴포넌트
 
+Export: `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph`, `AnatomicalTeethGraph`와 prop 타입 `TeethGraphProps`, `FdiTeethGraphProps`, `UniversalTeethGraphProps`, `AnatomicalTeethGraphProps`. 코어의 모든 export도 다시 내보냅니다.
+
 ### `TeethGraph`
 
 Props (`TeethGraphProps extends ChartOptions`). 모두 선택 사항입니다.
 
-| Prop           | 타입                        | 기본값                      | 설명                                                |
-| -------------- | --------------------------- | --------------------------- | --------------------------------------------------- |
-| `notation`     | `"FDI" \| "UNIVERSAL"`      | `"FDI"`                     | 표시 표기법. 데이터와 콜백은 FDI입니다.             |
-| `renderer`     | `"svg" \| "canvas"`         | `"svg"`                     | Canvas는 읽기 전용입니다.                           |
-| `theme`        | `ChartTheme`                | —                           | `tg--theme-<id>`를 추가합니다.                      |
-| `selected`     | `readonly FdiTooth[]`       | 없음                        | 선택 치아.                                          |
-| `missing`      | `readonly FdiTooth[]`       | 없음                        | `×`로 표시하며 같은 칸의 `selected`보다 우선합니다. |
-| `width`        | `number`                    | `160`                       | 텍스트 표시에서는 미지정.                           |
-| `height`       | `number`                    | `40`                        | 텍스트 표시에서는 미지정.                           |
-| `foreground`   | `string`                    | `var(--tg-fg, #171717)`     | CSS 색상.                                           |
-| `background`   | `string`                    | `var(--tg-bg, transparent)` | CSS 색상.                                           |
-| `ariaLabel`    | `string`                    | 자동 생성                   | 접근성 이름.                                        |
-| `className`    | `string`                    | —                           | `tg` 뒤에 추가합니다.                               |
-| `style`        | `CSSProperties`             | —                           | 기본 인라인 스타일을 덮어씁니다.                    |
-| `onToothClick` | `(tooth: FdiTooth) => void` | —                           | SVG 칸을 상호작용 대상으로 만듭니다.                |
+| Prop                   | 타입                                  | 기본값                      | 설명                                                |
+| ---------------------- | ------------------------------------- | --------------------------- | --------------------------------------------------- |
+| `notation`             | `"FDI" \| "UNIVERSAL"`                | `"FDI"`                     | 표시 표기법. 데이터와 콜백은 FDI입니다.             |
+| `renderer`             | `"svg" \| "canvas"`                   | `"svg"`                     | Canvas는 읽기 전용입니다.                           |
+| `theme`                | `ChartTheme`                          | —                           | `tg--theme-<id>`를 추가합니다.                      |
+| `selected`             | `readonly FdiTooth[]`                 | 없음                        | 선택 치아.                                          |
+| `missing`              | `readonly FdiTooth[]`                 | 없음                        | `×`로 표시하며 같은 칸의 `selected`보다 우선합니다. |
+| `width`                | `number`                              | `160`                       | 텍스트 표시에서는 미지정.                           |
+| `height`               | `number`                              | `40`                        | 텍스트 표시에서는 미지정.                           |
+| `foreground`           | `string`                              | `var(--tg-fg, #171717)`     | CSS 색상.                                           |
+| `background`           | `string`                              | `var(--tg-bg, transparent)` | CSS 색상.                                           |
+| `ariaLabel`            | `string`                              | 자동 생성                   | 접근성 이름.                                        |
+| `className`            | `string`                              | —                           | `tg` 뒤에 추가합니다.                               |
+| `style`                | `CSSProperties`                       | —                           | 기본 인라인 스타일을 덮어씁니다.                    |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | —                           | SVG 칸을 상호작용 대상으로 만듭니다.                |
+| `supernumerary`        | `readonly SupernumeraryTooth[]`       | 없음                        | 렌더러와 관계없이 차트 뒤에 목록으로 표시합니다.    |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | —                           | 목록의 각 항목을 버튼으로 만듭니다.                 |
+
+격자 `TeethGraph`에는 `dentition` prop이 없으며 영구치와 유치 FDI 코드를 함께 전달할 수 있습니다. 두 치열을 따로 그리려면 `AnatomicalTeethGraph`에 `dentition="mixed"`를 사용하세요.
 
 렌더링 결과:
 
@@ -98,21 +104,23 @@ Props (`TeethGraphProps extends ChartOptions`). 모두 선택 사항입니다.
 
 항상 SVG를 렌더링합니다.
 
-| Prop           | 타입                        | 기본값                   | 설명                                              |
-| -------------- | --------------------------- | ------------------------ | ------------------------------------------------- |
-| `layout`       | `"arch" \| "linear"`        | `"arch"`                 | 말굽형 또는 직선 두 행.                           |
-| `dentition`    | `"permanent" \| "primary"`  | `"permanent"`            | 32개 또는 20개 치아.                              |
-| `notation`     | `DentalNotation`            | `"FDI"`                  | 레이블 표기법.                                    |
-| `theme`        | `ChartTheme`                | —                        | CSS 테마 프리셋.                                  |
-| `selected`     | `readonly FdiTooth[]`       | 없음                     | 선택 치아.                                        |
-| `missing`      | `readonly FdiTooth[]`       | 없음                     | `×`로 표시하며 `statuses`보다 우선합니다.         |
-| `statuses`     | `ToothStatusMap`            | 없음                     | 임상 상태 색.                                     |
-| `width`        | `number \| string`          | `640`                    | SVG `width`.                                      |
-| `height`       | `number \| string`          | arch `460`, linear `240` | SVG `height`.                                     |
-| `ariaLabel`    | `string`                    | 자동 생성                | 접근성 이름.                                      |
-| `className`    | `string`                    | —                        | `tg tg-anatomical` 뒤에 추가합니다.               |
-| `style`        | `CSSProperties`             | —                        | 루트 인라인 스타일.                               |
-| `onToothClick` | `(tooth: FdiTooth) => void` | —                        | 결손 치아를 포함한 모든 치아를 버튼으로 만듭니다. |
+| Prop                   | 타입                                  | 기본값                               | 설명                                              |
+| ---------------------- | ------------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| `layout`               | `"arch" \| "linear"`                  | `"arch"`                             | 말굽형 또는 직선 두 행.                           |
+| `dentition`            | `Dentition`                           | `"permanent"`                        | 32개, 20개(`"primary"`), 52개(`"mixed"`) 치아.    |
+| `supernumerary`        | `readonly SupernumeraryTooth[]`       | 없음                                 | 해당 악궁에 과잉치를 그립니다.                    |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | —                                    | 각 과잉치를 버튼으로 만듭니다.                    |
+| `notation`             | `DentalNotation`                      | `"FDI"`                              | 레이블 표기법.                                    |
+| `theme`                | `ChartTheme`                          | —                                    | CSS 테마 프리셋.                                  |
+| `selected`             | `readonly FdiTooth[]`                 | 없음                                 | 선택 치아.                                        |
+| `missing`              | `readonly FdiTooth[]`                 | 없음                                 | `×`로 표시하며 `statuses`보다 우선합니다.         |
+| `statuses`             | `ToothStatusMap`                      | 없음                                 | 임상 상태 색.                                     |
+| `width`                | `number \| string`                    | `640`                                | SVG `width`.                                      |
+| `height`               | `number \| string`                    | arch `460`, linear `240`(혼합 `320`) | SVG `height`.                                     |
+| `ariaLabel`            | `string`                              | 자동 생성                            | 접근성 이름.                                      |
+| `className`            | `string`                              | —                                    | `tg tg-anatomical` 뒤에 추가합니다.               |
+| `style`                | `CSSProperties`                       | —                                    | 루트 인라인 스타일.                               |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | —                                    | 결손 치아를 포함한 모든 치아를 버튼으로 만듭니다. |
 
 ## 접근성
 
@@ -140,7 +148,7 @@ Canvas 차트는 데이터, 크기, `foreground` 값이 바뀔 때 다시 그립
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.md) · [장애 대응](../../docs/TROUBLESHOOTING.md)
+[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.md) · [접근성](../../docs/ACCESSIBILITY.md) · [장애 대응](../../docs/TROUBLESHOOTING.md)
 
 ## 라이선스
 

@@ -30,7 +30,7 @@ The package root resolves to `dist/index.js` with declarations at `dist/index.d.
 
 ## Light DOM and rendering
 
-On connection and when chart data changes, the host replaces its children with a single chart root with class `tg`. Keep application content outside the host. Page CSS can target the generated child, for example `#chart > .tg` to override CSS custom properties. Use the host's `id` or `class` to scope these rules.
+On connection and when chart data changes, the host replaces its children with a chart root with class `tg`, followed by a `.tg__supernumerary` list when supernumerary teeth are present. Keep application content outside the host. Page CSS can target the generated child, for example `#chart > .tg` to override CSS custom properties. Use the host's `id` or `class` to scope these rules.
 
 | Display notation | Requested renderer                       | Output                                                                        |
 | ---------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
@@ -45,34 +45,36 @@ Selection and missing data always use numeric FDI codes after parsing. In the gr
 
 All attributes are optional. These are the observed attributes. Changing any of them redraws a connected chart.
 
-| Attribute     | Accepted value                                | Default or fallback                                      | Behavior                                                                                                                            |
-| ------------- | --------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `notation`    | `FDI` or `UNIVERSAL`                          | `FDI`                                                    | Only a value that uppercases to `UNIVERSAL` selects Universal.                                                                      |
-| `renderer`    | `svg` or `canvas`                             | `svg`                                                    | Only the exact value `canvas` requests Canvas.                                                                                      |
-| `selected`    | Comma- or whitespace-separated FDI codes      | Empty list                                               | Converts tokens to numbers and drops invalid FDI codes. Supplies the Universal range text.                                          |
-| `missing`     | Comma- or whitespace-separated FDI codes      | Empty list                                               | Uses the same parser as `selected` and marks missing cells.                                                                         |
-| `width`       | CSS pixel count read with `Number.parseFloat` | 160 px for SVG and Canvas, unset for text                | Absent or non-finite parsed values fall back to the default.                                                                        |
-| `height`      | CSS pixel count read with `Number.parseFloat` | 40 px for SVG and Canvas, unset for text                 | Absent or non-finite parsed values fall back to the default.                                                                        |
-| `foreground`  | CSS color                                     | `var(--tg-fg, #171717)`                                  | Overrides the chart's foreground.                                                                                                   |
-| `background`  | CSS color                                     | `var(--tg-bg, transparent)`                              | Overrides the chart's background.                                                                                                   |
-| `interactive` | Boolean attribute                             | Off when absent                                          | Any value, including `interactive="false"`, enables interaction in SVG. Remove the attribute to disable it.                         |
-| `aria-label`  | String                                        | Generated notation, selection, and missing-tooth summary | Overrides the generated child's accessible name. The host receives `role="group"` if the label is present and the host has no role. |
+| Attribute       | Accepted value                                | Default or fallback                                      | Behavior                                                                                                                            |
+| --------------- | --------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `notation`      | `FDI` or `UNIVERSAL`                          | `FDI`                                                    | Only a value that uppercases to `UNIVERSAL` selects Universal.                                                                      |
+| `renderer`      | `svg` or `canvas`                             | `svg`                                                    | Only the exact value `canvas` requests Canvas.                                                                                      |
+| `selected`      | Comma- or whitespace-separated FDI codes      | Empty list                                               | Converts tokens to numbers and drops invalid FDI codes. Supplies the Universal range text.                                          |
+| `missing`       | Comma- or whitespace-separated FDI codes      | Empty list                                               | Uses the same parser as `selected` and marks missing cells.                                                                         |
+| `supernumerary` | JSON array of `SupernumeraryTooth`            | Empty list                                               | Lists entries after the chart. Drops entries without a string `id` and an `upper`/`lower` `arch`; invalid JSON is empty.            |
+| `width`         | CSS pixel count read with `Number.parseFloat` | 160 px for SVG and Canvas, unset for text                | Absent or non-finite parsed values fall back to the default.                                                                        |
+| `height`        | CSS pixel count read with `Number.parseFloat` | 40 px for SVG and Canvas, unset for text                 | Absent or non-finite parsed values fall back to the default.                                                                        |
+| `foreground`    | CSS color                                     | `var(--tg-fg, #171717)`                                  | Overrides the chart's foreground.                                                                                                   |
+| `background`    | CSS color                                     | `var(--tg-bg, transparent)`                              | Overrides the chart's background.                                                                                                   |
+| `interactive`   | Boolean attribute                             | Off when absent                                          | Any value, including `interactive="false"`, enables interaction in SVG. Remove the attribute to disable it.                         |
+| `aria-label`    | String                                        | Generated notation, selection, and missing-tooth summary | Overrides the generated child's accessible name. The host receives `role="group"` if the label is present and the host has no role. |
 
 ## JavaScript properties
 
 The chart-specific instance properties are read/write.
 
-| Property      | Type                  | Write behavior                                                        |
-| ------------- | --------------------- | --------------------------------------------------------------------- |
-| `notation`    | `DentalNotation`      | Reflects to `notation`.                                               |
-| `renderer`    | `ChartRenderer`       | Reflects to `renderer`.                                               |
-| `selected`    | `readonly FdiTooth[]` | Stores the array as a property override and redraws.                  |
-| `missing`     | `readonly FdiTooth[]` | Stores the array as a property override and redraws.                  |
-| `width`       | `number \| undefined` | Reflects to `width`. Assign `undefined` to remove the attribute.      |
-| `height`      | `number \| undefined` | Reflects to `height`. Assign `undefined` to remove the attribute.     |
-| `foreground`  | `string \| undefined` | Reflects to `foreground`. Assign `undefined` to remove the attribute. |
-| `background`  | `string \| undefined` | Reflects to `background`. Assign `undefined` to remove the attribute. |
-| `interactive` | `boolean`             | Adds or removes the `interactive` attribute.                          |
+| Property        | Type                            | Write behavior                                                        |
+| --------------- | ------------------------------- | --------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | Reflects to `notation`.                                               |
+| `renderer`      | `ChartRenderer`                 | Reflects to `renderer`.                                               |
+| `selected`      | `readonly FdiTooth[]`           | Stores the array as a property override and redraws.                  |
+| `missing`       | `readonly FdiTooth[]`           | Stores the array as a property override and redraws.                  |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | Stores the array as a property override and redraws.                  |
+| `width`         | `number \| undefined`           | Reflects to `width`. Assign `undefined` to remove the attribute.      |
+| `height`        | `number \| undefined`           | Reflects to `height`. Assign `undefined` to remove the attribute.     |
+| `foreground`    | `string \| undefined`           | Reflects to `foreground`. Assign `undefined` to remove the attribute. |
+| `background`    | `string \| undefined`           | Reflects to `background`. Assign `undefined` to remove the attribute. |
+| `interactive`   | `boolean`                       | Adds or removes the `interactive` attribute.                          |
 
 The dimension getters return `undefined` if the corresponding attribute has no finite parsed value. Display defaults are applied during rendering.
 
@@ -80,9 +82,10 @@ Array property assignments leave the corresponding HTML attributes intact. Assig
 
 ## Custom events
 
-| Event         | Detail                | Dispatch                                                                                              | DOM flags                                              |
-| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `tooth-click` | `{ tooth: FdiTooth }` | Dispatched from the host when a tooth target in an interactive SVG receives a click, Enter, or Space. | `bubbles: true`, `composed: true`, `cancelable: false` |
+| Event                 | Detail                          | Dispatch                                                                                                        | DOM flags                                              |
+| --------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `tooth-click`         | `{ tooth: FdiTooth }`           | Dispatched from the host when a tooth target in an interactive SVG receives a click, Enter, or Space.           | `bubbles: true`, `composed: true`, `cancelable: false` |
+| `supernumerary-click` | `{ tooth: SupernumeraryTooth }` | Dispatched from the host when a supernumerary button is activated. Entries are buttons only with `interactive`. | `bubbles: true`, `composed: true`, `cancelable: false` |
 
 Read the numeric FDI code from `event.detail.tooth`, even in Universal mode. The event reports activation. Set `element.selected` to apply an application-controlled change.
 

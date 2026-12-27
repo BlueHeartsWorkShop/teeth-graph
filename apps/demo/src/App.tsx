@@ -8,6 +8,7 @@ import {
   groupContiguousTeeth,
   isFdiTooth,
   isPrimaryTooth,
+  type SupernumeraryTooth,
   TOOTH_STATUS_COLORS,
   type ToothStatus,
   type ToothStatusMap,
@@ -15,7 +16,7 @@ import {
 import dentalArchUrl from "@blueheartsworkshop/teeth-graph-3d/dental-arch.glb?url";
 import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
 import { AnatomicalTeethGraph, FdiTeethGraph, UniversalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 
 type EditMode = "select" | "missing" | Exclude<ToothStatus, "healthy" | "missing">;
 type Scheme = "system" | "light" | "dark";
@@ -26,9 +27,16 @@ interface ChartState {
   selected: readonly FdiTooth[];
   missing: readonly FdiTooth[];
   statuses: ToothStatusMap;
+  selectedSupernumerary: readonly string[];
 }
 
-const EMPTY: ChartState = { selected: [], missing: [], statuses: {} };
+const EMPTY: ChartState = { selected: [], missing: [], statuses: {}, selectedSupernumerary: [] };
+
+const SAMPLE_SUPERNUMERARY: readonly SupernumeraryTooth[] = [
+  { id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+  { id: "S2", arch: "upper", near: 18, side: "distal", kind: "supplemental" },
+];
+const NO_SUPERNUMERARY: readonly SupernumeraryTooth[] = [];
 
 const INITIAL_DEMO: ChartState = {
   selected: [11, 21],
@@ -40,6 +48,7 @@ const INITIAL_DEMO: ChartState = {
     46: "filled",
     22: "root-canal",
   },
+  selectedSupernumerary: [],
 };
 
 const COLOR_CONTROLS: ReadonlyArray<{ name: ColorName; light: string; dark: string }> = [
@@ -55,6 +64,9 @@ const STATUS_MODES: ReadonlyArray<{ id: Exclude<ToothStatus, "healthy" | "missin
   { id: "crown", label: "Crown" },
   { id: "implant", label: "Implant" },
   { id: "root-canal", label: "Root canal" },
+  { id: "impacted", label: "Impacted" },
+  { id: "pontic", label: "Pontic" },
+  { id: "retained-root", label: "Retained root" },
 ];
 
 const MIXED_DENTITION: readonly FdiTooth[] = [
@@ -75,25 +87,24 @@ const PRESETS: ReadonlyArray<{
   {
     label: "Wisdom teeth",
     dentition: "permanent",
-    apply: () => ({ selected: [18, 28, 38, 48], missing: [], statuses: {} }),
+    apply: () => ({ ...EMPTY, selected: [18, 28, 38, 48] }),
   },
   {
     label: "Upper anterior",
     apply: (dentition) => ({
+      ...EMPTY,
       selected: dentition === "primary" ? [53, 52, 51, 61, 62, 63] : [13, 12, 11, 21, 22, 23],
-      missing: [],
-      statuses: {},
     }),
   },
   {
     label: "Mixed dentition",
-    dentition: "permanent",
-    apply: () => ({ selected: MIXED_DENTITION, missing: [], statuses: {} }),
+    dentition: "mixed",
+    apply: () => ({ ...EMPTY, selected: MIXED_DENTITION }),
   },
 ];
 
 function resolveTooth(tooth: FdiTooth, dentition: Dentition): FdiTooth | undefined {
-  if (dentition === "permanent" || isPrimaryTooth(tooth)) return tooth;
+  if (dentition !== "primary" || isPrimaryTooth(tooth)) return tooth;
   const primary = tooth % 10 <= 5 ? tooth + 40 : undefined;
   return isFdiTooth(primary) ? primary : undefined;
 }
@@ -118,7 +129,17 @@ export function App() {
   const [colors, setColors] = useState<Partial<Record<ColorName, string>>>({});
   const [width, setWidth] = useState(480);
   const [height, setHeight] = useState(120);
-  const { selected, missing, statuses } = chart;
+  const [showSupernumerary, setShowSupernumerary] = useState(false);
+  const { selected, missing, statuses, selectedSupernumerary } = chart;
+  // Stable reference: hover re-renders must not rebuild the 3D supernumerary meshes.
+  const supernumerary = useMemo(() => {
+    if (!showSupernumerary) return NO_SUPERNUMERARY;
+    // S2 is anchored to permanent tooth 18, which the primary chart does not contain.
+    return SAMPLE_SUPERNUMERARY.filter((tooth) => dentition !== "primary" || tooth.near === undefined).map((tooth) => ({
+      ...tooth,
+      selected: selectedSupernumerary.includes(tooth.id),
+    }));
+  }, [dentition, showSupernumerary, selectedSupernumerary]);
 
   useEffect(() => {
     document.documentElement.dataset.scheme = scheme;
@@ -139,6 +160,7 @@ export function App() {
         const nextStatuses = { ...current.statuses };
         delete nextStatuses[tooth];
         return {
+          ...current,
           selected: without(current.selected, tooth),
           missing: toggle(current.missing, tooth),
           statuses: nextStatuses,
@@ -152,11 +174,21 @@ export function App() {
         nextStatuses[tooth] = mode;
       }
       return {
+        ...current,
         selected: without(current.selected, tooth),
         missing: without(current.missing, tooth),
         statuses: nextStatuses,
       };
     });
+  }
+
+  function handleSupernumeraryClick({ id }: SupernumeraryTooth) {
+    setChart((current) => ({
+      ...current,
+      selectedSupernumerary: current.selectedSupernumerary.includes(id)
+        ? current.selectedSupernumerary.filter((other) => other !== id)
+        : [...current.selectedSupernumerary, id],
+    }));
   }
 
   function changeDentition(next: Dentition) {
@@ -222,6 +254,19 @@ export function App() {
             <button type="button" aria-pressed={dentition === "primary"} onClick={() => changeDentition("primary")}>
               Primary
             </button>
+            <button type="button" aria-pressed={dentition === "mixed"} onClick={() => changeDentition("mixed")}>
+              Mixed
+            </button>
+          </fieldset>
+          <fieldset>
+            <legend>Supernumerary</legend>
+            <button
+              type="button"
+              aria-pressed={showSupernumerary}
+              onClick={() => setShowSupernumerary((shown) => !shown)}
+            >
+              Show samples (S1, S2)
+            </button>
           </fieldset>
           <fieldset>
             <legend>Presets</legend>
@@ -277,11 +322,13 @@ export function App() {
               selected={selected}
               missing={missing}
               statuses={statuses}
+              supernumerary={supernumerary}
               className={schemeClass}
               style={style}
               width="100%"
               height={anatomicalLayout === "arch" ? 360 : 220}
               onToothClick={handleToothClick}
+              onSupernumeraryClick={handleSupernumeraryClick}
             />
           </div>
         </article>
@@ -310,10 +357,12 @@ export function App() {
             selected={selected}
             missing={missing}
             statuses={statuses}
+            supernumerary={supernumerary}
             jawOpen={jawOpen}
             height={360}
             onToothClick={handleToothClick}
             onToothHover={setHovered3D}
+            onSupernumeraryClick={handleSupernumeraryClick}
           />
           <p className="muted caption-note">
             Drag to orbit · Scroll to zoom · Click any tooth {hovered3D !== null ? `· Hovering FDI #${hovered3D}` : ""}
@@ -352,6 +401,8 @@ export function App() {
           <dd>{formatToothRange(selected, "UNIVERSAL") || "—"}</dd>
           <dt>Missing (FDI)</dt>
           <dd>{formatToothRange(missing, "FDI") || "—"}</dd>
+          <dt>Selected supernumerary</dt>
+          <dd>{(showSupernumerary && selectedSupernumerary.join(", ")) || "—"}</dd>
           <dt>Statuses</dt>
           <dd>{Object.keys(statuses).length > 0 ? JSON.stringify(statuses) : "—"}</dd>
         </dl>

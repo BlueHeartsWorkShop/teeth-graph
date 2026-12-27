@@ -77,6 +77,9 @@ export const TOOTH_STATUS_COLORS: Readonly<Record<ToothStatus, string>> = Object
   implant: "#7c3aed",
   "root-canal": "#db2777",
   missing: "#94a3b8",
+  impacted: "#0891b2",
+  pontic: "#4f46e5",
+  "retained-root": "#92400e",
 });
 
 /**

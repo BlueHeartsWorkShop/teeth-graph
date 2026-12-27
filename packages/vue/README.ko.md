@@ -18,13 +18,13 @@ import "@blueheartsworkshop/teeth-graph-vue/styles.css";
 
 ## 공개 API
 
-| 엔트리 또는 export    | 동작                                                                                                                                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TeethGraph`          | `notation`으로 표기법을 지정하는 격자 컴포넌트입니다.                                                                                                                                                 |
-| `FdiTeethGraph`       | FDI 표기로 고정된 격자 컴포넌트입니다.                                                                                                                                                                |
-| `UniversalTeethGraph` | Universal 표기로 고정된 격자 컴포넌트입니다.                                                                                                                                                          |
-| 코어 재내보내기       | `@blueheartsworkshop/teeth-graph`의 공개 named export와 타입 전체를 제공합니다. `fdiToUniversal`, `universalToFdi`, `formatToothRange`, `getThemeClassName`, `ChartOptions`, `FdiTooth`를 포함합니다. |
-| `./styles.css`        | 공통 스타일시트 서브패스입니다.                                                                                                                                                                       |
+| 엔트리 또는 export    | 동작                                                                                                                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TeethGraph`          | `notation`으로 표기법을 지정하는 격자 컴포넌트입니다. `:supernumerary` prop을 받으며 `toothClick`과 `supernumeraryClick` 이벤트를 발생시킵니다.                                                                             |
+| `FdiTeethGraph`       | FDI 표기로 고정된 격자 컴포넌트입니다. 공통 prop 전체를 받으며 `toothClick`과 `supernumeraryClick` 이벤트를 발생시킵니다.                                                                                                   |
+| `UniversalTeethGraph` | Universal 표기로 고정된 격자 컴포넌트입니다. 공통 prop 전체를 받으며 `toothClick`과 `supernumeraryClick` 이벤트를 발생시킵니다.                                                                                             |
+| 코어 재내보내기       | `@blueheartsworkshop/teeth-graph`의 공개 named export와 타입 전체를 제공합니다. `fdiToUniversal`, `universalToFdi`, `formatToothRange`, `getThemeClassName`, `ChartOptions`, `FdiTooth`, `SupernumeraryTooth`를 포함합니다. |
+| `./styles.css`        | 공통 스타일시트 서브패스입니다.                                                                                                                                                                                             |
 
 패키지 루트는 배포 JavaScript `dist/index.js`와 TypeScript 선언 `dist/index.d.ts`를 제공합니다. 워크스페이스의 `teeth-graph-source` 조건은 두 공개 엔트리(패키지 루트와 스타일시트)를 소스 파일로 해석합니다.
 
@@ -32,23 +32,25 @@ import "@blueheartsworkshop/teeth-graph-vue/styles.css";
 
 모든 prop은 선택 사항입니다. 표기법 고정 컴포넌트 두 개에는 아래 표의 공통 prop을 전달할 수 있습니다. Vue 템플릿에서 `ariaLabel`을 개별 prop으로 전달할 때는 `aria-label`로 작성합니다.
 
-| Prop         | 타입                  | 적용 기본값                       | 동작                                                                            |
-| ------------ | --------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| `notation`   | `DentalNotation`      | `"FDI"`                           | `TeethGraph`에서 `"FDI"` 또는 `"UNIVERSAL"`을 지정합니다.                       |
-| `renderer`   | `ChartRenderer`       | `"svg"`                           | `"svg"` 또는 `"canvas"`를 요청합니다. 실제 출력은 아래 렌더링 표를 따릅니다.    |
-| `selected`   | `readonly FdiTooth[]` | 빈 목록                           | 선택 셀을 표시하고 Universal 범위 텍스트를 구성합니다.                          |
-| `missing`    | `readonly FdiTooth[]` | 빈 목록                           | 결손 치아를 표시합니다. 같은 셀에서는 결손 글리프가 선택 글리프보다 우선합니다. |
-| `width`      | `number`              | SVG·Canvas 160px, 텍스트 미지정   | CSS 픽셀 단위 표시 너비입니다.                                                  |
-| `height`     | `number`              | SVG·Canvas 40px, 텍스트 미지정    | CSS 픽셀 단위 표시 높이입니다.                                                  |
-| `foreground` | `string`              | `var(--tg-fg, #171717)`           | CSS 전경색을 재정의합니다.                                                      |
-| `background` | `string`              | `var(--tg-bg, transparent)`       | CSS 배경색을 재정의합니다.                                                      |
-| `ariaLabel`  | `string`              | 자동 생성된 표기법·선택·결손 요약 | 차트의 접근성 이름을 재정의합니다.                                              |
+| Prop            | 타입                            | 적용 기본값                       | 동작                                                                            |
+| --------------- | ------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | `"FDI"`                           | `TeethGraph`에서 `"FDI"` 또는 `"UNIVERSAL"`을 지정합니다.                       |
+| `renderer`      | `ChartRenderer`                 | `"svg"`                           | `"svg"` 또는 `"canvas"`를 요청합니다. 실제 출력은 아래 렌더링 표를 따릅니다.    |
+| `selected`      | `readonly FdiTooth[]`           | 빈 목록                           | 선택 셀을 표시하고 Universal 범위 텍스트를 구성합니다.                          |
+| `missing`       | `readonly FdiTooth[]`           | 빈 목록                           | 결손 치아를 표시합니다. 같은 셀에서는 결손 글리프가 선택 글리프보다 우선합니다. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | 빈 목록                           | 차트 뒤에 과잉치 목록을 표시합니다.                                             |
+| `width`         | `number`                        | SVG·Canvas 160px, 텍스트 미지정   | CSS 픽셀 단위 표시 너비입니다.                                                  |
+| `height`        | `number`                        | SVG·Canvas 40px, 텍스트 미지정    | CSS 픽셀 단위 표시 높이입니다.                                                  |
+| `foreground`    | `string`                        | `var(--tg-fg, #171717)`           | CSS 전경색을 재정의합니다.                                                      |
+| `background`    | `string`                        | `var(--tg-bg, transparent)`       | CSS 배경색을 재정의합니다.                                                      |
+| `ariaLabel`     | `string`                        | 자동 생성된 표기법·선택·결손 요약 | 차트의 접근성 이름을 재정의합니다.                                              |
 
 ## Emits 및 렌더링
 
-| Emit         | 템플릿 리스너  | 전달값                    | 발생 조건                                                                   |
-| ------------ | -------------- | ------------------------- | --------------------------------------------------------------------------- |
-| `toothClick` | `@tooth-click` | 숫자 `FdiTooth` 인수 하나 | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누를 때 발생합니다. |
+| Emit                 | 템플릿 리스너          | 전달값                    | 발생 조건                                                                   |
+| -------------------- | ---------------------- | ------------------------- | --------------------------------------------------------------------------- |
+| `toothClick`         | `@tooth-click`         | 숫자 `FdiTooth` 인수 하나 | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누를 때 발생합니다. |
+| `supernumeraryClick` | `@supernumerary-click` | `SupernumeraryTooth` 하나 | 과잉치 버튼을 활성화할 때 발생합니다. 리스너가 있을 때만 버튼이 됩니다.     |
 
 리스너를 연결하면 SVG 상호작용이 활성화됩니다. 치아 활성화에 따라 선택을 변경하려면 갱신한 배열을 `selected`로 다시 전달합니다. 결손 셀도 활성화할 수 있습니다.
 

@@ -1,4 +1,3 @@
-import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
 import { type CSSProperties, type ReactElement, useEffect, useRef } from "react";
 import { createTeethGraph3D, type TeethGraph3DController, type TeethGraph3DOptions } from "./index.js";
 
@@ -41,21 +40,25 @@ export function TeethGraph3D(props: TeethGraph3DProps): ReactElement {
     selected,
     missing,
     statuses,
+    supernumerary,
     dentition,
-    jawOpen,
+    jawOpen = 0.25,
     theme,
     background,
     modelUrl,
     onToothClick,
     onToothHover,
+    onSupernumeraryClick,
+    onSupernumeraryHover,
     onLoad,
     onError,
   } = props;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<TeethGraph3DController | null>(null);
-  const callbacksRef = useRef({ onToothClick, onToothHover, onLoad, onError });
-  callbacksRef.current = { onToothClick, onToothHover, onLoad, onError };
+  const callbacks = { onToothClick, onToothHover, onSupernumeraryClick, onSupernumeraryHover, onLoad, onError };
+  const callbacksRef = useRef(callbacks);
+  callbacksRef.current = callbacks;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: state updates are synced in the secondary effect without recreating WebGL context.
   useEffect(() => {
@@ -65,13 +68,16 @@ export function TeethGraph3D(props: TeethGraph3DProps): ReactElement {
       selected,
       missing,
       statuses,
+      supernumerary,
       dentition,
       jawOpen,
       theme,
       background,
       modelUrl,
-      onToothClick: (tooth: FdiTooth) => callbacksRef.current.onToothClick?.(tooth),
-      onToothHover: (tooth: FdiTooth | null) => callbacksRef.current.onToothHover?.(tooth),
+      onToothClick: (tooth) => callbacksRef.current.onToothClick?.(tooth),
+      onToothHover: (tooth) => callbacksRef.current.onToothHover?.(tooth),
+      onSupernumeraryClick: (tooth) => callbacksRef.current.onSupernumeraryClick?.(tooth),
+      onSupernumeraryHover: (tooth) => callbacksRef.current.onSupernumeraryHover?.(tooth),
       onLoad: () => callbacksRef.current.onLoad?.(),
       onError: (err: unknown) => callbacksRef.current.onError?.(err),
     });
@@ -87,12 +93,13 @@ export function TeethGraph3D(props: TeethGraph3DProps): ReactElement {
       selected,
       missing,
       statuses,
+      supernumerary,
       dentition,
       jawOpen,
       theme,
       background,
     });
-  }, [selected, missing, statuses, dentition, jawOpen, theme, background]);
+  }, [selected, missing, statuses, supernumerary, dentition, jawOpen, theme, background]);
 
   return (
     <div

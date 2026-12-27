@@ -8,8 +8,8 @@ export type FdiTooth = DentalArches[keyof DentalArches][number];
 export type UniversalTooth = (typeof UNIVERSAL_CODES)[number];
 /** 치아의 표시 표기법. 차트 데이터와 상호작용 결과의 치아 식별에는 FDI 코드를 사용합니다. */
 export type DentalNotation = "FDI" | "UNIVERSAL";
-/** 차트에서 사용할 영구치 또는 유치 집합. */
-export type Dentition = "permanent" | "primary";
+/** 차트에서 사용할 영구치, 유치 또는 두 치열을 함께 표시하는 혼합치열. */
+export type Dentition = "permanent" | "primary" | "mixed";
 /** 격자 차트에서 요청하는 렌더러. Canvas는 읽기 전용이며 Universal 표기는 렌더링 조건에 따라 텍스트로 표시됩니다. */
 export type ChartRenderer = "svg" | "canvas";
 /** 치열에 관계없이 정규화된 사분면 번호. 환자 기준으로 1은 우상, 2는 좌상, 3은 좌하, 4는 우하입니다. */
@@ -19,7 +19,17 @@ export type Quadrant = 1 | 2 | 3 | 4;
 export type ChartTheme = "default" | "clinical" | "radiology" | "pediatric" | "high-contrast" | "paper";
 
 /** 해부학 차트와 3D 뷰에서 사용할 수 있는 치아 상태 값. 표시 규칙은 렌더러에 따라 다릅니다. */
-export type ToothStatus = "healthy" | "caries" | "filled" | "crown" | "implant" | "root-canal" | "missing";
+export type ToothStatus =
+  | "healthy"
+  | "caries"
+  | "filled"
+  | "crown"
+  | "implant"
+  | "root-canal"
+  | "missing"
+  | "impacted"
+  | "pontic"
+  | "retained-root";
 
 /** FDI 코드로 색인한 부분 상태 맵. 상태를 지정할 치아의 키만 제공할 수 있습니다. */
 export type ToothStatusMap = Partial<Record<FdiTooth, ToothStatus>>;
@@ -27,7 +37,35 @@ export type ToothStatusMap = Partial<Record<FdiTooth, ToothStatus>>;
 /** 치아 위치와 치열로 결정하는 형태 분류. 유치에는 소구치가 없습니다. */
 export type ToothKind = "incisor" | "canine" | "premolar" | "molar";
 
-/** 해부학 차트의 배치. 곡선형 치열궁 또는 정면을 보는 두 개의 직선 행을 선택합니다. */
+/** 과잉치의 형태 분류. 원추형, 결절형, 보충형 또는 치아종을 선택합니다. */
+export type SupernumeraryKind = "conical" | "tuberculate" | "supplemental" | "odontoma";
+
+/** 기준 위치에 대한 과잉치의 방향. 중앙, 협측, 구개측, 설측, 근심 또는 원심을 선택합니다. */
+export type SupernumerarySide = "center" | "buccal" | "palatal" | "lingual" | "mesial" | "distal";
+
+/** FDI 코드와 별도의 식별자를 사용하는 과잉치의 위치, 형태 및 상태. */
+export interface SupernumeraryTooth {
+  /** 차트에서 과잉치를 구별하는 고유 식별자. */
+  readonly id: string;
+  /** 표시 레이블. 생략하면 식별자를 사용합니다. */
+  readonly label?: string | undefined;
+  /** 과잉치가 속한 상악 또는 하악. */
+  readonly arch: "upper" | "lower";
+  /** 중점을 기준 위치로 사용할 같은 악궁의 두 FDI 코드. near보다 우선합니다. */
+  readonly between?: readonly [FdiTooth, FdiTooth] | undefined;
+  /** 기준 위치로 사용할 같은 악궁의 FDI 코드. */
+  readonly near?: FdiTooth | undefined;
+  /** 기준 위치에서 과잉치를 이동할 방향. 생략하면 기준 치아에 따라 결정합니다. */
+  readonly side?: SupernumerarySide | undefined;
+  /** SVG 외곽 경로에 사용할 과잉치 형태. 기본값은 "conical"입니다. */
+  readonly kind?: SupernumeraryKind | undefined;
+  /** 과잉치의 표시 상태. 기본값은 "healthy"입니다. */
+  readonly status?: ToothStatus | undefined;
+  /** 과잉치를 선택으로 표시할지 여부. 기본값은 false입니다. */
+  readonly selected?: boolean | undefined;
+}
+
+/** 해부학 차트의 배치. 곡선형 치열궁 또는 정면을 보는 직선 행을 선택합니다. */
 export type AnatomicalLayout = "arch" | "linear";
 
 /** 연속 구간에 적용하는 길이 필터. 전체 구간을 구성한 후 지정한 조건을 모두 적용합니다. */
@@ -78,6 +116,8 @@ export interface ChartOptions {
   selected?: readonly FdiTooth[] | undefined;
   /** 결손 치아의 FDI 코드. 격자에서 같은 위치의 선택 치아보다 우선합니다. */
   missing?: readonly FdiTooth[] | undefined;
+  /** 차트의 접근성 요약에 포함할 과잉치 목록. */
+  supernumerary?: readonly SupernumeraryTooth[] | undefined;
   /** 표시 너비(px). 생략하면 SVG와 Canvas는 160px이고 텍스트는 너비를 지정하지 않습니다. */
   width?: number | undefined;
   /** 표시 높이(px). 생략하면 SVG와 Canvas는 40px이고 텍스트는 높이를 지정하지 않습니다. */
@@ -86,6 +126,6 @@ export interface ChartOptions {
   foreground?: string | undefined;
   /** 차트의 CSS 배경색. 생략하면 차트 CSS 변수의 색상을 사용합니다. */
   background?: string | undefined;
-  /** 생성된 표기법·선택·결손 요약 대신 사용할 접근성 이름. */
+  /** 생성된 차트 요약 대신 사용할 접근성 이름. */
   ariaLabel?: string | undefined;
 }

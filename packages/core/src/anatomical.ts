@@ -5,6 +5,9 @@ import type {
   DentalNotation,
   Dentition,
   FdiTooth,
+  SupernumeraryKind,
+  SupernumerarySide,
+  SupernumeraryTooth,
   ToothKind,
   ToothStatus,
   ToothStatusMap,
@@ -48,6 +51,29 @@ export interface AnatomicalToothCell {
   readonly status: ToothStatus;
 }
 
+/** 해부학 SVG에서 과잉치를 그리는 데 필요한 좌표, 형태 및 상태. */
+export interface AnatomicalSupernumeraryCell {
+  readonly id: string;
+  readonly label: string;
+  readonly arch: "upper" | "lower";
+  readonly kind: SupernumeraryKind;
+  readonly side: SupernumerarySide;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly labelX: number;
+  readonly labelY: number;
+  readonly crownPath: string;
+  readonly detailPath: string;
+  readonly selected: boolean;
+  readonly missing: boolean;
+  readonly status: ToothStatus;
+  /** 배치 및 표시 옵션을 담은 원본 과잉치 데이터. */
+  readonly source: SupernumeraryTooth;
+}
+
 /** 해부학 모델의 배치, 치열, 표기법 및 FDI 치아 상태를 구성하는 옵션. */
 export interface AnatomicalChartOptions {
   /** 치열궁 또는 직선 행 배치. 기본값은 "arch"입니다. */
@@ -62,6 +88,8 @@ export interface AnatomicalChartOptions {
   missing?: readonly FdiTooth[] | undefined;
   /** 치아별 FDI 상태 맵. 결손 목록이나 상태 맵에 없는 치아는 healthy로 표시합니다. */
   statuses?: ToothStatusMap | undefined;
+  /** 지정한 악궁에 배치할 과잉치 목록. */
+  supernumerary?: readonly SupernumeraryTooth[] | undefined;
 }
 
 /** 해부학 차트를 그리는 데 필요한 SVG 좌표계, 잇몸 경로 및 치아 목록. */
@@ -70,7 +98,7 @@ export interface AnatomicalChartModel {
   readonly layout: AnatomicalLayout;
   /** SVG 좌표계 너비(640). */
   readonly width: number;
-  /** SVG 좌표계 높이. 치열궁 배치는 460, 직선 배치는 240입니다. */
+  /** SVG 좌표계 높이. 치열궁 배치는 460, 직선 배치는 240(혼합치열은 320)입니다. */
   readonly height: number;
   /** SVG viewBox 속성값. 원점은 왼쪽 위입니다. */
   readonly viewBox: string;
@@ -78,9 +106,14 @@ export interface AnatomicalChartModel {
   readonly upperGumPath: string;
   /** 하악 잇몸 윤곽을 그릴 SVG 경로 데이터. */
   readonly lowerGumPath: string;
-  /** 상악 다음 하악 순의 전체 치아 목록. 각 악궁은 환자의 오른쪽에서 왼쪽으로 진행합니다. */
+  /** 상악 다음 하악 순의 FDI 치아 목록. 각 악궁에서 영구치와 유치가 각각 환자의 오른쪽에서 왼쪽으로 진행합니다. */
   readonly teeth: readonly AnatomicalToothCell[];
+  /** 입력 순서대로 배치한 과잉치 목록. */
+  readonly supernumerary: readonly AnatomicalSupernumeraryCell[];
 }
+
+type AnatomicalLayoutModel = Omit<AnatomicalChartModel, "supernumerary">;
+const ARCH_CENTER_OFFSET = 20;
 
 /**
  * FDI 치아를 치열과 정중선에서의 위치에 따라 분류합니다.
@@ -143,6 +176,27 @@ const LINEAR_CROWN_PATHS: Readonly<Record<ToothKind, { crown: string; detail: st
   },
 };
 
+const SUPERNUMERARY_PATHS: Readonly<Record<SupernumeraryKind, { crown: string; detail: string }>> = {
+  conical: {
+    crown: "M 0,-12 Q 2,-12 4,-7 L 8,4 Q 10,10 0,11 Q -10,10 -8,4 L -4,-7 Q -2,-12 0,-12 Z",
+    detail: "M 0,-7 L 0,5 M -5,6 Q 0,8 5,6",
+  },
+  tuberculate: {
+    crown: "M -9,-4 Q -10,-11 -4,-10 Q 0,-15 4,-10 Q 10,-11 9,-4 Q 14,0 10,6 Q 8,13 2,10 Q -5,14 -8,8 Q -14,3 -9,-4 Z",
+    detail: "M -5,-5 Q 0,-1 5,-5 M 0,-7 L 0,6 M -6,4 Q 0,0 6,4",
+  },
+  supplemental: {
+    crown: "M -9,-7 Q -6,-12 0,-10 Q 6,-12 9,-7 L 10,4 Q 9,11 0,11 Q -9,11 -10,4 Z",
+    detail: "M -7,-3 Q 0,-6 7,-3 M -6,3 Q 0,6 6,3",
+  },
+  odontoma: {
+    crown:
+      "M -11,-4 Q -13,-9 -7,-10 L -2,-12 Q 2,-14 5,-10 Q 12,-11 11,-5 Q 15,0 11,5 Q 12,11 6,10 Q 1,15 -4,11 Q -11,12 -11,6 Q -15,1 -11,-4 Z",
+    detail:
+      "M -6,-6 Q -2,-9 0,-5 Q 2,-1 -2,0 Q -6,0 -6,-6 Z M 3,-2 Q 7,-5 8,0 Q 8,4 4,3 Z M -4,4 Q 0,2 2,6 Q 1,9 -3,8 Z",
+  },
+};
+
 function resolveStatus(
   tooth: FdiTooth,
   missingSet: ReadonlySet<FdiTooth>,
@@ -158,7 +212,7 @@ function buildArchLayout(
   selectedSet: ReadonlySet<FdiTooth>,
   missingSet: ReadonlySet<FdiTooth>,
   statuses: ToothStatusMap | undefined,
-): AnatomicalChartModel {
+): AnatomicalLayoutModel {
   const width = 640;
   const height = 460;
   const cx = width / 2;
@@ -166,30 +220,29 @@ function buildArchLayout(
   const lowerTeeth = dentition === "primary" ? DENTAL_ARCHES.lowerPrimary : DENTAL_ARCHES.lowerPermanent;
 
   const teeth: AnatomicalToothCell[] = [];
-  const count = upperTeeth.length;
-  const half = count / 2;
   const rx = dentition === "primary" ? 175 : 225;
   const ry = dentition === "primary" ? 132 : 162;
 
-  const addArch = (archTeeth: readonly FdiTooth[], arch: "upper" | "lower") => {
+  const addArch = (archTeeth: readonly FdiTooth[], arch: "upper" | "lower", inset = false) => {
     const isUpper = arch === "upper";
-    const cy = isUpper ? 210 : 250;
     const dir = isUpper ? -1 : 1;
+    const cy = height / 2 + dir * ARCH_CENTER_OFFSET;
+    const half = archTeeth.length / 2;
+    const scaleBase = inset ? 0.78 : dentition === "primary" ? 0.88 : 1;
+    const labelOffset = inset || dentition === "primary" ? 26 : 30;
 
     archTeeth.forEach((tooth, idx) => {
-      // idx goes from patient right posterior (0) to patient left posterior (count - 1)
+      // idx goes from patient right posterior to patient left posterior
       const norm = (idx + 0.5 - half) / half; // -1 .. +1
       const theta = norm * Math.PI * 0.47;
-      const x = cx + rx * Math.sin(theta);
-      const y = cy + dir * ry * Math.cos(theta);
+      const x = cx + (inset ? 165 : rx) * Math.sin(theta);
+      const y = cy + dir * (inset ? 100 : ry) * Math.cos(theta);
 
       const kind = getToothKind(tooth);
-      const scaleBase = dentition === "primary" ? 0.88 : 1.0;
       const sizeBoost = kind === "molar" ? 1.08 : kind === "incisor" ? 0.92 : 1.0;
       const rotationDeg = ((theta * 180) / Math.PI) * (isUpper ? 1 : -1);
 
       // Place tooth code label slightly inward toward the center of the arch
-      const labelOffset = dentition === "primary" ? 26 : 30;
       const labelX = x - Math.sin(theta) * labelOffset;
       const labelY = y - dir * Math.cos(theta) * labelOffset;
       const status = resolveStatus(tooth, missingSet, statuses);
@@ -218,7 +271,9 @@ function buildArchLayout(
   };
 
   addArch(upperTeeth, "upper");
+  if (dentition === "mixed") addArch(DENTAL_ARCHES.upperPrimary, "upper", true);
   addArch(lowerTeeth, "lower");
+  if (dentition === "mixed") addArch(DENTAL_ARCHES.lowerPrimary, "lower", true);
 
   const upperGumPath = `M ${cx - rx - 14} 212 A ${rx + 14} ${ry + 16} 0 0 1 ${cx + rx + 14} 212`;
   const lowerGumPath = `M ${cx - rx - 14} 248 A ${rx + 14} ${ry + 16} 0 0 0 ${cx + rx + 14} 248`;
@@ -240,27 +295,30 @@ function buildLinearLayout(
   selectedSet: ReadonlySet<FdiTooth>,
   missingSet: ReadonlySet<FdiTooth>,
   statuses: ToothStatusMap | undefined,
-): AnatomicalChartModel {
+): AnatomicalLayoutModel {
   const width = 640;
-  const height = 240;
+  const mixed = dentition === "mixed";
+  const height = mixed ? 320 : 240;
+  const upperRowY = mixed ? 50 : 64;
   const upperTeeth = dentition === "primary" ? DENTAL_ARCHES.upperPrimary : DENTAL_ARCHES.upperPermanent;
   const lowerTeeth = dentition === "primary" ? DENTAL_ARCHES.lowerPrimary : DENTAL_ARCHES.lowerPermanent;
 
   const teeth: AnatomicalToothCell[] = [];
-  const count = upperTeeth.length;
   const marginX = dentition === "primary" ? 110 : 28;
-  const usableW = width - marginX * 2;
-  const stepX = usableW / count;
 
-  const addRow = (archTeeth: readonly FdiTooth[], arch: "upper" | "lower") => {
+  const addRow = (archTeeth: readonly FdiTooth[], arch: "upper" | "lower", inset = false) => {
     const isUpper = arch === "upper";
-    const y = isUpper ? 64 : 176;
-    const labelY = isUpper ? 106 : 134;
+    const rowY = inset ? 121 : upperRowY;
+    const y = isUpper ? rowY : height - rowY;
+    const upperLabelY = rowY + (inset ? 30 : mixed ? 34 : 42);
+    const labelY = isUpper ? upperLabelY : height - upperLabelY;
+    const rowMarginX = inset ? 122 : marginX;
+    const stepX = (width - rowMarginX * 2) / archTeeth.length;
+    const scale = inset ? 0.78 : dentition === "primary" ? 0.95 : 1;
 
     archTeeth.forEach((tooth, idx) => {
-      const x = marginX + stepX * (idx + 0.5);
+      const x = rowMarginX + stepX * (idx + 0.5);
       const kind = getToothKind(tooth);
-      const scale = dentition === "primary" ? 0.95 : 1.0;
       const status = resolveStatus(tooth, missingSet, statuses);
       const paths = LINEAR_CROWN_PATHS[kind];
 
@@ -287,17 +345,92 @@ function buildLinearLayout(
   };
 
   addRow(upperTeeth, "upper");
+  if (mixed) addRow(DENTAL_ARCHES.upperPrimary, "upper", true);
   addRow(lowerTeeth, "lower");
+  if (mixed) addRow(DENTAL_ARCHES.lowerPrimary, "lower", true);
 
   return {
     layout: "linear",
     width,
     height,
     viewBox: `0 0 ${width} ${height}`,
-    upperGumPath: `M ${marginX - 10} 54 H ${width - marginX + 10}`,
-    lowerGumPath: `M ${marginX - 10} 186 H ${width - marginX + 10}`,
+    upperGumPath: `M ${marginX - 10} ${upperRowY - 10} H ${width - marginX + 10}`,
+    lowerGumPath: `M ${marginX - 10} ${height - upperRowY + 10} H ${width - marginX + 10}`,
     teeth,
   };
+}
+
+function buildSupernumeraryCells(
+  model: AnatomicalLayoutModel,
+  supernumerary: readonly SupernumeraryTooth[],
+): AnatomicalSupernumeraryCell[] {
+  if (!supernumerary.length) return [];
+  const byTooth = new Map(model.teeth.map((cell) => [cell.tooth, cell]));
+  const midline = model.width / 2;
+
+  return supernumerary.map((source) => {
+    const { id, label = id, arch, between, near, kind = "conical", selected = false, status = "healthy" } = source;
+    const inwardY = arch === "upper" ? 1 : -1;
+    const firstCode = between?.[0] ?? near;
+    const first = firstCode === undefined ? undefined : byTooth.get(firstCode);
+    const second = between && byTooth.get(between[1]);
+    const archCenterY = model.height / 2 - inwardY * ARCH_CENTER_OFFSET;
+    const linear = model.layout === "linear";
+    let x = midline;
+    let y = model.height / 2 - (inwardY * model.height) / 4;
+    if (linear) y = model.teeth.find((cell) => cell.arch === arch)?.y ?? y;
+    let rotation = 0;
+    if (first?.arch === arch && !between) {
+      ({ x, y, rotation } = first);
+    } else if (first?.arch === arch && second?.arch === arch) {
+      x = (first.x + second.x) / 2;
+      y = (first.y + second.y) / 2;
+      rotation = (first.rotation + second.rotation) / 2;
+    }
+
+    const terminal = near !== undefined && near % 10 === (isPrimaryTooth(near) ? 5 : 8);
+    const inwardSide = arch === "upper" ? "palatal" : "lingual";
+    const defaultSide = between ? inwardSide : terminal ? "distal" : near !== undefined ? inwardSide : "center";
+    const side = source.side ?? defaultSide;
+    const offset = 28;
+    let dx = 0;
+    let dy = 0;
+    if (side === "mesial") {
+      dx = Math.sign(midline - x) * Math.min(offset, Math.abs(midline - x));
+    } else if (side === "distal") {
+      dx = Math.sign(x - midline) * offset;
+    } else if (side !== "center") {
+      const towardX = linear ? 0 : midline - x;
+      const towardY = linear ? inwardY : archCenterY - y;
+      const distance = Math.hypot(towardX, towardY);
+      const direction = side === "buccal" ? -1 : 1;
+      dx = distance ? (towardX / distance) * offset * direction : 0;
+      dy = (distance ? towardY / distance : inwardY) * offset * direction;
+    }
+
+    const length = Math.hypot(dx, dy);
+    const paths = SUPERNUMERARY_PATHS[kind];
+    return {
+      id,
+      label,
+      arch,
+      kind,
+      side,
+      x: x + dx,
+      y: y + dy,
+      rotation,
+      scaleX: 0.72,
+      scaleY: inwardY * 0.72,
+      labelX: x + dx + (length ? (dx / length) * 15 : 0),
+      labelY: y + dy + (length ? (dy / length) * 15 : inwardY * 15),
+      crownPath: paths.crown,
+      detailPath: paths.detail,
+      selected,
+      missing: status === "missing",
+      status,
+      source,
+    };
+  });
 }
 
 /**
@@ -308,7 +441,7 @@ function buildLinearLayout(
  * 선택 여부는 결손 여부와 독립적으로 계산합니다.
  *
  * @param options - 배치, 치열, 표시 표기법 및 FDI 기준 선택·결손·상태 데이터.
- * @returns SVG 기본 치수, view box, 잇몸 경로와 치아 목록.
+ * @returns SVG 기본 치수, view box, 잇몸 경로와 FDI 치아 및 과잉치 목록.
  *
  * @example
  * ```ts
@@ -316,12 +449,21 @@ function buildLinearLayout(
  * ```
  */
 export function buildAnatomicalChart(options: AnatomicalChartOptions = {}): AnatomicalChartModel {
-  const { layout = "arch", dentition = "permanent", notation = "FDI", selected = [], missing = [], statuses } = options;
+  const {
+    layout = "arch",
+    dentition = "permanent",
+    notation = "FDI",
+    selected = [],
+    missing = [],
+    statuses,
+    supernumerary = [],
+  } = options;
   const selectedSet = new Set(selected);
   const missingSet = new Set(missing);
 
-  if (layout === "linear") {
-    return buildLinearLayout(dentition, notation, selectedSet, missingSet, statuses);
-  }
-  return buildArchLayout(dentition, notation, selectedSet, missingSet, statuses);
+  const model =
+    layout === "linear"
+      ? buildLinearLayout(dentition, notation, selectedSet, missingSet, statuses)
+      : buildArchLayout(dentition, notation, selectedSet, missingSet, statuses);
+  return { ...model, supernumerary: buildSupernumeraryCells(model, supernumerary) };
 }

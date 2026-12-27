@@ -1,8 +1,27 @@
+/// <reference types="vite/client" />
+
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { AnatomicalTeethGraph, FdiTeethGraph, TeethGraph, UniversalTeethGraph } from "./index.js";
+import {
+  AnatomicalTeethGraph,
+  FdiTeethGraph,
+  type SupernumeraryTooth,
+  TeethGraph,
+  UniversalTeethGraph,
+} from "./index.js";
+import "./styles.css";
+
+const mesiodens: SupernumeraryTooth = {
+  id: "mesiodens",
+  label: "Mesiodens",
+  arch: "upper",
+  between: [11, 21],
+  kind: "conical",
+  status: "impacted",
+  selected: true,
+};
 
 describe("React TeethGraph", () => {
   it("renders an accessible SVG", async () => {
@@ -41,6 +60,40 @@ describe("React TeethGraph", () => {
     expect((await axe.run(container)).violations).toEqual([]);
   });
 
+  it("renders accessible supernumerary buttons beside the grid", async () => {
+    const onSupernumeraryClick = vi.fn();
+    const { container, getByRole } = await render(
+      <FdiTeethGraph selected={[11]} supernumerary={[mesiodens]} onSupernumeraryClick={onSupernumeraryClick} />,
+    );
+    const chart = getByRole("img", { name: /Supernumerary: Mesiodens/ });
+    const strip = getByRole("region", { name: "Supernumerary teeth" });
+    const button = strip.getByRole("button", { name: "Supernumerary tooth Mesiodens, impacted", pressed: true });
+    await expect.element(chart).toBeVisible();
+    await expect.element(strip).toHaveClass("tg__supernumerary");
+    await expect.element(button).toHaveAttribute("type", "button");
+    await expect.element(button).toHaveAttribute("data-supernumerary-id", mesiodens.id);
+    await button.click();
+    await userEvent.keyboard("{Enter}");
+    expect(onSupernumeraryClick).toHaveBeenCalledTimes(2);
+    expect(onSupernumeraryClick.mock.calls[0]?.[0]).toBe(mesiodens);
+    expect(onSupernumeraryClick.mock.calls[1]?.[0]).toBe(mesiodens);
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
+  it("preserves the grid DOM for empty supernumerary lists and renders read-only badges", async () => {
+    const { container, rerender } = await render(<TeethGraph selected={[11]} />);
+    const original = container.innerHTML;
+    await rerender(<TeethGraph selected={[11]} supernumerary={[]} onSupernumeraryClick={vi.fn()} />);
+    expect(container.innerHTML).toBe(original);
+
+    await rerender(<TeethGraph selected={[11]} supernumerary={[{ id: "extra", arch: "lower" }]} />);
+    expect(container.querySelector('.tg__supernumerary > span[data-supernumerary-id="extra"]')?.textContent).toBe(
+      "extra",
+    );
+    expect(container.querySelector("button")).toBeNull();
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
   it("applies built-in theme classes and renders interactive AnatomicalTeethGraph", async () => {
     const onToothClick = vi.fn();
     const { container } = await render(
@@ -70,5 +123,44 @@ describe("React TeethGraph", () => {
     const staticView = await render(<AnatomicalTeethGraph layout="linear" dentition="primary" theme="pediatric" />);
     expect(staticView.container.querySelector("svg")?.getAttribute("role")).toBe("img");
     expect(staticView.container.querySelectorAll("[data-tooth]")).toHaveLength(20);
+  });
+
+  it("renders mixed dentition, clinical statuses and interactive anatomical supernumerary teeth", async () => {
+    const onSupernumeraryClick = vi.fn();
+    const { container, getByRole } = await render(
+      <AnatomicalTeethGraph
+        dentition="mixed"
+        statuses={{ 18: "impacted", 21: "pontic", 51: "retained-root" }}
+        supernumerary={[mesiodens, { id: "extra", arch: "lower", status: "missing" }]}
+        onSupernumeraryClick={onSupernumeraryClick}
+      />,
+    );
+    const chart = getByRole("group", { name: /Supernumerary: Mesiodens, extra/ });
+    const tooth = chart.getByRole("button", { name: "Supernumerary tooth Mesiodens, impacted", pressed: true });
+    await expect.element(tooth).toHaveAttribute("data-supernumerary-id", mesiodens.id);
+    await expect.element(tooth).toHaveAttribute("data-supernumerary-kind", "conical");
+    await expect.element(tooth).toHaveAttribute("data-selected", "true");
+    await expect.element(tooth).toHaveAttribute("data-status", "impacted");
+    await expect
+      .element(chart.getByRole("button", { name: "Supernumerary tooth extra, missing", pressed: false }))
+      .toHaveAttribute("data-missing", "true");
+    expect(container.querySelectorAll("[data-tooth]")).toHaveLength(52);
+    expect(container.querySelectorAll('[data-tooth][role="button"]')).toHaveLength(0);
+    for (const [code, status] of [
+      [18, "impacted"],
+      [21, "pontic"],
+      [51, "retained-root"],
+    ]) {
+      expect(container.querySelector(`[data-tooth="${code}"]`)?.getAttribute("data-status")).toBe(status);
+    }
+
+    const target = tooth.element() as SVGGElement;
+    await tooth.click();
+    target.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(onSupernumeraryClick).toHaveBeenCalledTimes(3);
+    for (const [tooth] of onSupernumeraryClick.mock.calls) expect(tooth).toBe(mesiodens);
+    expect((await axe.run(container)).violations).toEqual([]);
   });
 });

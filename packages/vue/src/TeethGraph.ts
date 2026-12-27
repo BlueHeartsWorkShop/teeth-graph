@@ -12,9 +12,22 @@ import {
   type DentalNotation,
   type FdiTooth,
   observeFdiCanvas,
+  type SupernumeraryTooth,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
-import { defineComponent, getCurrentInstance, h, type PropType, ref, watchPostEffect } from "vue";
+import {
+  defineComponent,
+  getCurrentInstance,
+  h,
+  mergeProps,
+  type PropType,
+  ref,
+  type VNode,
+  watchPostEffect,
+} from "vue";
+
+const BADGE_STYLE =
+  "margin: 0 0.15em; padding: 0 0.35em; border: 1px solid currentcolor; border-radius: 0.35em; font: inherit; color: inherit; background: transparent";
 
 /** Vue 격자 차트와 표기법 고정 래퍼에서 공유하는 런타임 prop 정의. */
 export const chartProps = {
@@ -24,6 +37,8 @@ export const chartProps = {
   selected: Array as PropType<readonly FdiTooth[]>,
   /** 결손으로 표시할 FDI 코드 배열. 같은 격자 위치의 선택 글리프보다 우선합니다. */
   missing: Array as PropType<readonly FdiTooth[]>,
+  /** 차트 뒤의 목록과 접근성 요약에 표시할 과잉치. 비어 있으면 목록을 렌더링하지 않습니다. */
+  supernumerary: Array as PropType<readonly SupernumeraryTooth[]>,
   /** 표시 너비(px). SVG와 Canvas의 기본값은 160입니다. */
   width: Number,
   /** 표시 높이(px). SVG와 Canvas의 기본값은 40입니다. */
@@ -43,6 +58,9 @@ export const chartProps = {
  * FDI 코드가 전달됩니다. 선택 상태는 호출자가 관리합니다. Canvas는 읽기 전용이며
  * Universal 표기는 상호작용을 활성화한 SVG 외에는 선택 범위 텍스트로 표시됩니다.
  *
+ * `supernumerary`가 있으면 차트 뒤에 과잉치 목록을 표시하며, `supernumeraryClick` 리스너가 있으면
+ * 각 항목이 버튼이 됩니다. class와 style 등의 속성은 차트 요소에 적용됩니다.
+ *
  * @example
  * ```vue
  * <TeethGraph notation="UNIVERSAL" :selected="[11]" @tooth-click="handleTooth" />
@@ -53,8 +71,11 @@ export const TeethGraph = defineComponent({
   props: { notation: String as PropType<DentalNotation>, ...chartProps },
   emits: {
     toothClick: (tooth: FdiTooth) => Number.isInteger(tooth),
+    supernumeraryClick: (tooth: SupernumeraryTooth) => typeof tooth.id === "string",
   },
-  setup(props, { emit }) {
+  // The root becomes a fragment when the strip is shown, so attributes are applied to the chart by hand.
+  inheritAttrs: false,
+  setup(props, { attrs, emit }) {
     const instance = getCurrentInstance();
     const canvas = ref<HTMLCanvasElement>();
 
@@ -81,62 +102,90 @@ export const TeethGraph = defineComponent({
       };
       const common = { class: "tg", "aria-label": label };
 
-      if (surface === "text") return h("span", { ...common, style: box, role: "img" }, universalChartText(options));
-      if (surface === "canvas") return h("canvas", { ...common, ref: canvas, style: box, role: "img" });
+      const withStrip = (chart: VNode) => {
+        if (!props.supernumerary?.length) return chart;
+        const clickable = instance?.vnode.props?.onSupernumeraryClick !== undefined;
+        const badges = props.supernumerary.map((tooth) =>
+          h(
+            clickable ? "button" : "span",
+            {
+              key: tooth.id,
+              "data-supernumerary-id": tooth.id,
+              style: `${BADGE_STYLE}${tooth.selected ? "; text-decoration: underline" : ""}`,
+              ...(clickable
+                ? {
+                    type: "button",
+                    "aria-pressed": String(tooth.selected ?? false),
+                    onClick: () => emit("supernumeraryClick", tooth),
+                  }
+                : {}),
+            },
+            tooth.label ?? tooth.id,
+          ),
+        );
+        const strip = { class: "tg__supernumerary", role: "group", "aria-label": "Supernumerary teeth", style };
+        return [chart, h("span", strip, badges)];
+      };
+
+      if (surface === "text") {
+        const text = universalChartText(options);
+        return withStrip(h("span", mergeProps({ ...common, style: box, role: "img" }, attrs), text));
+      }
+      if (surface === "canvas") {
+        return withStrip(h("canvas", mergeProps({ ...common, ref: canvas, style: box, role: "img" }, attrs)));
+      }
 
       const { cells, targets } = chartCells(options, interactive);
-      return h(
-        "svg",
-        { ...common, style, width, height, viewBox: CHART_VIEW_BOX, role: interactive ? "group" : "img" },
-        [
-          ...targets.map((target) =>
-            h("rect", {
-              key: target.key,
-              class: "tg__target",
-              "data-tooth": target.tooth,
-              x: target.x,
-              y: target.y,
-              width: CELL_WIDTH,
-              height: CELL_HEIGHT,
-              fill: "transparent",
-              role: "button",
-              tabindex: 0,
-              "aria-label": target.label,
-              "aria-pressed": String(target.pressed),
-              onClick: () => emit("toothClick", target.tooth),
-              onKeydown: (event: KeyboardEvent) => activateTooth(event, () => emit("toothClick", target.tooth)),
-            }),
-          ),
-          h("path", {
-            class: "tg__axes",
-            d: CHART_AXES,
-            fill: "none",
-            stroke: "currentColor",
-            "stroke-width": AXIS_STROKE,
-            "pointer-events": "none",
+      const root = { ...common, style, width, height, viewBox: CHART_VIEW_BOX, role: interactive ? "group" : "img" };
+      const chart = h("svg", mergeProps(root, attrs), [
+        ...targets.map((target) =>
+          h("rect", {
+            key: target.key,
+            class: "tg__target",
+            "data-tooth": target.tooth,
+            x: target.x,
+            y: target.y,
+            width: CELL_WIDTH,
+            height: CELL_HEIGHT,
+            fill: "transparent",
+            role: "button",
+            tabindex: 0,
+            "aria-label": target.label,
+            "aria-pressed": String(target.pressed),
+            onClick: () => emit("toothClick", target.tooth),
+            onKeydown: (event: KeyboardEvent) => activateTooth(event, () => emit("toothClick", target.tooth)),
           }),
-          ...cells.map((cell) =>
-            h(
-              "text",
-              {
-                key: cell.key,
-                class: "tg__glyph",
-                "data-kind": cell.kind,
-                x: cell.x,
-                y: cell.y,
-                fill: "currentColor",
-                "font-size": glyphSize,
-                "font-weight": "bold",
-                "text-anchor": "middle",
-                "dominant-baseline": "central",
-                "pointer-events": "none",
-                "aria-hidden": "true",
-              },
-              cell.symbol,
-            ),
+        ),
+        h("path", {
+          class: "tg__axes",
+          d: CHART_AXES,
+          fill: "none",
+          stroke: "currentColor",
+          "stroke-width": AXIS_STROKE,
+          "pointer-events": "none",
+        }),
+        ...cells.map((cell) =>
+          h(
+            "text",
+            {
+              key: cell.key,
+              class: "tg__glyph",
+              "data-kind": cell.kind,
+              x: cell.x,
+              y: cell.y,
+              fill: "currentColor",
+              "font-size": glyphSize,
+              "font-weight": "bold",
+              "text-anchor": "middle",
+              "dominant-baseline": "central",
+              "pointer-events": "none",
+              "aria-hidden": "true",
+            },
+            cell.symbol,
           ),
-        ],
-      );
+        ),
+      ]);
+      return withStrip(chart);
     };
   },
 });

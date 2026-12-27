@@ -43,6 +43,30 @@ formatToothRange([11, 12, 13, 21]); // "#11-13,21"
 formatToothRange([11, 12, 13, 21], "UNIVERSAL"); // "#6-8,9"
 ```
 
+### SVG 헬퍼
+
+코어는 SVG 좌표와 표시 값을 계산하지만 DOM 노드를 직접 만들지 않습니다. 어댑터가 이 헬퍼들을 자체 렌더러와 결합합니다:
+
+```ts
+import {
+  AXIS_STROKE,
+  CHART_AXES,
+  CHART_VIEW_BOX,
+  type ChartOptions,
+  chartCells,
+  chartPresentation,
+} from "@blueheartsworkshop/teeth-graph";
+
+const options: ChartOptions = { selected: [11, 21], missing: [48] };
+const view = chartPresentation(options, false); // surface: "svg", width: 160, height: 40
+const { cells } = chartCells(options, false);
+
+const svg = `<svg viewBox="${CHART_VIEW_BOX}" width="${view.width}" height="${view.height}" role="img" aria-label="${view.label}">
+  <path d="${CHART_AXES}" fill="none" stroke="currentColor" stroke-width="${AXIS_STROKE}" />
+  ${cells.map((cell) => `<text x="${cell.x}" y="${cell.y}" fill="currentColor" text-anchor="middle" dominant-baseline="central">${cell.symbol}</text>`).join("")}
+</svg>`;
+```
+
 ### HiDPI Canvas
 
 ```ts
@@ -85,11 +109,12 @@ chart.teeth.length; // 20
 
 ### 범위 (ranges)
 
-| 심볼                   | 시그니처                                               | 동작                                                                                                                                                                           |
-| ---------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `groupContiguousTeeth` | `(teeth, options?: ToothGroupOptions) => FdiTooth[][]` | 한 악궁 안의 인접 치아를 묶습니다(정중선 통과 가능). 중복은 한 번만 셉니다. 순서: 상악 영구치, 하악 영구치, 상악 유치, 하악 유치. 길이 조건에 어긋난 구간은 통째로 제외합니다. |
-| `formatToothRange`     | `(teeth, notation = "FDI") => string`                  | `#` 접두사, 쉼표 구분, 사분면 경계에서 분할. 빈 입력은 `""`.                                                                                                                   |
-| `describeTeethGraph`   | `({ notation?, selected?, missing? }?) => string`      | 영어 접근성 요약. 빈 범위는 `none`.                                                                                                                                            |
+| 심볼                         | 시그니처                                                          | 동작                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `groupContiguousTeeth`       | `(teeth, options?: ToothGroupOptions) => FdiTooth[][]`            | 한 악궁 안의 인접 치아를 묶습니다(정중선 통과 가능). 중복은 한 번만 셉니다. 순서: 상악 영구치, 하악 영구치, 상악 유치, 하악 유치. 길이 조건에 어긋난 구간은 통째로 제외합니다. |
+| `formatToothRange`           | `(teeth, notation = "FDI") => string`                             | `#` 접두사, 쉼표 구분, 사분면 경계에서 분할. 빈 입력은 `""`.                                                                                                                   |
+| `describeTeethGraph`         | `({ notation?, selected?, missing?, supernumerary? }?) => string` | 영어 접근성 요약. 빈 범위는 `none`. 과잉치가 있으면 레이블을 덧붙입니다.                                                                                                       |
+| `formatSupernumerarySummary` | `(supernumerary?) => string`                                      | `" Supernumerary: <label 또는 id>, …."`(앞 공백 포함), 비어 있으면 `""`.                                                                                                       |
 
 `ToothGroupOptions`:
 
@@ -101,14 +126,14 @@ chart.teeth.length; // 20
 
 ### 격자 (grid)
 
-| 심볼                          | 값 / 시그니처                                              | 비고                                                                                 |
-| ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `CELL_WIDTH`, `CELL_HEIGHT`   | `20`, `40`                                                 | view box 단위                                                                        |
-| `CHART_WIDTH`, `CHART_HEIGHT` | `320`, `80`                                                | 16열 × 2행                                                                           |
-| `FONT_SIZE`                   | `24`                                                       | 글리프 크기                                                                          |
-| `AXIS_STROKE`                 | `1.5`                                                      | 중앙선 두께                                                                          |
-| `buildFdiGridCells`           | `(selected = [], missing = []) => FdiGridCell[]`           | 잘못된 코드는 건너뜁니다. 같은 칸에서 결손이 선택보다, 유치가 영구치보다 우선합니다. |
-| `getToothAtPoint`             | `(x, y, dentition = "permanent") => FdiTooth \| undefined` | `0 ≤ x < 320`, `0 ≤ y < 80`. 범위 밖이나 유치의 빈 열은 `undefined`.                 |
+| 심볼                          | 값 / 시그니처                                              | 비고                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `CELL_WIDTH`, `CELL_HEIGHT`   | `20`, `40`                                                 | view box 단위                                                                                         |
+| `CHART_WIDTH`, `CHART_HEIGHT` | `320`, `80`                                                | 16열 × 2행                                                                                            |
+| `FONT_SIZE`                   | `24`                                                       | 글리프 크기                                                                                           |
+| `AXIS_STROKE`                 | `1.5`                                                      | 중앙선 두께                                                                                           |
+| `buildFdiGridCells`           | `(selected = [], missing = []) => FdiGridCell[]`           | 잘못된 코드는 건너뜁니다. 같은 칸에서 결손이 선택보다, 유치가 영구치보다 우선합니다.                  |
+| `getToothAtPoint`             | `(x, y, dentition = "permanent") => FdiTooth \| undefined` | `0 ≤ x < 320`, `0 ≤ y < 80`. 범위 밖이나 유치의 빈 열은 `undefined`. `"mixed"`는 영구치로 판정합니다. |
 
 `FdiGridCell`: `key`(`"row:col"`), `tooth`, `col`(0–15), `row`(0 상악, 1 하악), `x`, `y`(글리프 중심), `symbol`(숫자, `A`–`E`, `×`), `kind`(`"permanent" | "primary" | "missing"`).
 
@@ -121,16 +146,19 @@ chart.teeth.length; // 20
 
 `AnatomicalChartOptions`:
 
-| 필드        | 타입                       | 기본값                    |
-| ----------- | -------------------------- | ------------------------- |
-| `layout`    | `"arch" \| "linear"`       | `"arch"`                  |
-| `dentition` | `"permanent" \| "primary"` | `"permanent"`             |
-| `notation`  | `DentalNotation`           | `"FDI"` (레이블에만 적용) |
-| `selected`  | `readonly FdiTooth[]`      | `[]`                      |
-| `missing`   | `readonly FdiTooth[]`      | `[]`, `statuses`보다 우선 |
-| `statuses`  | `ToothStatusMap`           | 미지정 치아는 `healthy`   |
+| 필드            | 타입                            | 기본값                                                        |
+| --------------- | ------------------------------- | ------------------------------------------------------------- |
+| `layout`        | `"arch" \| "linear"`            | `"arch"`                                                      |
+| `dentition`     | `Dentition`                     | `"permanent"`. `"mixed"`는 52개를 배치하며 유치가 영구치 안쪽 |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | `[]`                                                          |
+| `notation`      | `DentalNotation`                | `"FDI"` (레이블에만 적용)                                     |
+| `selected`      | `readonly FdiTooth[]`           | `[]`                                                          |
+| `missing`       | `readonly FdiTooth[]`           | `[]`, `statuses`보다 우선                                     |
+| `statuses`      | `ToothStatusMap`                | 미지정 치아는 `healthy`                                       |
 
-`AnatomicalChartModel`: `layout`, `width`(640), `height`(arch 460, linear 240), `viewBox`, `upperGumPath`, `lowerGumPath`, `teeth`(상악부터, 환자 오른쪽에서 왼쪽).
+`AnatomicalChartModel`: `layout`, `width`(640), `height`(arch 460, linear 240, 혼합치열 linear 320), `viewBox`, `upperGumPath`, `lowerGumPath`, `teeth`(상악부터. 악궁 안에서는 영구치, 유치 순이며 각각 환자 오른쪽에서 왼쪽), `supernumerary`(입력 순서).
+
+`AnatomicalSupernumeraryCell`: `id`, `label`, `arch`, `kind`, `side`, `x`, `y`, `rotation`, `scaleX`, `scaleY`, `labelX`, `labelY`, `crownPath`, `detailPath`, `selected`, `missing`, `status`, `source`(입력한 `SupernumeraryTooth`).
 
 `AnatomicalToothCell`: `tooth`, `code`, `kind`, `arch`(`"upper" | "lower"`), `primary`, `x`, `y`, `rotation`(도), `scaleX`, `scaleY`, `labelX`, `labelY`, `crownPath`, `detailPath`, `selected`, `missing`, `status`.
 
@@ -165,24 +193,25 @@ chart.teeth.length; // 20
 
 `ChartOptions`:
 
-| 필드                       | 타입                  | 기본값 / 비고                             |
-| -------------------------- | --------------------- | ----------------------------------------- |
-| `notation`                 | `DentalNotation`      | `"FDI"`                                   |
-| `renderer`                 | `ChartRenderer`       | `"svg"`                                   |
-| `theme`                    | `ChartTheme`          | 지원하는 컴포넌트에서만 적용              |
-| `selected`, `missing`      | `readonly FdiTooth[]` | 없음                                      |
-| `width`, `height`          | `number`              | SVG/Canvas는 `160`, `40`, 텍스트는 미지정 |
-| `foreground`, `background` | `string`              | `--tg-fg`, `--tg-bg`                      |
-| `ariaLabel`                | `string`              | `describeTeethGraph`가 생성               |
+| 필드                       | 타입                            | 기본값 / 비고                             |
+| -------------------------- | ------------------------------- | ----------------------------------------- |
+| `notation`                 | `DentalNotation`                | `"FDI"`                                   |
+| `renderer`                 | `ChartRenderer`                 | `"svg"`                                   |
+| `theme`                    | `ChartTheme`                    | 지원하는 컴포넌트에서만 적용              |
+| `selected`, `missing`      | `readonly FdiTooth[]`           | 없음                                      |
+| `supernumerary`            | `readonly SupernumeraryTooth[]` | 없음. 자동 생성 레이블에 포함             |
+| `width`, `height`          | `number`                        | SVG/Canvas는 `160`, `40`, 텍스트는 미지정 |
+| `foreground`, `background` | `string`                        | `--tg-fg`, `--tg-bg`                      |
+| `ariaLabel`                | `string`                        | `describeTeethGraph`가 생성               |
 
 ### 테마 (themes)
 
-| 심볼                       | 설명                                                                                                                               |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `CHART_THEMES`             | 동결된 `readonly ChartThemeMeta[]`: `default`, `clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`                      |
-| `ChartThemeMeta`           | `id`, `label`, `colorScheme`(`"system" \| "light" \| "dark"`), `previewBg`, `previewFg`, `previewAccent`                           |
-| `TOOTH_STATUS_COLORS`      | `healthy #f4f1ea`, `caries #dc2626`, `filled #2563eb`, `crown #d97706`, `implant #7c3aed`, `root-canal #db2777`, `missing #94a3b8` |
-| `getThemeClassName(theme)` | `"tg--theme-<id>"`, `default`·`undefined`는 `""`                                                                                   |
+| 심볼                       | 설명                                                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHART_THEMES`             | 동결된 `readonly ChartThemeMeta[]`: `default`, `clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`                                                                                     |
+| `ChartThemeMeta`           | `id`, `label`, `colorScheme`(`"system" \| "light" \| "dark"`), `previewBg`, `previewFg`, `previewAccent`                                                                                          |
+| `TOOTH_STATUS_COLORS`      | `healthy #f4f1ea`, `caries #dc2626`, `filled #2563eb`, `crown #d97706`, `implant #7c3aed`, `root-canal #db2777`, `missing #94a3b8`, `impacted #0891b2`, `pontic #4f46e5`, `retained-root #92400e` |
+| `getThemeClassName(theme)` | `"tg--theme-<id>"`, `default`·`undefined`는 `""`                                                                                                                                                  |
 
 ### 상수 (constants)
 
@@ -194,21 +223,37 @@ chart.teeth.length; // 20
 
 ### 타입 (types)
 
-| 타입               | 정의                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------- |
-| `FdiTooth`         | 영구치 32개와 유치 20개의 숫자 FDI 코드                                                  |
-| `UniversalTooth`   | `"1"`–`"32"` \| `"A"`–`"T"`                                                              |
-| `DentalNotation`   | `"FDI" \| "UNIVERSAL"`                                                                   |
-| `Dentition`        | `"permanent" \| "primary"`                                                               |
-| `ChartRenderer`    | `"svg" \| "canvas"`                                                                      |
-| `Quadrant`         | `1 \| 2 \| 3 \| 4` (환자 기준 1 우상, 2 좌상, 3 좌하, 4 우하)                            |
-| `ChartTheme`       | `"default" \| "clinical" \| "radiology" \| "pediatric" \| "high-contrast" \| "paper"`    |
-| `ToothStatus`      | `"healthy" \| "caries" \| "filled" \| "crown" \| "implant" \| "root-canal" \| "missing"` |
-| `ToothStatusMap`   | `Partial<Record<FdiTooth, ToothStatus>>`                                                 |
-| `ToothKind`        | `"incisor" \| "canine" \| "premolar" \| "molar"`                                         |
-| `AnatomicalLayout` | `"arch" \| "linear"`                                                                     |
+| 타입                | 정의                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `FdiTooth`          | 영구치 32개와 유치 20개의 숫자 FDI 코드                                                                                               |
+| `UniversalTooth`    | `"1"`–`"32"` \| `"A"`–`"T"`                                                                                                           |
+| `DentalNotation`    | `"FDI" \| "UNIVERSAL"`                                                                                                                |
+| `Dentition`         | `"permanent" \| "primary" \| "mixed"`                                                                                                 |
+| `ChartRenderer`     | `"svg" \| "canvas"`                                                                                                                   |
+| `Quadrant`          | `1 \| 2 \| 3 \| 4` (환자 기준 1 우상, 2 좌상, 3 좌하, 4 우하)                                                                         |
+| `ChartTheme`        | `"default" \| "clinical" \| "radiology" \| "pediatric" \| "high-contrast" \| "paper"`                                                 |
+| `ToothStatus`       | `"healthy" \| "caries" \| "filled" \| "crown" \| "implant" \| "root-canal" \| "missing" \| "impacted" \| "pontic" \| "retained-root"` |
+| `SupernumeraryKind` | `"conical" \| "tuberculate" \| "supplemental" \| "odontoma"`                                                                          |
+| `SupernumerarySide` | `"center" \| "buccal" \| "palatal" \| "lingual" \| "mesial" \| "distal"`                                                              |
+| `ToothStatusMap`    | `Partial<Record<FdiTooth, ToothStatus>>`                                                                                              |
+| `ToothKind`         | `"incisor" \| "canine" \| "premolar" \| "molar"`                                                                                      |
+| `AnatomicalLayout`  | `"arch" \| "linear"`                                                                                                                  |
 
-인터페이스 `ToothGroupOptions`, `FdiCanvasRenderOptions`, `ChartOptions`, `FdiGridCell`, `AnatomicalChartOptions`, `AnatomicalChartModel`, `AnatomicalToothCell`, `ChartThemeMeta`는 위에서 설명합니다.
+인터페이스 `ToothGroupOptions`, `FdiCanvasRenderOptions`, `ChartOptions`, `FdiGridCell`, `AnatomicalChartOptions`, `AnatomicalChartModel`, `AnatomicalToothCell`, `AnatomicalSupernumeraryCell`, `ChartThemeMeta`는 위에서 설명합니다.
+
+`SupernumeraryTooth`:
+
+| 필드       | 타입                            | 기본값 / 비고                                                   |
+| ---------- | ------------------------------- | --------------------------------------------------------------- |
+| `id`       | `string`                        | 필수, 고유값                                                    |
+| `arch`     | `"upper" \| "lower"`            | 필수                                                            |
+| `label`    | `string`                        | `id`                                                            |
+| `between`  | `readonly [FdiTooth, FdiTooth]` | 같은 악궁 두 치아의 중점을 기준으로 함. `near`보다 우선         |
+| `near`     | `FdiTooth`                      | 같은 악궁의 치아를 기준으로 함                                  |
+| `side`     | `SupernumerarySide`             | 기준 위치에 따라 결정                                           |
+| `kind`     | `SupernumeraryKind`             | `"conical"`                                                     |
+| `status`   | `ToothStatus`                   | `"healthy"`                                                     |
+| `selected` | `boolean`                       | `false`. FDI `selected`/`missing` 목록은 과잉치에 적용되지 않음 |
 
 ## CSS custom properties
 
@@ -218,26 +263,29 @@ import "@blueheartsworkshop/teeth-graph/styles.css";
 
 `.tg`에 선언됩니다. 기본값은 `light-dark()`로 결정되는 `라이트 / 다크` 쌍입니다.
 
-| 속성                     | 기본값                    |
-| ------------------------ | ------------------------- |
-| `--tg-fg`                | `#171717` / `#f5f5f5`     |
-| `--tg-bg`                | `#fff` / `#151515`        |
-| `--tg-axis`              | `currentcolor`            |
-| `--tg-missing`           | `#a12832` / `#ff9b9d`     |
-| `--tg-primary`           | `#16576c` / `#9ddded`     |
-| `--tg-hover-bg`          | `#dbeafe` / `#243b58`     |
-| `--tg-focus-ring`        | `#164bad` / `#a7c7ff`     |
-| `--tg-font-family`       | `ui-monospace, monospace` |
-| `--tg-tooth-fill`        | `#faf8f3` / `#2b313a`     |
-| `--tg-tooth-stroke`      | `#64748b` / `#94a3b8`     |
-| `--tg-gum-stroke`        | `#f3c6cc` / `#5b343c`     |
-| `--tg-selected-fill`     | `#2563eb` / `#3b82f6`     |
-| `--tg-selected-stroke`   | `#1d4ed8` / `#93c5fd`     |
-| `--tg-status-caries`     | `#dc2626`                 |
-| `--tg-status-filled`     | `#2563eb`                 |
-| `--tg-status-crown`      | `#d97706`                 |
-| `--tg-status-implant`    | `#7c3aed`                 |
-| `--tg-status-root-canal` | `#db2777`                 |
+| 속성                        | 기본값                    |
+| --------------------------- | ------------------------- |
+| `--tg-fg`                   | `#171717` / `#f5f5f5`     |
+| `--tg-bg`                   | `#fff` / `#151515`        |
+| `--tg-axis`                 | `currentcolor`            |
+| `--tg-missing`              | `#a12832` / `#ff9b9d`     |
+| `--tg-primary`              | `#16576c` / `#9ddded`     |
+| `--tg-hover-bg`             | `#dbeafe` / `#243b58`     |
+| `--tg-focus-ring`           | `#164bad` / `#a7c7ff`     |
+| `--tg-font-family`          | `ui-monospace, monospace` |
+| `--tg-tooth-fill`           | `#faf8f3` / `#2b313a`     |
+| `--tg-tooth-stroke`         | `#64748b` / `#94a3b8`     |
+| `--tg-gum-stroke`           | `#f3c6cc` / `#5b343c`     |
+| `--tg-selected-fill`        | `#2563eb` / `#3b82f6`     |
+| `--tg-selected-stroke`      | `#1d4ed8` / `#93c5fd`     |
+| `--tg-status-caries`        | `#dc2626`                 |
+| `--tg-status-filled`        | `#2563eb`                 |
+| `--tg-status-crown`         | `#d97706`                 |
+| `--tg-status-implant`       | `#7c3aed`                 |
+| `--tg-status-root-canal`    | `#db2777`                 |
+| `--tg-status-impacted`      | `#0891b2`                 |
+| `--tg-status-pontic`        | `#4f46e5`                 |
+| `--tg-status-retained-root` | `#92400e`                 |
 
 | 클래스                                                         | 효과           |
 | -------------------------------------------------------------- | -------------- |
@@ -259,7 +307,7 @@ import "@blueheartsworkshop/teeth-graph/styles.css";
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.md) · [장애 대응](../../docs/TROUBLESHOOTING.md) · [변경 이력](../../CHANGELOG.ko.md)
+[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.md) · [접근성](../../docs/ACCESSIBILITY.md) · [장애 대응](../../docs/TROUBLESHOOTING.md) · [변경 이력](../../CHANGELOG.ko.md)
 
 ## 라이선스
 

@@ -1,1 +1,38 @@
 @import "@blueheartsworkshop/teeth-graph/styles.css";
+
+.tg-anatomical__supernumerary + .tg-anatomical__label {
+  fill: var(--tg-primary, currentcolor);
+}
+
+.tg.tg__supernumerary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+  padding: 0;
+  border: 0;
+  color: var(--tg-fg, currentcolor);
+  font-family: var(--tg-font-family, ui-monospace, monospace);
+}
+
+.tg__supernumerary > [data-supernumerary-id] {
+  padding: 0.15em 0.45em;
+  border: 1px solid currentcolor;
+  border-radius: 0.35em;
+  background: var(--tg-bg, transparent);
+  color: inherit;
+  font: inherit;
+}
+
+.tg__supernumerary > button {
+  cursor: pointer;
+}
+
+.tg__supernumerary > button[aria-pressed="true"] {
+  background: var(--tg-hover-bg, #dbeafe);
+}
+
+.tg__supernumerary > button:focus-visible {
+  outline: 2px solid var(--tg-focus-ring, #164bad);
+  outline-offset: 2px;
+}

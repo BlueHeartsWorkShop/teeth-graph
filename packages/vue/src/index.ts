@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+export type { SupernumeraryKind, SupernumerarySide, SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
 export * from "@blueheartsworkshop/teeth-graph";
 export { FdiTeethGraph } from "./FdiTeethGraph.js";
 export { TeethGraph } from "./TeethGraph.js";

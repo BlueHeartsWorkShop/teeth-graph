@@ -61,25 +61,31 @@ export function DentalChart() {
 
 ## Components
 
+Exports: `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph`, `AnatomicalTeethGraph`, and the prop types `TeethGraphProps`, `FdiTeethGraphProps`, `UniversalTeethGraphProps`, `AnatomicalTeethGraphProps`. Every core export is re-exported as well.
+
 ### `TeethGraph`
 
 Props (`TeethGraphProps extends ChartOptions`). All are optional.
 
-| Prop           | Type                        | Default                     | Description                                    |
-| -------------- | --------------------------- | --------------------------- | ---------------------------------------------- |
-| `notation`     | `"FDI" \| "UNIVERSAL"`      | `"FDI"`                     | Display notation. Data and callbacks stay FDI. |
-| `renderer`     | `"svg" \| "canvas"`         | `"svg"`                     | Canvas is read-only.                           |
-| `theme`        | `ChartTheme`                | —                           | Adds `tg--theme-<id>`.                         |
-| `selected`     | `readonly FdiTooth[]`       | none                        | Selected teeth.                                |
-| `missing`      | `readonly FdiTooth[]`       | none                        | Shown as `×`; wins over `selected` in a cell.  |
-| `width`        | `number`                    | `160`                       | Unset on the text surface.                     |
-| `height`       | `number`                    | `40`                        | Unset on the text surface.                     |
-| `foreground`   | `string`                    | `var(--tg-fg, #171717)`     | CSS color.                                     |
-| `background`   | `string`                    | `var(--tg-bg, transparent)` | CSS color.                                     |
-| `ariaLabel`    | `string`                    | generated                   | Accessible name.                               |
-| `className`    | `string`                    | —                           | Appended to `tg`.                              |
-| `style`        | `CSSProperties`             | —                           | Overrides the built-in inline styles.          |
-| `onToothClick` | `(tooth: FdiTooth) => void` | —                           | Makes SVG cells interactive.                   |
+| Prop                   | Type                                  | Default                     | Description                                    |
+| ---------------------- | ------------------------------------- | --------------------------- | ---------------------------------------------- |
+| `notation`             | `"FDI" \| "UNIVERSAL"`                | `"FDI"`                     | Display notation. Data and callbacks stay FDI. |
+| `renderer`             | `"svg" \| "canvas"`                   | `"svg"`                     | Canvas is read-only.                           |
+| `theme`                | `ChartTheme`                          | —                           | Adds `tg--theme-<id>`.                         |
+| `selected`             | `readonly FdiTooth[]`                 | none                        | Selected teeth.                                |
+| `missing`              | `readonly FdiTooth[]`                 | none                        | Shown as `×`; wins over `selected` in a cell.  |
+| `width`                | `number`                              | `160`                       | Unset on the text surface.                     |
+| `height`               | `number`                              | `40`                        | Unset on the text surface.                     |
+| `foreground`           | `string`                              | `var(--tg-fg, #171717)`     | CSS color.                                     |
+| `background`           | `string`                              | `var(--tg-bg, transparent)` | CSS color.                                     |
+| `ariaLabel`            | `string`                              | generated                   | Accessible name.                               |
+| `className`            | `string`                              | —                           | Appended to `tg`.                              |
+| `style`                | `CSSProperties`                       | —                           | Overrides the built-in inline styles.          |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | —                           | Makes SVG cells interactive.                   |
+| `supernumerary`        | `readonly SupernumeraryTooth[]`       | none                        | Listed after the chart, with any renderer.     |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | —                           | Turns each list entry into a button.           |
+
+The grid `TeethGraph` has no `dentition` prop: permanent and primary FDI codes can be passed together. Use `AnatomicalTeethGraph` with `dentition="mixed"` to draw both dentitions separately.
 
 Rendered surface:
 
@@ -98,21 +104,23 @@ Rendered surface:
 
 Always renders SVG.
 
-| Prop           | Type                        | Default                  | Description                                          |
-| -------------- | --------------------------- | ------------------------ | ---------------------------------------------------- |
-| `layout`       | `"arch" \| "linear"`        | `"arch"`                 | Horseshoe or two straight rows.                      |
-| `dentition`    | `"permanent" \| "primary"`  | `"permanent"`            | 32 or 20 teeth.                                      |
-| `notation`     | `DentalNotation`            | `"FDI"`                  | Label notation.                                      |
-| `theme`        | `ChartTheme`                | —                        | CSS theme preset.                                    |
-| `selected`     | `readonly FdiTooth[]`       | none                     | Selected teeth.                                      |
-| `missing`      | `readonly FdiTooth[]`       | none                     | Drawn with `×`; overrides `statuses`.                |
-| `statuses`     | `ToothStatusMap`            | none                     | Clinical status colors.                              |
-| `width`        | `number \| string`          | `640`                    | SVG `width`.                                         |
-| `height`       | `number \| string`          | `460` arch, `240` linear | SVG `height`.                                        |
-| `ariaLabel`    | `string`                    | generated                | Accessible name.                                     |
-| `className`    | `string`                    | —                        | Appended to `tg tg-anatomical`.                      |
-| `style`        | `CSSProperties`             | —                        | Root inline style.                                   |
-| `onToothClick` | `(tooth: FdiTooth) => void` | —                        | Makes every tooth, including missing ones, a button. |
+| Prop                   | Type                                  | Default                                | Description                                          |
+| ---------------------- | ------------------------------------- | -------------------------------------- | ---------------------------------------------------- |
+| `layout`               | `"arch" \| "linear"`                  | `"arch"`                               | Horseshoe or two straight rows.                      |
+| `dentition`            | `Dentition`                           | `"permanent"`                          | 32, 20 (`"primary"`) or 52 (`"mixed"`) teeth.        |
+| `supernumerary`        | `readonly SupernumeraryTooth[]`       | none                                   | Supernumerary teeth drawn in their arch.             |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | —                                      | Makes each supernumerary tooth a button.             |
+| `notation`             | `DentalNotation`                      | `"FDI"`                                | Label notation.                                      |
+| `theme`                | `ChartTheme`                          | —                                      | CSS theme preset.                                    |
+| `selected`             | `readonly FdiTooth[]`                 | none                                   | Selected teeth.                                      |
+| `missing`              | `readonly FdiTooth[]`                 | none                                   | Drawn with `×`; overrides `statuses`.                |
+| `statuses`             | `ToothStatusMap`                      | none                                   | Clinical status colors.                              |
+| `width`                | `number \| string`                    | `640`                                  | SVG `width`.                                         |
+| `height`               | `number \| string`                    | `460` arch, `240` linear (`320` mixed) | SVG `height`.                                        |
+| `ariaLabel`            | `string`                              | generated                              | Accessible name.                                     |
+| `className`            | `string`                              | —                                      | Appended to `tg tg-anatomical`.                      |
+| `style`                | `CSSProperties`                       | —                                      | Root inline style.                                   |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | —                                      | Makes every tooth, including missing ones, a button. |
 
 ## Accessibility
 
@@ -140,7 +148,7 @@ Everything from `@blueheartsworkshop/teeth-graph` is re-exported. See the [core 
 
 ## See also
 
-[Project README](../../README.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md)
+[Project README](../../README.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Accessibility](../../docs/ACCESSIBILITY.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md)
 
 ## License
 

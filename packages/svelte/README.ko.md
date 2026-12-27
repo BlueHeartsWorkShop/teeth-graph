@@ -40,26 +40,28 @@ import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
 
 모든 prop은 선택 사항입니다.
 
-| Prop         | 타입                  | 적용 기본값                       | 동작                                                                             |
-| ------------ | --------------------- | --------------------------------- | -------------------------------------------------------------------------------- |
-| `notation`   | `DentalNotation`      | `"FDI"`                           | `"FDI"` 또는 `"UNIVERSAL"`을 지정합니다.                                         |
-| `renderer`   | `ChartRenderer`       | `"svg"`                           | `"svg"` 또는 `"canvas"`를 요청합니다. 실제 출력은 아래 렌더링 표를 따릅니다.     |
-| `theme`      | `ChartTheme`          | 렌더링에 영향 없음                | `ChartOptions`에서 상속됩니다. 이 어댑터에서 테마 클래스는 `class`로 전달합니다. |
-| `selected`   | `readonly FdiTooth[]` | 빈 목록                           | 선택 셀을 표시하고 Universal 범위 텍스트를 구성합니다.                           |
-| `missing`    | `readonly FdiTooth[]` | 빈 목록                           | 결손 치아를 표시합니다. 같은 셀에서는 결손 글리프가 선택 글리프보다 우선합니다.  |
-| `width`      | `number`              | SVG·Canvas 160px, 텍스트 미지정   | CSS 픽셀 단위 표시 너비입니다.                                                   |
-| `height`     | `number`              | SVG·Canvas 40px, 텍스트 미지정    | CSS 픽셀 단위 표시 높이입니다.                                                   |
-| `foreground` | `string`              | `var(--tg-fg, #171717)`           | CSS 전경색을 재정의합니다.                                                       |
-| `background` | `string`              | `var(--tg-bg, transparent)`       | CSS 배경색을 재정의합니다.                                                       |
-| `ariaLabel`  | `string`              | 자동 생성된 표기법·선택·결손 요약 | 차트의 접근성 이름을 재정의합니다.                                               |
-| `class`      | `string`              | 추가 클래스 없음                  | 차트 루트의 `tg` 클래스 뒤에 클래스를 추가합니다.                                |
-| `style`      | `string`              | 추가 선언 없음                    | 기본 인라인 색상·글꼴 뒤에 CSS 선언을 추가합니다.                                |
+| Prop            | 타입                            | 적용 기본값                       | 동작                                                                             |
+| --------------- | ------------------------------- | --------------------------------- | -------------------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | `"FDI"`                           | `"FDI"` 또는 `"UNIVERSAL"`을 지정합니다.                                         |
+| `renderer`      | `ChartRenderer`                 | `"svg"`                           | `"svg"` 또는 `"canvas"`를 요청합니다. 실제 출력은 아래 렌더링 표를 따릅니다.     |
+| `theme`         | `ChartTheme`                    | 렌더링에 영향 없음                | `ChartOptions`에서 상속됩니다. 이 어댑터에서 테마 클래스는 `class`로 전달합니다. |
+| `selected`      | `readonly FdiTooth[]`           | 빈 목록                           | 선택 셀을 표시하고 Universal 범위 텍스트를 구성합니다.                           |
+| `missing`       | `readonly FdiTooth[]`           | 빈 목록                           | 결손 치아를 표시합니다. 같은 셀에서는 결손 글리프가 선택 글리프보다 우선합니다.  |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | 빈 목록                           | 차트 뒤에 과잉치 목록을 표시합니다.                                              |
+| `width`         | `number`                        | SVG·Canvas 160px, 텍스트 미지정   | CSS 픽셀 단위 표시 너비입니다.                                                   |
+| `height`        | `number`                        | SVG·Canvas 40px, 텍스트 미지정    | CSS 픽셀 단위 표시 높이입니다.                                                   |
+| `foreground`    | `string`                        | `var(--tg-fg, #171717)`           | CSS 전경색을 재정의합니다.                                                       |
+| `background`    | `string`                        | `var(--tg-bg, transparent)`       | CSS 배경색을 재정의합니다.                                                       |
+| `ariaLabel`     | `string`                        | 자동 생성된 표기법·선택·결손 요약 | 차트의 접근성 이름을 재정의합니다.                                               |
+| `class`         | `string`                        | 추가 클래스 없음                  | 차트 루트의 `tg` 클래스 뒤에 클래스를 추가합니다.                                |
+| `style`         | `string`                        | 추가 선언 없음                    | 기본 인라인 색상·글꼴 뒤에 CSS 선언을 추가합니다.                                |
 
 ## 콜백 및 렌더링
 
-| 콜백 prop      | 타입                        | 기본값      | 호출 조건                                                                                                                       |
-| -------------- | --------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `onToothClick` | `(tooth: FdiTooth) => void` | `undefined` | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누를 때 호출됩니다. Universal 표시에서도 숫자 FDI 코드 하나를 받습니다. |
+| 콜백 prop              | 타입                                  | 기본값      | 호출 조건                                                                                                                       |
+| ---------------------- | ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | `undefined` | 인터랙티브 SVG의 치아에서 클릭하거나 Enter 또는 Space를 누를 때 호출됩니다. Universal 표시에서도 숫자 FDI 코드 하나를 받습니다. |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | `undefined` | 과잉치 버튼을 활성화할 때 호출됩니다. 생략하면 목록은 읽기 전용입니다.                                                          |
 
 콜백을 전달하면 SVG 상호작용이 활성화됩니다. 선택을 변경하려면 호출 측에서 `selected`를 갱신합니다. 결손 셀도 활성화할 수 있습니다.
 

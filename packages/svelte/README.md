@@ -40,26 +40,28 @@ The workspace also defines the `teeth-graph-source` condition for source resolut
 
 All props are optional.
 
-| Prop         | Type                  | Effective default                                        | Behavior                                                                               |
-| ------------ | --------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `notation`   | `DentalNotation`      | `"FDI"`                                                  | Accepts `"FDI"` or `"UNIVERSAL"`.                                                      |
-| `renderer`   | `ChartRenderer`       | `"svg"`                                                  | Requests `"svg"` or `"canvas"`. See the rendering rules below.                         |
-| `theme`      | `ChartTheme`          | No effect                                                | Inherited from `ChartOptions`. This adapter reads the theme class through `class`.     |
-| `selected`   | `readonly FdiTooth[]` | Empty                                                    | Marks selected cells and supplies the Universal range text.                            |
-| `missing`    | `readonly FdiTooth[]` | Empty                                                    | Marks missing teeth. A missing glyph takes precedence over selection in the same cell. |
-| `width`      | `number`              | 160 px for SVG and Canvas, unset for text                | Display width in CSS pixels.                                                           |
-| `height`     | `number`              | 40 px for SVG and Canvas, unset for text                 | Display height in CSS pixels.                                                          |
-| `foreground` | `string`              | `var(--tg-fg, #171717)`                                  | CSS foreground color override.                                                         |
-| `background` | `string`              | `var(--tg-bg, transparent)`                              | CSS background color override.                                                         |
-| `ariaLabel`  | `string`              | Generated notation, selection, and missing-tooth summary | Overrides the chart's accessible name.                                                 |
-| `class`      | `string`              | No additional class                                      | Appends classes to the chart root's `tg` class.                                        |
-| `style`      | `string`              | No additional declarations                               | Appends CSS declarations after the default inline colors and font.                     |
+| Prop            | Type                            | Effective default                                        | Behavior                                                                               |
+| --------------- | ------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | `"FDI"`                                                  | Accepts `"FDI"` or `"UNIVERSAL"`.                                                      |
+| `renderer`      | `ChartRenderer`                 | `"svg"`                                                  | Requests `"svg"` or `"canvas"`. See the rendering rules below.                         |
+| `theme`         | `ChartTheme`                    | No effect                                                | Inherited from `ChartOptions`. This adapter reads the theme class through `class`.     |
+| `selected`      | `readonly FdiTooth[]`           | Empty                                                    | Marks selected cells and supplies the Universal range text.                            |
+| `missing`       | `readonly FdiTooth[]`           | Empty                                                    | Marks missing teeth. A missing glyph takes precedence over selection in the same cell. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | Empty                                                    | Listed after the chart.                                                                |
+| `width`         | `number`                        | 160 px for SVG and Canvas, unset for text                | Display width in CSS pixels.                                                           |
+| `height`        | `number`                        | 40 px for SVG and Canvas, unset for text                 | Display height in CSS pixels.                                                          |
+| `foreground`    | `string`                        | `var(--tg-fg, #171717)`                                  | CSS foreground color override.                                                         |
+| `background`    | `string`                        | `var(--tg-bg, transparent)`                              | CSS background color override.                                                         |
+| `ariaLabel`     | `string`                        | Generated notation, selection, and missing-tooth summary | Overrides the chart's accessible name.                                                 |
+| `class`         | `string`                        | No additional class                                      | Appends classes to the chart root's `tg` class.                                        |
+| `style`         | `string`                        | No additional declarations                               | Appends CSS declarations after the default inline colors and font.                     |
 
 ## Callback and rendering
 
-| Callback prop  | Type                        | Default     | Trigger                                                                                                                                           |
-| -------------- | --------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onToothClick` | `(tooth: FdiTooth) => void` | `undefined` | Click, Enter, or Space on a tooth target in an interactive SVG. Receives one numeric FDI code, including when the chart displays Universal codes. |
+| Callback prop          | Type                                  | Default     | Trigger                                                                                                                                           |
+| ---------------------- | ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onToothClick`         | `(tooth: FdiTooth) => void`           | `undefined` | Click, Enter, or Space on a tooth target in an interactive SVG. Receives one numeric FDI code, including when the chart displays Universal codes. |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void` | `undefined` | Activating a supernumerary list button. Without it the list is read-only.                                                                         |
 
 Pass the callback to enable SVG interaction. Update `selected` in the caller to change selection. Missing cells are also activatable.
 

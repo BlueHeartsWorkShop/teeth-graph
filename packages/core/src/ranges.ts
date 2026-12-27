@@ -1,6 +1,6 @@
 import { DENTAL_ARCHES } from "./constants.js";
 import { fdiToUniversal, getToothQuadrant } from "./numbering.js";
-import type { DentalNotation, FdiTooth, ToothGroupOptions } from "./types.js";
+import type { ChartOptions, DentalNotation, FdiTooth, SupernumeraryTooth, ToothGroupOptions } from "./types.js";
 
 /**
  * 같은 치열궁에서 서로 인접한 선택 치아를 최대 연속 구간으로 묶습니다.
@@ -81,18 +81,28 @@ export function formatToothRange(teeth: readonly FdiTooth[], notation: DentalNot
 /**
  * 격자 또는 해부학 차트의 기본 접근성 이름으로 쓸 영어 요약을 만듭니다.
  *
- * @param options - 표시 표기법과 선택 및 결손 치아 목록. 두 목록 모두 FDI 코드이며 각각 독립적으로 요약합니다.
- * @returns 표기법 이름과 두 치아 범위를 담은 문장. 빈 범위는 "none"으로 표시합니다.
+ * @param options - 표시 표기법, 선택·결손 FDI 코드 및 과잉치 목록.
+ * @returns 표기법과 선택·결손 범위, 그리고 과잉치가 있을 때 그 레이블을 담은 요약. 빈 범위는 "none"으로 표시합니다.
  */
 export function describeTeethGraph({
   notation = "FDI",
   selected = [],
   missing = [],
-}: {
-  notation?: DentalNotation | undefined;
-  selected?: readonly FdiTooth[] | undefined;
-  missing?: readonly FdiTooth[] | undefined;
-} = {}): string {
+  supernumerary,
+}: Pick<ChartOptions, "notation" | "selected" | "missing" | "supernumerary"> = {}): string {
   const name = notation === "UNIVERSAL" ? "Universal" : "FDI";
-  return `${name} dental chart. Selected: ${formatToothRange(selected, notation) || "none"}. Missing: ${formatToothRange(missing, notation) || "none"}.`;
+  const summary = `${name} dental chart. Selected: ${formatToothRange(selected, notation) || "none"}. Missing: ${formatToothRange(missing, notation) || "none"}.`;
+  return summary + formatSupernumerarySummary(supernumerary);
+}
+
+/**
+ * 차트 접근성 요약에 덧붙일 과잉치 목록을 영어로 표시합니다.
+ *
+ * @param supernumerary - 입력 순서대로 표시할 과잉치 목록. 레이블을 생략하면 식별자를 사용합니다.
+ * @returns 공백으로 시작하는 요약 문장. 과잉치가 없으면 빈 문자열.
+ */
+export function formatSupernumerarySummary(supernumerary?: readonly SupernumeraryTooth[]): string {
+  if (!supernumerary?.length) return "";
+  const labels = supernumerary.map(({ id, label }) => label ?? id);
+  return ` Supernumerary: ${labels.join(", ")}.`;
 }

@@ -3,10 +3,39 @@ import {
   activateTooth,
   chartCells,
   chartPresentation,
+  describeTeethGraph,
+  formatSupernumerarySummary,
   getToothAtPoint,
   observeFdiCanvas,
+  type SupernumeraryTooth,
   universalChartText,
 } from "./index.js";
+
+describe("chart description", () => {
+  it("preserves the exact legacy summary for omitted and empty supernumerary lists", () => {
+    expect(describeTeethGraph()).toBe("FDI dental chart. Selected: none. Missing: none.");
+    const options = { notation: "UNIVERSAL", selected: [11], missing: [21] } as const;
+    const summary = "Universal dental chart. Selected: #8. Missing: #9.";
+    expect(describeTeethGraph(options)).toBe(summary);
+    expect(describeTeethGraph({ ...options, supernumerary: undefined })).toBe(summary);
+    expect(describeTeethGraph({ ...options, supernumerary: [] })).toBe(summary);
+    expect(formatSupernumerarySummary()).toBe("");
+    expect(formatSupernumerarySummary([])).toBe("");
+  });
+
+  it("appends labels in input order and uses the ID when a label is omitted", () => {
+    const supernumerary = [
+      { id: "m1", label: "Mesiodens", arch: "upper", between: [11, 21] },
+      { id: "d1", arch: "lower", near: 38 },
+    ] as const satisfies readonly SupernumeraryTooth[];
+    const options = { supernumerary, selected: [11] } as const;
+    const summary = "FDI dental chart. Selected: #11. Missing: none. Supernumerary: Mesiodens, d1.";
+    expect(formatSupernumerarySummary(supernumerary)).toBe(" Supernumerary: Mesiodens, d1.");
+    expect(describeTeethGraph(options)).toBe(summary);
+    expect(chartPresentation(options, false).label).toBe(summary);
+    expect(chartPresentation({ ...options, ariaLabel: "Custom chart" }, false).label).toBe("Custom chart");
+  });
+});
 
 describe("chart presentation", () => {
   it("defaults to a sized SVG", () => {

@@ -18,23 +18,24 @@ pnpm add @blueheartsworkshop/teeth-graph-3d three
 | Module format | ESM only                                              |
 | Runtime       | Browser with WebGL 2 and `ResizeObserver`             |
 
-| Subpath             | Content                                                     |
-| ------------------- | ----------------------------------------------------------- |
-| `.`                 | `createTeethGraph3D`, `getDefaultDentalArchModelUrl`, types |
-| `./react`           | `TeethGraph3D`, `TeethGraph3DProps`                         |
-| `./dental-arch.glb` | Bundled model asset                                         |
+| Subpath             | Content                                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `.`                 | `createTeethGraph3D`, `getDefaultDentalArchModelUrl`, types `TeethGraph3DState`, `TeethGraph3DOptions`, `TeethGraph3DController` |
+| `./react`           | `TeethGraph3D`, `TeethGraph3DProps`                                                                                              |
+| `./dental-arch.glb` | Bundled model asset (no types; import as an asset URL)                                                                           |
 
-There is no stylesheet entry.
+There is no stylesheet entry. The internal `createDentalPbrTextures` helper is not a public export.
 
 ## React
 
 ```tsx
-import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
-import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+import { TeethGraph3D, type TeethGraph3DProps } from "@blueheartsworkshop/teeth-graph-3d/react";
 import { useState } from "react";
 
+type Selected = NonNullable<TeethGraph3DProps["selected"]>;
+
 export function Dental3D() {
-  const [selected, setSelected] = useState<FdiTooth[]>([11, 21]);
+  const [selected, setSelected] = useState<Selected>([11, 21]);
 
   return (
     <TeethGraph3D
@@ -64,10 +65,10 @@ All [options](#options) plus:
 | `style`     | `CSSProperties`    | overrides container styles     |
 | `ariaLabel` | `string`           | `"Interactive 3D dental arch"` |
 
-- State props (`selected`, `missing`, `statuses`, `dentition`, `jawOpen`, `theme`, `background`) are applied to the live scene.
+- State props (`selected`, `missing`, `statuses`, `supernumerary`, `dentition`, `jawOpen`, `theme`, `background`) are applied to the live scene.
 - Changing `modelUrl` disposes and recreates the viewer.
 - Callbacks may change between renders; the latest one is called.
-- **Pass `jawOpen` explicitly.** In React, omitting it leaves the jaw closed (`0`), unlike the `0.25` default of the factory.
+- `jawOpen` defaults to `0.25`, the same as the factory.
 
 ## Vanilla Three.js
 
@@ -94,44 +95,50 @@ WebGL initialization errors throw synchronously. GLB load errors go to `onError`
 
 State fields (`TeethGraph3DState`):
 
-| Field        | Type                       | Factory default | Notes                                                         |
-| ------------ | -------------------------- | --------------- | ------------------------------------------------------------- |
-| `selected`   | `readonly FdiTooth[]`      | `[]`            | Selection color wins over status color.                       |
-| `missing`    | `readonly FdiTooth[]`      | `[]`            | Hides the mesh and removes it from picking.                   |
-| `statuses`   | `ToothStatusMap`           | `{}`            | Colors visible teeth. `"missing"` here does not hide a tooth. |
-| `dentition`  | `"permanent" \| "primary"` | `"permanent"`   | Hides the other dentition.                                    |
-| `jawOpen`    | `number`                   | `0.25`          | Clamped to 0–1.                                               |
-| `theme`      | `ChartTheme`               | `"default"`     | Scene background and selection color.                         |
-| `background` | `string`                   | —               | Three.js color string; overrides the theme background.        |
+| Field           | Type                            | Factory default | Notes                                                                               |
+| --------------- | ------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `selected`      | `readonly FdiTooth[]`           | `[]`            | Selection color wins over status color.                                             |
+| `missing`       | `readonly FdiTooth[]`           | `[]`            | Hides the mesh and removes it from picking.                                         |
+| `statuses`      | `ToothStatusMap`                | `{}`            | Colors visible teeth. `"missing"` here does not hide a tooth.                       |
+| `dentition`     | `Dentition`                     | `"permanent"`   | `"mixed"` shows both; a primary tooth shifts inward while its successor is present. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | —               | Pass a new array to update. `status: "missing"` hides the entry.                    |
+| `jawOpen`       | `number`                        | `0.25`          | Clamped to 0–1.                                                                     |
+| `theme`         | `ChartTheme`                    | `"default"`     | Scene background and selection color.                                               |
+| `background`    | `string`                        | —               | Three.js color string; overrides the theme background.                              |
 
 Construction-only fields (`TeethGraph3DOptions`):
 
-| Field          | Type                                | Notes                                                        |
-| -------------- | ----------------------------------- | ------------------------------------------------------------ |
-| `modelUrl`     | `string`                            | Defaults to the bundled GLB.                                 |
-| `onToothClick` | `(tooth: FdiTooth) => void`         | Fires when the pointer moved ≤ 5 CSS px between down and up. |
-| `onToothHover` | `(tooth: FdiTooth \| null) => void` | Fires when the hovered tooth changes.                        |
-| `onLoad`       | `() => void`                        | After the model is added and state applied.                  |
-| `onError`      | `(error: unknown) => void`          | GLB loader failure.                                          |
+| Field                  | Type                                          | Notes                                                        |
+| ---------------------- | --------------------------------------------- | ------------------------------------------------------------ |
+| `modelUrl`             | `string`                                      | Defaults to the bundled GLB.                                 |
+| `onToothClick`         | `(tooth: FdiTooth) => void`                   | Fires when the pointer moved ≤ 5 CSS px between down and up. |
+| `onToothHover`         | `(tooth: FdiTooth \| null) => void`           | Fires when the hovered tooth changes.                        |
+| `onSupernumeraryClick` | `(tooth: SupernumeraryTooth) => void`         | Click on a supernumerary tooth.                              |
+| `onSupernumeraryHover` | `(tooth: SupernumeraryTooth \| null) => void` | Fires when the hovered supernumerary tooth changes.          |
+| `onLoad`               | `() => void`                                  | After the model is added and state applied.                  |
+| `onError`              | `(error: unknown) => void`                    | GLB loader failure.                                          |
 
 ### Controller
 
-| Method           | Behaviour                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `setState(next)` | Shallow merge. Omitted fields are kept; an explicit `undefined` falls back to the scene default (`jawOpen` → `0`). |
-| `resetCamera()`  | Restores the initial camera position and orbit target.                                                             |
-| `dispose()`      | Stops the frame loop, releases listeners, controls and GPU resources, removes the canvas. Safe to call twice.      |
+The controller exposes exactly these methods:
 
-`getDefaultDentalArchModelUrl(): string` returns the bundled GLB URL computed from `import.meta.url`.
+| Method                              | Behaviour                                                                                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `setState(next: TeethGraph3DState)` | Shallow merge. Omitted fields are kept; an explicit `undefined` falls back to the scene default (`jawOpen` → `0.25`). Use `setState({ jawOpen })` to move the jaw and `setState({ theme })` to change theme. |
+| `resetCamera(): void`               | Restores the initial camera position `(0, 0.42, 3.35)` and orbit target `(0, 0, 0.05)`.                                                                                                                      |
+| `dispose(): void`                   | Stops the frame loop, releases listeners, controls and GPU resources, removes the canvas. Safe to call twice.                                                                                                |
+
+`getDefaultDentalArchModelUrl(): string` returns the bundled GLB URL computed from `new URL("../assets/dental-arch.glb", import.meta.url)`.
 
 ## Rendering
 
-| Topic     | Details                                                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Textures  | Five 512×512 procedural `CanvasTexture` maps (enamel normal and roughness; gingiva albedo, normal and roughness), generated internally. Not a public export. |
-| Materials | `MeshPhysicalMaterial` with clearcoat and sheen for enamel and gingiva                                                                                       |
-| Lighting  | `RoomEnvironment` image-based lighting, a hemisphere light, and key, fill and rim directional lights                                                         |
-| Output    | ACES filmic tone mapping, soft shadows, device pixel ratio capped at 2                                                                                       |
+| Topic            | Details                                                                                                                                                                                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Textures         | Five 512×512 procedural `CanvasTexture` maps (enamel normal and roughness; gingiva albedo, normal and roughness), generated internally. Not a public export. Meshes with UVs receive them; unavailable when `document` or Canvas 2D is unavailable (SSR or headless). |
+| Materials        | `MeshPhysicalMaterial` with clearcoat and sheen for enamel (normal scale `0.28`, clearcoat `0.65`, IOR `1.62`) and gingiva (albedo map, normal scale `0.85`, clearcoat `0.42`, IOR `1.38`); vertex colors are used when present.                                      |
+| Lighting         | `RoomEnvironment` PMREM image-based lighting, a hemisphere light (`0.42`), and key (`1.45`, 2048² shadows), fill (`0.45`) and rim (`0.55`) directional lights.                                                                                                        |
+| Output           | ACES filmic tone mapping, PCF soft shadows, device pixel ratio capped at 2                                                                                                                                                                                            |
+| Camera & picking | Perspective camera (`30°` FOV) with damped `OrbitControls` (distance `1.5`–`6.5`); picking uses visible tooth and supernumerary meshes only and treats pointer travel ≤ 5 CSS px as a click.                                                                          |
 
 See [Architecture §4](../../docs/ARCHITECTURE.md) for exact values.
 
@@ -194,7 +201,7 @@ blender --background --python scripts/generate-dental-arch.py -- assets/dental-a
 
 ## See also
 
-[Project README](../../README.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Architecture](../../docs/ARCHITECTURE.md)
+[Project README](../../README.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Accessibility](../../docs/ACCESSIBILITY.md)
 
 ## License
 

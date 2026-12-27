@@ -4,7 +4,46 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-vue";
 import { FdiTeethGraph, TeethGraph, UniversalTeethGraph } from "./index.js";
 
+const supernumerary = [
+  { id: "s1", label: "Mesiodens", arch: "upper", between: [11, 21] },
+  { id: "s2", arch: "lower", near: 36, selected: true },
+] as const;
+
 describe("Vue TeethGraph", () => {
+  it("renders nothing extra for an empty supernumerary list", async () => {
+    const { container } = await render(TeethGraph, { props: { supernumerary: [] } });
+    expect(container.querySelector(".tg__supernumerary")).toBeNull();
+    expect(container.children).toHaveLength(1);
+  });
+
+  it.each(["svg", "canvas"] as const)("renders read-only supernumerary badges after the %s chart", async (renderer) => {
+    const { container } = await render(TeethGraph, { props: { renderer, supernumerary }, attrs: { class: "extra" } });
+    expect(container.querySelector(".extra")?.getAttribute("aria-label")).toContain("Supernumerary: Mesiodens, s2.");
+    expect(container.querySelector(".tg__supernumerary")?.classList.contains("extra")).toBe(false);
+    expect(container.querySelectorAll(".tg__supernumerary > span")).toHaveLength(2);
+    expect(container.querySelector("button")).toBeNull();
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
+  it.each([
+    ["TeethGraph", TeethGraph],
+    ["FdiTeethGraph", FdiTeethGraph],
+    ["UniversalTeethGraph", UniversalTeethGraph],
+  ])("%s emits supernumeraryClick by click, Enter and Space", async (_, component) => {
+    const onSupernumeraryClick = vi.fn();
+    const { container } = await render(component, { props: { supernumerary, onSupernumeraryClick } });
+    const button = container.querySelector<HTMLButtonElement>('button[data-supernumerary-id="s1"]');
+    if (!button) throw new Error("Missing button");
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(container.querySelector('[data-supernumerary-id="s2"]')?.getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(button);
+    button.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    expect(onSupernumeraryClick.mock.calls).toEqual([[supernumerary[0]], [supernumerary[0]], [supernumerary[0]]]);
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
   it("renders an accessible SVG", async () => {
     const { container } = await render(FdiTeethGraph, { props: { selected: [11, 55], missing: [21] } });
     expect(container.querySelector("svg")?.getAttribute("role")).toBe("img");

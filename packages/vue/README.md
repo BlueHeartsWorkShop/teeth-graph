@@ -18,13 +18,13 @@ import "@blueheartsworkshop/teeth-graph-vue/styles.css";
 
 ## Exports
 
-| Entry or export       | Contract                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TeethGraph`          | Grid component with a configurable `notation`.                                                                                                                                                    |
-| `FdiTeethGraph`       | Grid component fixed to FDI.                                                                                                                                                                      |
-| `UniversalTeethGraph` | Grid component fixed to Universal.                                                                                                                                                                |
-| Core re-exports       | All public named exports and types from `@blueheartsworkshop/teeth-graph`, including `fdiToUniversal`, `universalToFdi`, `formatToothRange`, `getThemeClassName`, `ChartOptions`, and `FdiTooth`. |
-| `./styles.css`        | Shared stylesheet subpath.                                                                                                                                                                        |
+| Entry or export       | Contract                                                                                                                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TeethGraph`          | Grid component with a configurable `notation`. Accepts `:supernumerary` prop and emits `toothClick` and `supernumeraryClick` events.                                                                                    |
+| `FdiTeethGraph`       | Grid component fixed to FDI. Accepts all shared props and emits `toothClick` and `supernumeraryClick` events.                                                                                                           |
+| `UniversalTeethGraph` | Grid component fixed to Universal. Accepts all shared props and emits `toothClick` and `supernumeraryClick` events.                                                                                                     |
+| Core re-exports       | All public named exports and types from `@blueheartsworkshop/teeth-graph`, including `fdiToUniversal`, `universalToFdi`, `formatToothRange`, `getThemeClassName`, `ChartOptions`, `FdiTooth`, and `SupernumeraryTooth`. |
+| `./styles.css`        | Shared stylesheet subpath.                                                                                                                                                                                              |
 
 The package root resolves to `dist/index.js` with declarations at `dist/index.d.ts`. The workspace condition `teeth-graph-source` resolves both the package root and stylesheet to source files.
 
@@ -32,23 +32,25 @@ The package root resolves to `dist/index.js` with declarations at `dist/index.d.
 
 All props are optional. The two fixed-notation components accept the shared props in this table. For an individual prop in a Vue template, write `aria-label` for `ariaLabel`.
 
-| Prop         | Type                  | Effective default                                        | Behavior                                                                               |
-| ------------ | --------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `notation`   | `DentalNotation`      | `"FDI"`                                                  | On `TeethGraph` only. Accepts `"FDI"` or `"UNIVERSAL"`.                                |
-| `renderer`   | `ChartRenderer`       | `"svg"`                                                  | Requests `"svg"` or `"canvas"`. See the rendering rules below.                         |
-| `selected`   | `readonly FdiTooth[]` | Empty                                                    | Marks selected cells and supplies the Universal range text.                            |
-| `missing`    | `readonly FdiTooth[]` | Empty                                                    | Marks missing teeth. A missing glyph takes precedence over selection in the same cell. |
-| `width`      | `number`              | 160 px for SVG and Canvas, unset for text                | Display width in CSS pixels.                                                           |
-| `height`     | `number`              | 40 px for SVG and Canvas, unset for text                 | Display height in CSS pixels.                                                          |
-| `foreground` | `string`              | `var(--tg-fg, #171717)`                                  | CSS foreground color override.                                                         |
-| `background` | `string`              | `var(--tg-bg, transparent)`                              | CSS background color override.                                                         |
-| `ariaLabel`  | `string`              | Generated notation, selection, and missing-tooth summary | Overrides the chart's accessible name.                                                 |
+| Prop            | Type                            | Effective default                                        | Behavior                                                                               |
+| --------------- | ------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `notation`      | `DentalNotation`                | `"FDI"`                                                  | On `TeethGraph` only. Accepts `"FDI"` or `"UNIVERSAL"`.                                |
+| `renderer`      | `ChartRenderer`                 | `"svg"`                                                  | Requests `"svg"` or `"canvas"`. See the rendering rules below.                         |
+| `selected`      | `readonly FdiTooth[]`           | Empty                                                    | Marks selected cells and supplies the Universal range text.                            |
+| `missing`       | `readonly FdiTooth[]`           | Empty                                                    | Marks missing teeth. A missing glyph takes precedence over selection in the same cell. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | Empty                                                    | Listed after the chart.                                                                |
+| `width`         | `number`                        | 160 px for SVG and Canvas, unset for text                | Display width in CSS pixels.                                                           |
+| `height`        | `number`                        | 40 px for SVG and Canvas, unset for text                 | Display height in CSS pixels.                                                          |
+| `foreground`    | `string`                        | `var(--tg-fg, #171717)`                                  | CSS foreground color override.                                                         |
+| `background`    | `string`                        | `var(--tg-bg, transparent)`                              | CSS background color override.                                                         |
+| `ariaLabel`     | `string`                        | Generated notation, selection, and missing-tooth summary | Overrides the chart's accessible name.                                                 |
 
 ## Emits and rendering
 
-| Emit         | Template listener | Payload                         | Trigger                                                         |
-| ------------ | ----------------- | ------------------------------- | --------------------------------------------------------------- |
-| `toothClick` | `@tooth-click`    | One numeric `FdiTooth` argument | Click, Enter, or Space on a tooth target in an interactive SVG. |
+| Emit                 | Template listener      | Payload                         | Trigger                                                                              |
+| -------------------- | ---------------------- | ------------------------------- | ------------------------------------------------------------------------------------ |
+| `toothClick`         | `@tooth-click`         | One numeric `FdiTooth` argument | Click, Enter, or Space on a tooth target in an interactive SVG.                      |
+| `supernumeraryClick` | `@supernumerary-click` | One `SupernumeraryTooth`        | Activating a supernumerary list button. Entries are buttons only with this listener. |
 
 Register the listener to enable SVG interaction. To change selection in response, pass the updated `selected` array back to the component. Missing cells are also activatable.
 

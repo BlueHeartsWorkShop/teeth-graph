@@ -21,7 +21,47 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+const supernumerary = [
+  { id: "s1", label: "Mesiodens", arch: "upper", between: [11, 21] },
+  { id: "s2", arch: "lower", near: 36, selected: true },
+] as const;
+
 describe("<teeth-graph>", () => {
+  it("reads the supernumerary JSON attribute as read-only badges", async () => {
+    const element = mount(`<teeth-graph supernumerary='${JSON.stringify(supernumerary)}'></teeth-graph>`);
+    expect(element.supernumerary).toEqual(supernumerary);
+    expect(element.querySelector("svg")?.getAttribute("aria-label")).toContain("Supernumerary: Mesiodens, s2.");
+    expect(element.querySelectorAll(".tg__supernumerary > span")).toHaveLength(2);
+    expect(element.querySelector("button")).toBeNull();
+    expect(await violations()).toEqual([]);
+    for (const invalid of ["not json", "{}", '[null, {"id": 1}]', "[]"]) {
+      element.setAttribute("supernumerary", invalid);
+      expect(element.supernumerary).toEqual([]);
+      expect(element.children).toHaveLength(1);
+    }
+  });
+
+  it("dispatches supernumerary-click and keeps focus across updates", async () => {
+    const element = mount("<teeth-graph interactive></teeth-graph>");
+    element.supernumerary = supernumerary;
+    const listener = vi.fn((event: Event) => {
+      expect((event as CustomEvent).detail.tooth).toBe(supernumerary[0]);
+      expect(event.composed).toBe(true);
+      element.supernumerary = [...supernumerary];
+    });
+    document.body.addEventListener("supernumerary-click", listener);
+    const button = () => element.querySelector('button[data-supernumerary-id="s1"]') as HTMLButtonElement;
+    await userEvent.click(button());
+    button().focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    document.body.removeEventListener("supernumerary-click", listener);
+    expect(listener).toHaveBeenCalledTimes(3);
+    expect(document.activeElement).toBe(button());
+    expect(button().getAttribute("aria-pressed")).toBe("false");
+    expect(await violations()).toEqual([]);
+  });
+
   it("renders an accessible SVG from attributes and follows changes", async () => {
     const element = mount('<teeth-graph selected="11,55" missing="21 99" aria-label="Chart"></teeth-graph>');
     expect(element.selected).toEqual([11, 55]);

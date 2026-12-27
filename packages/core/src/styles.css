@@ -18,6 +18,9 @@
   --tg-status-crown: #d97706;
   --tg-status-implant: #7c3aed;
   --tg-status-root-canal: #db2777;
+  --tg-status-impacted: #0891b2;
+  --tg-status-pontic: #4f46e5;
+  --tg-status-retained-root: #92400e;
   vertical-align: middle;
 }
 
@@ -122,6 +125,17 @@
   fill: var(--tg-missing, currentcolor);
 }
 
+.tg__supernumerary {
+  display: inline-block;
+  padding: 0 0.35em;
+  border: 1px solid currentcolor;
+  border-radius: 0.35em;
+  color: var(--tg-primary, currentcolor);
+  fill: currentcolor;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
 .tg__target {
   cursor: pointer;
 }
@@ -177,6 +191,10 @@
     stroke 120ms ease;
 }
 
+.tg-anatomical__supernumerary .tg-anatomical__crown {
+  stroke: var(--tg-primary, #16576c);
+}
+
 .tg-anatomical__detail {
   fill: none;
   stroke: var(--tg-tooth-stroke, #64748b);
@@ -223,6 +241,22 @@
   stroke: #9d174d;
 }
 
+.tg-anatomical__tooth[data-status="impacted"] .tg-anatomical__crown {
+  stroke: var(--tg-status-impacted, #0891b2);
+  stroke-dasharray: 3 2;
+  opacity: 0.8;
+}
+
+.tg-anatomical__tooth[data-status="pontic"] .tg-anatomical__crown {
+  stroke: var(--tg-status-pontic, #4f46e5);
+  stroke-width: 2.5;
+}
+
+.tg-anatomical__tooth[data-status="retained-root"] .tg-anatomical__crown {
+  fill: var(--tg-status-retained-root, #92400e);
+  stroke: light-dark(#451a03, #fbbf24);
+}
+
 .tg-anatomical__tooth[data-selected="true"] .tg-anatomical__crown {
   fill: var(--tg-selected-fill, #2563eb);
   stroke: var(--tg-selected-stroke, #1d4ed8);
@@ -257,6 +291,7 @@
   pointer-events: none;
 }
 
-.tg-anatomical__label[data-primary="true"] {
+.tg-anatomical__label[data-primary="true"],
+.tg-anatomical__supernumerary .tg-anatomical__label {
   fill: var(--tg-primary, currentcolor);
 }
