@@ -46,81 +46,114 @@ function svg(name: string, attributes: Record<string, string | number>): SVGElem
 }
 
 /**
- * `<teeth-graph>`. Renders into light DOM so that the package stylesheet applies.
- * Add the `interactive` attribute to make SVG teeth buttons that dispatch `tooth-click`.
+ * 라이트 DOM에 격자 차트를 렌더링하는 `<teeth-graph>` 커스텀 요소.
+ *
+ * `interactive`를 지정한 SVG에서 치아를 클릭하거나 Enter 또는 Space를 누르면
+ * `detail.tooth`에 FDI 코드를 담은 `tooth-click` 이벤트가 발생합니다. 이벤트는 버블링하며
+ * shadow DOM 경계를 넘습니다. 선택 상태는 호출자가 관리합니다. Canvas는 읽기 전용이며,
+ * Universal 표기는 상호작용을 활성화한 SVG 외에는 선택 범위 텍스트로 표시됩니다.
+ *
+ * @example
+ * ```html
+ * <teeth-graph notation="UNIVERSAL" selected="11, 21" interactive></teeth-graph>
+ * ```
  */
 export class TeethGraphElement extends Base {
+  /** 변경 시 차트가 다시 그려지는 속성 이름. 접근성 이름의 aria-label도 포함합니다. */
   static readonly observedAttributes = [...PROPERTIES, "aria-label"];
 
   #selected: readonly FdiTooth[] | undefined;
   #missing: readonly FdiTooth[] | undefined;
   #stop: (() => void) | undefined;
 
+  /** 표시 표기법. notation 속성을 대문자로 바꿨을 때 "UNIVERSAL"이면 Universal이며, 그 외에는 FDI입니다. */
   get notation(): DentalNotation {
     return this.getAttribute("notation")?.toUpperCase() === "UNIVERSAL" ? "UNIVERSAL" : "FDI";
   }
+  /** 표시 표기법을 notation 속성에 반영합니다. 선택·결손 데이터는 FDI 코드를 사용합니다. */
   set notation(value: DentalNotation) {
     this.setAttribute("notation", value);
   }
 
+  /** 요청한 격자 렌더러. renderer 속성값이 정확히 "canvas"일 때만 Canvas를 선택합니다. */
   get renderer(): ChartRenderer {
     return this.getAttribute("renderer") === "canvas" ? "canvas" : "svg";
   }
+  /** 요청한 렌더러를 renderer 속성에 반영합니다. */
   set renderer(value: ChartRenderer) {
     this.setAttribute("renderer", value);
   }
 
+  /** 선택 FDI 코드. 프로퍼티로 설정한 배열이 있으면 사용하고, 그 외에는 selected 속성의 쉼표 또는 공백 구분 값을 검증해 읽습니다. */
   get selected(): readonly FdiTooth[] {
     return this.#selected ?? parseTeeth(this.getAttribute("selected"));
   }
+  /** 선택 FDI 배열을 프로퍼티에 보관합니다. 이후 selected 속성이 변경되면 속성값을 다시 사용합니다. */
   set selected(value: readonly FdiTooth[]) {
     this.#selected = value;
     this.#render();
   }
 
+  /** 결손 FDI 코드. 프로퍼티로 설정한 배열이 있으면 사용하고, 그 외에는 missing 속성의 쉼표 또는 공백 구분 값을 검증해 읽습니다. */
   get missing(): readonly FdiTooth[] {
     return this.#missing ?? parseTeeth(this.getAttribute("missing"));
   }
+  /** 결손 FDI 배열을 프로퍼티에 보관합니다. 이후 missing 속성이 변경되면 속성값을 다시 사용합니다. */
   set missing(value: readonly FdiTooth[]) {
     this.#missing = value;
     this.#render();
   }
 
+  /** width 속성에서 읽은 유한한 너비(px). 숫자로 해석할 수 없으면 undefined입니다. */
   get width(): number | undefined {
     return this.#number("width");
   }
+  /** 표시 너비를 width 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
   set width(value: number | undefined) {
     this.#reflect("width", value);
   }
 
+  /** height 속성에서 읽은 유한한 높이(px). 숫자로 해석할 수 없으면 undefined입니다. */
   get height(): number | undefined {
     return this.#number("height");
   }
+  /** 표시 높이를 height 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
   set height(value: number | undefined) {
     this.#reflect("height", value);
   }
 
+  /** foreground 속성에서 읽은 CSS 전경색. */
   get foreground(): string | undefined {
     return this.getAttribute("foreground") ?? undefined;
   }
+  /** 전경색을 foreground 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
   set foreground(value: string | undefined) {
     this.#reflect("foreground", value);
   }
 
+  /** background 속성에서 읽은 CSS 배경색. */
   get background(): string | undefined {
     return this.getAttribute("background") ?? undefined;
   }
+  /** 배경색을 background 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
   set background(value: string | undefined) {
     this.#reflect("background", value);
   }
 
+  /** interactive 속성의 존재 여부. 속성값이 빈 문자열이어도 활성화됩니다. */
   get interactive(): boolean {
     return this.hasAttribute("interactive");
   }
+  /** 값에 따라 interactive 속성을 추가하거나 제거합니다. 활성화는 SVG 치아에 적용됩니다. */
   set interactive(value: boolean) {
     this.toggleAttribute("interactive", value);
   }
 
+  /**
+   * DOM에 연결되면 요소 업그레이드 전에 할당한 프로퍼티 값을 setter로 옮기고 차트를 그립니다.
+   *
+   * @returns 반환값은 없습니다. 브라우저가 호출하는 생명주기 메서드입니다.
+   */
   connectedCallback(): void {
     // A property assigned before the element was upgraded shadows the accessor; hand it back to the setter.
     for (const name of PROPERTIES) {
@@ -133,11 +166,22 @@ export class TeethGraphElement extends Base {
     this.#render();
   }
 
+  /**
+   * DOM에서 분리될 때 Canvas 크기 관찰과 창 이벤트 구독을 해제합니다.
+   *
+   * @returns 반환값은 없습니다. 브라우저가 호출하는 생명주기 메서드입니다.
+   */
   disconnectedCallback(): void {
     this.#stop?.();
     this.#stop = undefined;
   }
 
+  /**
+   * 관찰 대상 속성이 변경되면 차트를 다시 그립니다. selected 또는 missing 속성의 변경은 해당 프로퍼티의 배열 재정의를 지웁니다.
+   *
+   * @param name - 브라우저가 전달한 변경 속성 이름.
+   * @returns 반환값은 없습니다. 요소가 연결된 동안에만 다시 그립니다.
+   */
   attributeChangedCallback(name: string): void {
     if (name === "selected") this.#selected = undefined;
     if (name === "missing") this.#missing = undefined;
@@ -254,6 +298,20 @@ export class TeethGraphElement extends Base {
   }
 }
 
+/**
+ * 격자 차트 커스텀 요소를 브라우저의 레지스트리에 등록합니다.
+ *
+ * 기본 태그에는 TeethGraphElement를 등록하며, 다른 태그에는 각 태그의 별도 서브클래스를
+ * 등록합니다. 레지스트리가 없는 SSR 환경이나 태그가 이미 등록된 경우에는 아무 동작도 하지 않습니다.
+ *
+ * @param tagName - 유효한 커스텀 요소 이름. 기본값은 "teeth-graph"입니다.
+ * @returns 반환값은 없습니다. 브라우저의 레지스트리에 등록합니다.
+ *
+ * @example
+ * ```ts
+ * defineTeethGraph();
+ * ```
+ */
 export function defineTeethGraph(tagName = "teeth-graph"): void {
   if (!globalThis.customElements || customElements.get(tagName)) return;
   // A constructor can be registered only once, so other tag names get their own subclass.

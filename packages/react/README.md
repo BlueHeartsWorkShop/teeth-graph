@@ -2,34 +2,145 @@
 
 [한국어](./README.ko.md)
 
-Dental charts and tooth numbering for React 18 and later. ESM only.
+Dental charts and tooth numbering for React: a compact grid chart (SVG, Canvas or text) and a 2D anatomical odontogram.
+
+## Install
 
 ```sh
 pnpm add @blueheartsworkshop/teeth-graph-react
 ```
 
-```tsx
-import { AnatomicalTeethGraph, TeethGraph, UniversalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
-import "@blueheartsworkshop/teeth-graph-react/styles.css";
+| Requirement       | Value                             |
+| ----------------- | --------------------------------- |
+| Peer dependencies | `react >=18`, `react-dom >=18`    |
+| Dependency        | `@blueheartsworkshop/teeth-graph` |
+| Module format     | ESM only                          |
+| Subpaths          | `.`, `./styles.css`               |
 
-<AnatomicalTeethGraph
-  layout="arch"
-  theme="clinical"
-  selected={[11, 21]}
-  missing={[18, 48]}
-  statuses={{ 16: "caries", 26: "crown", 36: "implant", 46: "filled" }}
-  onToothClick={(tooth) => console.log(tooth)}
-/>;
-<TeethGraph selected={[11, 21]} missing={[48]} theme="radiology" onToothClick={(tooth) => console.log(tooth)} />;
-<TeethGraph renderer="canvas" selected={[11, 21]} width={320} height={80} />;
-<UniversalTeethGraph selected={[11, 12, 13, 21]} />;
+Import the stylesheet once in your app entry:
+
+```ts
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
 ```
 
-Exports `TeethGraph`, `AnatomicalTeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` and everything from
-`@blueheartsworkshop/teeth-graph` (including 5 built-in theme presets and `ToothStatus` coloring). Tooth inputs are FDI
-codes. Providing `onToothClick` makes SVG charts interactive.
+## Controlled example
 
-Full documentation: <https://github.com/BlueHeartsWorkShop/teeth-graph#readme>
+The components hold no selection state. You own it and update it in `onToothClick`.
+
+```tsx
+import { AnatomicalTeethGraph, TeethGraph, type FdiTooth } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import { useState } from "react";
+
+export function DentalChart() {
+  const [selected, setSelected] = useState<FdiTooth[]>([11, 21]);
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]));
+
+  return (
+    <>
+      <TeethGraph selected={selected} missing={[48]} width={320} height={80} onToothClick={toggle} />
+      <AnatomicalTeethGraph
+        theme="clinical"
+        selected={selected}
+        missing={[18, 48]}
+        statuses={{ 16: "caries", 26: "crown", 36: "implant", 46: "filled" }}
+        onToothClick={toggle}
+      />
+    </>
+  );
+}
+```
+
+### Read-only surfaces
+
+```tsx
+<TeethGraph renderer="canvas" selected={[11, 21]} width={320} height={80} />
+<UniversalTeethGraph selected={[11, 12, 13, 21]} /> {/* renders "#6-8,9" */}
+```
+
+## Components
+
+### `TeethGraph`
+
+Props (`TeethGraphProps extends ChartOptions`). All are optional.
+
+| Prop           | Type                        | Default                     | Description                                    |
+| -------------- | --------------------------- | --------------------------- | ---------------------------------------------- |
+| `notation`     | `"FDI" \| "UNIVERSAL"`      | `"FDI"`                     | Display notation. Data and callbacks stay FDI. |
+| `renderer`     | `"svg" \| "canvas"`         | `"svg"`                     | Canvas is read-only.                           |
+| `theme`        | `ChartTheme`                | —                           | Adds `tg--theme-<id>`.                         |
+| `selected`     | `readonly FdiTooth[]`       | none                        | Selected teeth.                                |
+| `missing`      | `readonly FdiTooth[]`       | none                        | Shown as `×`; wins over `selected` in a cell.  |
+| `width`        | `number`                    | `160`                       | Unset on the text surface.                     |
+| `height`       | `number`                    | `40`                        | Unset on the text surface.                     |
+| `foreground`   | `string`                    | `var(--tg-fg, #171717)`     | CSS color.                                     |
+| `background`   | `string`                    | `var(--tg-bg, transparent)` | CSS color.                                     |
+| `ariaLabel`    | `string`                    | generated                   | Accessible name.                               |
+| `className`    | `string`                    | —                           | Appended to `tg`.                              |
+| `style`        | `CSSProperties`             | —                           | Overrides the built-in inline styles.          |
+| `onToothClick` | `(tooth: FdiTooth) => void` | —                           | Makes SVG cells interactive.                   |
+
+Rendered surface:
+
+| Condition                             | Element                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| `notation="FDI"`, `renderer="svg"`    | `<svg>`                                                                     |
+| `notation="FDI"`, `renderer="canvas"` | `<canvas>`                                                                  |
+| `UNIVERSAL`, SVG with `onToothClick`  | `<svg>` with per-tooth codes                                                |
+| `UNIVERSAL`, any other case           | `<span>` with the range of `selected` (`missing` appears only in the label) |
+
+### `FdiTeethGraph` / `UniversalTeethGraph`
+
+`FdiTeethGraphProps` and `UniversalTeethGraphProps` are `Omit<TeethGraphProps, "notation">`. Each renders `TeethGraph` with the notation fixed.
+
+### `AnatomicalTeethGraph`
+
+Always renders SVG.
+
+| Prop           | Type                        | Default                  | Description                                          |
+| -------------- | --------------------------- | ------------------------ | ---------------------------------------------------- |
+| `layout`       | `"arch" \| "linear"`        | `"arch"`                 | Horseshoe or two straight rows.                      |
+| `dentition`    | `"permanent" \| "primary"`  | `"permanent"`            | 32 or 20 teeth.                                      |
+| `notation`     | `DentalNotation`            | `"FDI"`                  | Label notation.                                      |
+| `theme`        | `ChartTheme`                | —                        | CSS theme preset.                                    |
+| `selected`     | `readonly FdiTooth[]`       | none                     | Selected teeth.                                      |
+| `missing`      | `readonly FdiTooth[]`       | none                     | Drawn with `×`; overrides `statuses`.                |
+| `statuses`     | `ToothStatusMap`            | none                     | Clinical status colors.                              |
+| `width`        | `number \| string`          | `640`                    | SVG `width`.                                         |
+| `height`       | `number \| string`          | `460` arch, `240` linear | SVG `height`.                                        |
+| `ariaLabel`    | `string`                    | generated                | Accessible name.                                     |
+| `className`    | `string`                    | —                        | Appended to `tg tg-anatomical`.                      |
+| `style`        | `CSSProperties`             | —                        | Root inline style.                                   |
+| `onToothClick` | `(tooth: FdiTooth) => void` | —                        | Makes every tooth, including missing ones, a button. |
+
+## Accessibility
+
+| State                     | Behaviour                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Without `onToothClick`    | Root `role="img"` with `aria-label`                                                                                     |
+| With `onToothClick` (SVG) | Root `role="group"`; each target is `role="button"`, `tabIndex=0`, `aria-pressed`, activated by click, `Enter` or Space |
+
+## SSR
+
+All components render markup on the server. Canvas pixels are painted in an effect after mount. The package ships no `"use client"` directive: in the Next.js App Router, import it from your own Client Component.
+
+```tsx
+"use client";
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+```
+
+## Known limitation
+
+A canvas chart repaints when data, size or the `foreground` value changes. Switching only `theme` or a CSS variable does not repaint it until it is resized. Remount with `key={theme}`.
+
+## Core re-exports
+
+Everything from `@blueheartsworkshop/teeth-graph` is re-exported. See the [core API manual](../core/README.md).
+
+## See also
+
+[Project README](../../README.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md)
 
 ## License
 

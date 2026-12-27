@@ -226,6 +226,15 @@ function paintGingivaAlbedo(context: CanvasRenderingContext2D) {
   paintCapillaries(context, random);
 }
 
+/**
+ * 법랑질과 잇몸의 Three.js 재질에 사용할 512 × 512 Canvas 텍스처를 생성합니다.
+ *
+ * 색상 맵은 sRGB를 사용하며 노멀 및 거칠기 맵은 색상 변환 없이 사용합니다.
+ * SSR 또는 헤드리스 환경에서 문서나 Canvas 2D 컨텍스트를 사용할 수 없으면 해당
+ * 맵을 null로 반환합니다. 사용이 끝나면 결과의 dispose()를 호출하세요.
+ *
+ * @returns 법랑질의 노멀·거칠기 맵, 잇몸의 색상·노멀·거칠기 맵, 그리고 생성한 맵을 일괄 해제하는 함수.
+ */
 export function createDentalPbrTextures() {
   const enamelNormalMap = createTexture(paintEnamelNormal);
   const enamelRoughnessMap = createTexture(paintEnamelRoughness);
@@ -234,11 +243,17 @@ export function createDentalPbrTextures() {
   const gingivaRoughnessMap = createTexture(paintGingivaRoughness);
 
   return {
+    /** 법랑질 표면의 미세한 요철을 나타내는 노멀 맵. Canvas 2D를 사용할 수 없으면 null. */
     enamelNormalMap,
+    /** 법랑질의 반사 거칠기를 녹색 채널에 기록한 맵. Canvas 2D를 사용할 수 없으면 null. */
     enamelRoughnessMap,
+    /** 잇몸의 색조와 혈관 디테일을 담은 sRGB 맵. Canvas 2D를 사용할 수 없으면 null. */
     gingivaAlbedoMap,
+    /** 잇몸 표면의 요철을 나타내는 노멀 맵. Canvas 2D를 사용할 수 없으면 null. */
     gingivaNormalMap,
+    /** 잇몸의 반사 거칠기를 녹색 채널에 기록한 맵. Canvas 2D를 사용할 수 없으면 null. */
     gingivaRoughnessMap,
+    /** 생성된 모든 텍스처를 해제합니다. */
     dispose() {
       enamelNormalMap?.dispose();
       enamelRoughnessMap?.dispose();

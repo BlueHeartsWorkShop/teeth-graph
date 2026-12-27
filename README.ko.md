@@ -100,6 +100,23 @@ pnpm add @blueheartsworkshop/teeth-graph
 
 ---
 
+## 지원 환경 매트릭스
+
+모든 패키지는 ESM 전용입니다.
+
+| 패키지 (`@blueheartsworkshop/…`) | 프레임워크 / 런타임                     | Peer 의존성                                    | 렌더링                          | SSR                             | 스타일 엔트리  |
+| -------------------------------- | --------------------------------------- | ---------------------------------------------- | ------------------------------- | ------------------------------- | -------------- |
+| `teeth-graph`                    | 모든 JS/TS                              | 없음                                           | Canvas 2D, 좌표 모델            | Canvas 함수 외 DOM 불필요       | `./styles.css` |
+| `teeth-graph-react`              | React 18+                               | `react >=18`, `react-dom >=18`                 | SVG, Canvas, 텍스트, 해부학 SVG | 서버 마크업, Canvas는 마운트 후 | `./styles.css` |
+| `teeth-graph-vue`                | Vue 3.5+                                | `vue ^3.5.0`                                   | SVG, Canvas, 텍스트             | 서버 마크업, Canvas는 마운트 후 | `./styles.css` |
+| `teeth-graph-svelte`             | Svelte 5.20+                            | `svelte ^5.20.0`                               | SVG, Canvas, 텍스트             | `node` export 조건의 서버 빌드  | `./styles.css` |
+| `teeth-graph-wc`                 | Custom Elements 지원 브라우저           | 없음                                           | SVG, Canvas, 텍스트 (light DOM) | import 안전, 클라이언트 렌더링  | `./styles.css` |
+| `teeth-graph-3d`                 | WebGL 2 지원 브라우저, React 18/19 선택 | `three >=0.160.0`, `react ^18 \|\| ^19` (선택) | WebGL                           | 장면은 클라이언트 전용          | 없음           |
+
+`theme` prop은 React와 3D 컴포넌트에서만 적용됩니다. 저장소 개발에는 Node 22+가 필요합니다.
+
+---
+
 ## 빠른 시작
 
 ### Core (번호 변환 및 범위 포맷팅)
@@ -347,12 +364,31 @@ pnpm dev                  # 인터랙티브 데모 앱
 pnpm storybook            # Storybook 11 (6006 포트)
 pnpm lint                 # Biome 린트·포맷 검사
 pnpm typecheck            # 전 워크스페이스 TypeScript 검사
-pnpm test:coverage        # 단위 + Playwright 브라우저 + axe-core 접근성 테스트 (88 tests, 99.4%)
+pnpm test:coverage        # 단위 + Playwright 브라우저 + axe-core 접근성 테스트 (94 tests, 99.4%)
 pnpm test:mutation:core   # Stryker 뮤테이션 테스트 (86.5%)
 pnpm build                # 6개 ESM 패키지 빌드
 pnpm check:packages       # publint + are-the-types-wrong + tarball 검증 (6개 패키지)
 pnpm check:release        # 버전 및 변경 이력 일관성 검증
 ```
+
+## 문서 색인
+
+| 문서          | English                                     | 한국어                                          |
+| ------------- | ------------------------------------------- | ----------------------------------------------- |
+| 아키텍처      | —                                           | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)       |
+| 장애 대응     | —                                           | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) |
+| 접근성        | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md) | —                                               |
+| 기여          | [CONTRIBUTING.md](./CONTRIBUTING.md)        | —                                               |
+| 보안          | [SECURITY.md](./SECURITY.md)                | —                                               |
+| 변경 이력     | [CHANGELOG.md](./CHANGELOG.md)              | [CHANGELOG.ko.md](./CHANGELOG.ko.md)            |
+| Core          | [README.md](./packages/core/README.md)      | [README.ko.md](./packages/core/README.ko.md)    |
+| React         | [README.md](./packages/react/README.md)     | [README.ko.md](./packages/react/README.ko.md)   |
+| Vue           | [README.md](./packages/vue/README.md)       | [README.ko.md](./packages/vue/README.ko.md)     |
+| Svelte        | [README.md](./packages/svelte/README.md)    | [README.ko.md](./packages/svelte/README.ko.md)  |
+| Web Component | [README.md](./packages/wc/README.md)        | [README.ko.md](./packages/wc/README.ko.md)      |
+| 3D            | [README.md](./packages/3d/README.md)        | [README.ko.md](./packages/3d/README.ko.md)      |
+
+---
 
 ## 라이선스
 

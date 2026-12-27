@@ -1,6 +1,8 @@
 # @blueheartsworkshop/teeth-graph-3d
 
-Interactive 3D dental arch viewer powered by Three.js and a clean-room Blender-generated GLB model (`tooth_11`–`tooth_85`), synced with `@blueheartsworkshop/teeth-graph` FDI state.
+[한국어](./README.ko.md)
+
+Interactive 3D dental arch viewer (Three.js) with a clean-room, Blender-generated 52-tooth GLB, driven by the same FDI state as the 2D charts.
 
 ## Install
 
@@ -8,29 +10,192 @@ Interactive 3D dental arch viewer powered by Three.js and a clean-room Blender-g
 pnpm add @blueheartsworkshop/teeth-graph-3d three
 ```
 
-## Usage (React)
+| Requirement   | Value                                                 |
+| ------------- | ----------------------------------------------------- |
+| Peer: `three` | `>=0.160.0` (required)                                |
+| Peer: `react` | `^18.0.0 \|\| ^19.0.0` (optional, only for `./react`) |
+| Dependency    | `@blueheartsworkshop/teeth-graph`                     |
+| Module format | ESM only                                              |
+| Runtime       | Browser with WebGL 2 and `ResizeObserver`             |
+
+| Subpath             | Content                                                     |
+| ------------------- | ----------------------------------------------------------- |
+| `.`                 | `createTeethGraph3D`, `getDefaultDentalArchModelUrl`, types |
+| `./react`           | `TeethGraph3D`, `TeethGraph3DProps`                         |
+| `./dental-arch.glb` | Bundled model asset                                         |
+
+There is no stylesheet entry.
+
+## React
 
 ```tsx
+import type { FdiTooth } from "@blueheartsworkshop/teeth-graph";
 import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+import { useState } from "react";
 
 export function Dental3D() {
+  const [selected, setSelected] = useState<FdiTooth[]>([11, 21]);
+
   return (
     <TeethGraph3D
-      selected={[11, 21]}
+      selected={selected}
       missing={[48]}
       statuses={{ 16: "caries", 26: "crown" }}
       jawOpen={0.3}
       theme="clinical"
-      onToothClick={(tooth) => console.log(tooth)}
+      height={400}
+      onToothClick={(tooth) =>
+        setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]))
+      }
     />
   );
 }
 ```
 
-## Regenerating the Blender GLB
+### `TeethGraph3D` props
+
+All [options](#options) plus:
+
+| Prop        | Type               | Default                        |
+| ----------- | ------------------ | ------------------------------ |
+| `width`     | `number \| string` | `"100%"`                       |
+| `height`    | `number \| string` | `360`                          |
+| `className` | `string`           | appended to `tg-3d`            |
+| `style`     | `CSSProperties`    | overrides container styles     |
+| `ariaLabel` | `string`           | `"Interactive 3D dental arch"` |
+
+- State props (`selected`, `missing`, `statuses`, `dentition`, `jawOpen`, `theme`, `background`) are applied to the live scene.
+- Changing `modelUrl` disposes and recreates the viewer.
+- Callbacks may change between renders; the latest one is called.
+- **Pass `jawOpen` explicitly.** In React, omitting it leaves the jaw closed (`0`), unlike the `0.25` default of the factory.
+
+## Vanilla Three.js
+
+```ts
+import { createTeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d";
+
+const host = document.getElementById("arch-3d")!; // give it a CSS width and height
+const viewer = createTeethGraph3D(host, {
+  selected: [11, 21],
+  onToothClick: (tooth) => console.log(tooth),
+  onError: (error) => console.error(error),
+});
+
+viewer.setState({ jawOpen: 0.6, theme: "pediatric" });
+viewer.resetCamera();
+viewer.dispose(); // call before removing the host
+```
+
+`createTeethGraph3D(container: HTMLElement, initial?: TeethGraph3DOptions): TeethGraph3DController`
+
+WebGL initialization errors throw synchronously. GLB load errors go to `onError`.
+
+### Options
+
+State fields (`TeethGraph3DState`):
+
+| Field        | Type                       | Factory default | Notes                                                         |
+| ------------ | -------------------------- | --------------- | ------------------------------------------------------------- |
+| `selected`   | `readonly FdiTooth[]`      | `[]`            | Selection color wins over status color.                       |
+| `missing`    | `readonly FdiTooth[]`      | `[]`            | Hides the mesh and removes it from picking.                   |
+| `statuses`   | `ToothStatusMap`           | `{}`            | Colors visible teeth. `"missing"` here does not hide a tooth. |
+| `dentition`  | `"permanent" \| "primary"` | `"permanent"`   | Hides the other dentition.                                    |
+| `jawOpen`    | `number`                   | `0.25`          | Clamped to 0–1.                                               |
+| `theme`      | `ChartTheme`               | `"default"`     | Scene background and selection color.                         |
+| `background` | `string`                   | —               | Three.js color string; overrides the theme background.        |
+
+Construction-only fields (`TeethGraph3DOptions`):
+
+| Field          | Type                                | Notes                                                        |
+| -------------- | ----------------------------------- | ------------------------------------------------------------ |
+| `modelUrl`     | `string`                            | Defaults to the bundled GLB.                                 |
+| `onToothClick` | `(tooth: FdiTooth) => void`         | Fires when the pointer moved ≤ 5 CSS px between down and up. |
+| `onToothHover` | `(tooth: FdiTooth \| null) => void` | Fires when the hovered tooth changes.                        |
+| `onLoad`       | `() => void`                        | After the model is added and state applied.                  |
+| `onError`      | `(error: unknown) => void`          | GLB loader failure.                                          |
+
+### Controller
+
+| Method           | Behaviour                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `setState(next)` | Shallow merge. Omitted fields are kept; an explicit `undefined` falls back to the scene default (`jawOpen` → `0`). |
+| `resetCamera()`  | Restores the initial camera position and orbit target.                                                             |
+| `dispose()`      | Stops the frame loop, releases listeners, controls and GPU resources, removes the canvas. Safe to call twice.      |
+
+`getDefaultDentalArchModelUrl(): string` returns the bundled GLB URL computed from `import.meta.url`.
+
+## Rendering
+
+| Topic     | Details                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Textures  | Five 512×512 procedural `CanvasTexture` maps (enamel normal and roughness; gingiva albedo, normal and roughness), generated internally. Not a public export. |
+| Materials | `MeshPhysicalMaterial` with clearcoat and sheen for enamel and gingiva                                                                                       |
+| Lighting  | `RoomEnvironment` image-based lighting, a hemisphere light, and key, fill and rim directional lights                                                         |
+| Output    | ACES filmic tone mapping, soft shadows, device pixel ratio capped at 2                                                                                       |
+
+See [Architecture §4](../../docs/ARCHITECTURE.md) for exact values.
+
+## Hosting the GLB
+
+The default URL works where the bundler understands `new URL(..., import.meta.url)`. Otherwise pass `modelUrl`.
+
+**Vite**
+
+```ts
+import modelUrl from "@blueheartsworkshop/teeth-graph-3d/dental-arch.glb?url";
+```
+
+**Next.js.** Copy `dental-arch.glb` to `public/models/` and pass `modelUrl="/models/dental-arch.glb"` (include your `basePath` if set).
+
+**Webpack 5**
+
+```js
+// webpack.config.js
+export default {
+  module: { rules: [{ test: /\.glb$/i, type: "asset/resource" }] },
+};
+```
+
+```ts
+import modelUrl from "@blueheartsworkshop/teeth-graph-3d/dental-arch.glb";
+```
+
+TypeScript may need `declare module "*.glb" { const url: string; export default url; }`.
+
+## SSR
+
+The scene is client-only. `TeethGraph3D` renders an empty container on the server and creates the scene after mount. Call `createTeethGraph3D` only after the host exists in the browser. In the Next.js App Router, load it from a Client Component:
+
+```tsx
+"use client";
+import dynamic from "next/dynamic";
+
+export const Arch = dynamic(() => import("@blueheartsworkshop/teeth-graph-3d/react").then((m) => m.TeethGraph3D), {
+  ssr: false,
+});
+```
+
+## Custom models
+
+| Node          | Requirement                                                                 |
+| ------------- | --------------------------------------------------------------------------- |
+| `tooth_<FDI>` | One mesh per tooth, e.g. `tooth_11`. Other meshes get the gingiva material. |
+| `lower_jaw`   | Parent of the lower teeth and gingiva, placed at the hinge pivot            |
+
+Meshes with UVs receive the procedural textures; vertex colors are used when present.
+
+## Regenerating the bundled GLB
+
+From `packages/3d` (requires Blender):
 
 ```sh
 blender --background --python scripts/generate-dental-arch.py -- assets/dental-arch.glb
 ```
 
-Full documentation: <https://github.com/BlueHeartsWorkShop/teeth-graph#readme>
+## See also
+
+[Project README](../../README.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Architecture](../../docs/ARCHITECTURE.md)
+
+## License
+
+MIT

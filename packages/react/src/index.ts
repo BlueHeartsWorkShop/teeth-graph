@@ -1,3 +1,9 @@
+/**
+ * React의 격자 및 해부학 치아 차트 컴포넌트와 공통 코어 API.
+ *
+ * @packageDocumentation
+ */
+
 export * from "@blueheartsworkshop/teeth-graph";
 export { AnatomicalTeethGraph, type AnatomicalTeethGraphProps } from "./AnatomicalTeethGraph.js";
 export { FdiTeethGraph, type FdiTeethGraphProps } from "./FdiTeethGraph.js";

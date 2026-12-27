@@ -1,3 +1,9 @@
+<!--
+  @component
+  FDI 또는 Universal 격자 차트. SVG에서 onToothClick을 제공하면 클릭, Enter 또는 Space로
+  치아를 활성화할 수 있으며, 콜백은 숫자 FDI 코드를 받습니다. Canvas는 읽기 전용입니다.
+  Universal 표기는 상호작용을 활성화한 SVG 외에는 선택 범위 텍스트로 표시됩니다.
+-->
 <script lang="ts">
   import {
     AXIS_STROKE,

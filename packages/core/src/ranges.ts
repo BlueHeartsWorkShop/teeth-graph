@@ -2,6 +2,21 @@ import { DENTAL_ARCHES } from "./constants.js";
 import { fdiToUniversal, getToothQuadrant } from "./numbering.js";
 import type { DentalNotation, FdiTooth, ToothGroupOptions } from "./types.js";
 
+/**
+ * 같은 치열궁에서 서로 인접한 선택 치아를 최대 연속 구간으로 묶습니다.
+ *
+ * 같은 치열궁에서는 정중선을 가로지를 수 있습니다. 악궁과 치열이 달라지면 별도 구간을
+ * 만들며, 중복 입력은 한 번만 셉니다. 길이 필터에서 벗어난 구간은 통째로 제외합니다.
+ *
+ * @param teeth - 선택할 FDI 코드 목록. 입력 순서는 결과 순서에 영향을 주지 않습니다.
+ * @param options - 완성된 구간에 적용할 길이 필터.
+ * @returns 영구치 상악, 영구치 하악, 유치 상악, 유치 하악 순의 구간. 각 구간은 환자의 오른쪽에서 왼쪽으로 진행합니다.
+ *
+ * @example
+ * ```ts
+ * groupContiguousTeeth([21, 11, 11, 48]); // [[11, 21], [48]]
+ * ```
+ */
 export function groupContiguousTeeth(
   teeth: readonly FdiTooth[],
   { exactLength, minLength = 1, maxLength = Infinity }: ToothGroupOptions = {},
@@ -31,6 +46,21 @@ export function groupContiguousTeeth(
 
 const compareCodes = new Intl.Collator("en", { numeric: true }).compare;
 
+/**
+ * FDI 치아 목록을 하나의 # 접두사를 가진 쉼표 구분 범위로 표시합니다.
+ *
+ * 각 연속 구간을 사분면 경계에서 나눈 다음 표시 코드의 숫자 순서를 반영해
+ * 정렬합니다. 각 구간은 단일 코드 또는 하이픈으로 연결한 양 끝 코드로 표시합니다.
+ *
+ * @param teeth - 표시할 FDI 코드 목록. Universal 표기를 선택해도 FDI 코드를 제공해야 합니다.
+ * @param notation - 출력 표기법. 기본값은 FDI입니다.
+ * @returns 범위 문자열. 표시할 치아가 없으면 빈 문자열.
+ *
+ * @example
+ * ```ts
+ * formatToothRange([12, 11, 21, 22]); // "#11-12,21-22"
+ * ```
+ */
 export function formatToothRange(teeth: readonly FdiTooth[], notation: DentalNotation = "FDI"): string {
   const ranges = groupContiguousTeeth(teeth).flatMap(([first, ...rest]) => {
     if (first === undefined) return [];
@@ -48,6 +78,12 @@ export function formatToothRange(teeth: readonly FdiTooth[], notation: DentalNot
     : "";
 }
 
+/**
+ * 격자 또는 해부학 차트의 기본 접근성 이름으로 쓸 영어 요약을 만듭니다.
+ *
+ * @param options - 표시 표기법과 선택 및 결손 치아 목록. 두 목록 모두 FDI 코드이며 각각 독립적으로 요약합니다.
+ * @returns 표기법 이름과 두 치아 범위를 담은 문장. 빈 범위는 "none"으로 표시합니다.
+ */
 export function describeTeethGraph({
   notation = "FDI",
   selected = [],

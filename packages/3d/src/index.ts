@@ -1,3 +1,9 @@
+/**
+ * WebGL 치열궁 뷰의 생성, 상태 관리 및 리소스 해제 API.
+ *
+ * @packageDocumentation
+ */
+
 import {
   type ChartTheme,
   type Dentition,
@@ -13,29 +19,87 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createDentalPbrTextures } from "./textures.js";
 
+/**
+ * 3D 장면의 표시 상태. 치아는 숫자 FDI 코드로 식별합니다.
+ *
+ * 컨트롤러에서 일부 필드만 갱신할 수 있습니다. 필드를 생략하면 현재 값을 유지하며,
+ * 명시적으로 undefined를 전달하면 해당 필드의 장면 기본값을 사용합니다.
+ */
 export interface TeethGraph3DState {
+  /** 선택 강조를 적용할 FDI 코드. 보이는 치아에서는 선택색이 상태색보다 우선합니다. */
   selected?: readonly FdiTooth[] | undefined;
+  /** 메시를 숨기고 포인터 선택 대상에서 제외할 FDI 코드. */
   missing?: readonly FdiTooth[] | undefined;
+  /**
+   * 보이는 치아에 적용할 FDI 상태 맵. 치아를 숨기려면 missing 목록에 포함하세요.
+   * 이 맵의 "missing" 상태에는 기본 법랑질 재질을 사용합니다.
+   */
   statuses?: ToothStatusMap | undefined;
+  /** 표시할 치열. 기본값은 "permanent"이며 다른 치열의 치아 메시는 숨깁니다. */
   dentition?: Dentition | undefined;
-  /** Jaw opening factor from 0 (closed) to 1 (fully open). */
+  /**
+   * lower_jaw 노드에 적용할 하악 회전 비율. 0은 닫힘, 1은 최대 열림이며
+   * 범위를 벗어난 값은 경계값으로 제한합니다.
+   */
   jawOpen?: number | undefined;
+  /** 장면 배경색과 선택 강조색을 정하는 테마. 기본값은 default입니다. */
   theme?: ChartTheme | undefined;
+  /** 테마 배경색 대신 사용할 Three.js 색상 문자열. */
   background?: string | undefined;
 }
 
+/**
+ * 초기 3D 장면 상태, 모델 URL 및 로딩·포인터 콜백.
+ *
+ * 초기에 턱 벌림 값을 생략하면 0.25를 사용합니다. 콜백은 컨트롤러 생성 시 전달합니다.
+ */
 export interface TeethGraph3DOptions extends TeethGraph3DState {
-  /** Custom URL for the GLB model. Defaults to the bundled Blender-generated dental-arch.glb. */
+  /**
+   * 사용자 지정 GLB 모델의 URL. 생략하면 번들에 포함된 치열궁 모델을 사용합니다.
+   * 치아와 하악 노드의 명명 규칙은 {@link createTeethGraph3D}를 참조하세요.
+   */
   modelUrl?: string | undefined;
+  /**
+   * 포인터를 누른 위치와 뗀 위치 사이의 거리가 5 CSS 픽셀 이하이고, 뗀 위치에서
+   * 보이는 치아가 감지되면 해당 치아의 FDI 코드로 호출합니다.
+   */
   onToothClick?: ((tooth: FdiTooth) => void) | undefined;
+  /**
+   * 포인터 이동 중 감지된 치아가 바뀌면 호출합니다. 보이는 치아를 감지하면 FDI 코드를,
+   * 이전에 감지하던 치아에서 벗어나 감지되는 치아가 없으면 null을 전달합니다.
+   */
   onToothHover?: ((tooth: FdiTooth | null) => void) | undefined;
+  /** GLB를 장면에 추가하고 현재 치아 및 턱 상태를 적용한 뒤 호출합니다. */
   onLoad?: (() => void) | undefined;
+  /** GLB 로더가 오류를 보고하면 호출합니다. WebGL 초기화 중의 예외는 호출자에게 전파됩니다. */
   onError?: ((error: unknown) => void) | undefined;
 }
 
+/**
+ * 생성된 3D 장면의 상태, 카메라 및 생명주기를 제어하는 핸들.
+ *
+ * 뷰를 제거할 때 dispose()를 호출해 프레임 루프와 WebGL 리소스를 해제해야 합니다.
+ */
 export interface TeethGraph3DController {
+  /**
+   * 전달한 필드를 현재 상태에 얕게 병합한 뒤 장면에 적용합니다. 배열과 상태 맵은 필드 단위로 교체합니다.
+   *
+   * @param next - 변경할 상태 필드. 생략한 필드는 유지합니다.
+   * @returns 반환값은 없습니다.
+   */
   setState(next: TeethGraph3DState): void;
+  /**
+   * 카메라 위치와 OrbitControls의 주시점을 초기값으로 되돌립니다.
+   *
+   * @returns 반환값은 없습니다.
+   */
   resetCamera(): void;
+  /**
+   * 프레임 루프를 종료하고 구독, 컨트롤 및 GPU 리소스를 해제한 뒤 Canvas를 제거합니다.
+   * 진행 중인 GLB 요청이 완료된 후의 로드·오류 콜백은 호출하지 않습니다.
+   *
+   * @returns 반환값은 없습니다. 반복 호출은 아무 동작도 하지 않습니다.
+   */
   dispose(): void;
 }
 
@@ -67,10 +131,40 @@ function parseToothFromName(name: string): FdiTooth | undefined {
   return isFdiTooth(code) ? code : undefined;
 }
 
+/**
+ * 모듈 기준으로 패키지에 포함된 치열궁 GLB의 주소를 계산합니다.
+ *
+ * @returns 기본 모델의 절대 URL 문자열.
+ */
 export function getDefaultDentalArchModelUrl(): string {
   return new URL("../assets/dental-arch.glb", import.meta.url).href;
 }
 
+/**
+ * 컨테이너에 WebGL Canvas를 추가하고 치열궁 GLB를 비동기로 불러옵니다.
+ *
+ * @remarks
+ * 브라우저 DOM, WebGL 및 ResizeObserver가 필요합니다. 성공적인 초기화 후에는 호스트
+ * 요소를 제거하기 전에 컨트롤러의 dispose()를 호출하세요. GLB 로드 실패는 onError로 전달됩니다.
+ *
+ * 사용자 지정 모델에서는 각 치아를 `tooth_11`처럼 `tooth_` 뒤에 유효한 두 자리 FDI
+ * 코드가 붙은 메시로 제공합니다. 하나의 코드에는 하나의 메시를 사용하세요. 이름이
+ * 일치하지 않는 메시는 잇몸 재질로 처리됩니다. 턱 움직임을 적용하려면 하악에 속하는
+ * 치아와 잇몸을 원하는 회전 피벗에 놓은 `lower_jaw` 노드 아래에 배치하세요.
+ * UV가 있는 메시에는 절차적으로 생성한 텍스처를 적용하며, 정점 색상이 있으면 사용합니다.
+ *
+ * @param container - WebGL Canvas를 추가하고 크기를 추적할 HTML 요소.
+ * @param initial - 초기 상태, GLB 모델 URL 및 콜백.
+ * @returns GLB 로드 완료 전에 사용할 수 있는 장면 컨트롤러.
+ *
+ * @example
+ * ```ts
+ * const viewer = createTeethGraph3D(container, { selected: [11] });
+ * viewer.setState({ jawOpen: 0.5 });
+ * // 화면에서 뷰를 제거할 때 호출합니다.
+ * viewer.dispose();
+ * ```
+ */
 export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3DOptions = {}): TeethGraph3DController {
   const state: TeethGraph3DState = {
     selected: initial.selected ?? [],

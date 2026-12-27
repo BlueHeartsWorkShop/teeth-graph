@@ -15,13 +15,31 @@ import {
 } from "@blueheartsworkshop/teeth-graph";
 import { type CSSProperties, type ReactElement, useEffect, useRef } from "react";
 
+/** React 격자 차트의 공통 옵션, 루트 요소 스타일 및 치아 활성화 콜백. */
 export interface TeethGraphProps extends ChartOptions {
+  /** 차트 루트의 기본 클래스에 덧붙일 CSS 클래스. */
   className?: string | undefined;
+  /** 차트 루트의 기본 인라인 스타일을 덮어쓸 React 스타일 객체. */
   style?: CSSProperties | undefined;
-  /** Called with the FDI code. Providing it makes the SVG chart interactive. */
+  /** SVG 칸을 클릭하거나 Enter 또는 Space로 활성화할 때 FDI 코드로 호출하는 함수. 선택 상태는 호출자가 관리합니다. */
   onToothClick?: ((tooth: FdiTooth) => void) | undefined;
 }
 
+/**
+ * FDI 또는 Universal 표기로 컴팩트한 React 치아 차트를 렌더링합니다.
+ *
+ * SVG에서 콜백을 제공하면 각 칸을 클릭, Enter 또는 Space로 활성화할 수 있습니다.
+ * Canvas는 읽기 전용입니다. Universal 표기는 상호작용을 활성화한 SVG에서 개별 코드를
+ * 표시하며, 그 외에는 선택 치아의 범위 텍스트를 표시합니다.
+ *
+ * @param props - 렌더링, 접근성, 스타일 및 FDI 치아 데이터.
+ * @returns 표시 모드에 해당하는 SVG, Canvas 또는 텍스트 span.
+ *
+ * @example
+ * ```tsx
+ * <TeethGraph notation="UNIVERSAL" selected={[11]} onToothClick={(tooth) => console.log(tooth)} />
+ * ```
+ */
 export function TeethGraph(props: TeethGraphProps): ReactElement {
   const { className, style, onToothClick, selected, missing, theme } = props;
   const interactive = onToothClick !== undefined;

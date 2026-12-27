@@ -10,45 +10,84 @@ import type {
   ToothStatusMap,
 } from "./types.js";
 
+/** 해부학 SVG에서 한 치아를 그리는 데 필요한 식별자, 좌표, 경로 및 상태. */
 export interface AnatomicalToothCell {
+  /** 표시 표기법과 무관하게 유지되는 숫자 FDI 식별자. */
   readonly tooth: FdiTooth;
+  /** 선택한 표기법에 맞춰 표시할 치아 코드 문자열. */
   readonly code: string;
+  /** SVG 경로 선택에 사용하는 치아 형태 분류. */
   readonly kind: ToothKind;
+  /** 치아가 속한 상악 또는 하악. */
   readonly arch: "upper" | "lower";
+  /** 유치이면 true. */
   readonly primary: boolean;
+  /** 차트 좌표계에서 치아 경로 원점의 가로 좌표. */
   readonly x: number;
+  /** 차트 좌표계에서 치아 경로 원점의 세로 좌표. */
   readonly y: number;
+  /** SVG 변환에 적용할 회전 각도(도). 직선 배치는 0입니다. */
   readonly rotation: number;
+  /** 치아 경로에 적용할 수평 배율. */
   readonly scaleX: number;
+  /** 치아 경로에 적용할 수직 배율. 하악은 음수로 뒤집습니다. */
   readonly scaleY: number;
+  /** 차트 좌표계에서 치아 번호 레이블의 가로 좌표. */
   readonly labelX: number;
+  /** 차트 좌표계에서 치아 번호 레이블의 세로 좌표. */
   readonly labelY: number;
+  /** 치아의 로컬 좌표로 표현한 SVG 외곽 경로. 직선 배치에서는 뿌리 윤곽도 포함합니다. */
   readonly crownPath: string;
+  /** 치아의 로컬 좌표로 표현한 SVG 내부 디테일 경로. */
   readonly detailPath: string;
+  /** 치아가 선택 목록에 포함되었는지 여부. */
   readonly selected: boolean;
+  /** 최종 상태가 "missing"인지 여부. */
   readonly missing: boolean;
+  /** 결손 목록과 상태 맵으로 정한 표시 상태. 둘 다 지정하지 않으면 healthy입니다. */
   readonly status: ToothStatus;
 }
 
+/** 해부학 모델의 배치, 치열, 표기법 및 FDI 치아 상태를 구성하는 옵션. */
 export interface AnatomicalChartOptions {
+  /** 치열궁 또는 직선 행 배치. 기본값은 "arch"입니다. */
   layout?: AnatomicalLayout | undefined;
+  /** 두 악궁에 포함할 치열. 기본값은 "permanent"입니다. */
   dentition?: Dentition | undefined;
+  /** 레이블 표기법. 기본값은 "FDI"이며 모든 치아 데이터는 FDI 코드를 사용합니다. */
   notation?: DentalNotation | undefined;
+  /** 선택으로 표시할 FDI 코드. */
   selected?: readonly FdiTooth[] | undefined;
+  /** 결손으로 표시할 FDI 코드. 해당 치아의 상태 맵 값을 "missing"으로 덮어씁니다. */
   missing?: readonly FdiTooth[] | undefined;
+  /** 치아별 FDI 상태 맵. 결손 목록이나 상태 맵에 없는 치아는 healthy로 표시합니다. */
   statuses?: ToothStatusMap | undefined;
 }
 
+/** 해부학 차트를 그리는 데 필요한 SVG 좌표계, 잇몸 경로 및 치아 목록. */
 export interface AnatomicalChartModel {
+  /** 모델을 계산하는 데 사용한 배치. */
   readonly layout: AnatomicalLayout;
+  /** SVG 좌표계 너비(640). */
   readonly width: number;
+  /** SVG 좌표계 높이. 치열궁 배치는 460, 직선 배치는 240입니다. */
   readonly height: number;
+  /** SVG viewBox 속성값. 원점은 왼쪽 위입니다. */
   readonly viewBox: string;
+  /** 상악 잇몸 윤곽을 그릴 SVG 경로 데이터. */
   readonly upperGumPath: string;
+  /** 하악 잇몸 윤곽을 그릴 SVG 경로 데이터. */
   readonly lowerGumPath: string;
+  /** 상악 다음 하악 순의 전체 치아 목록. 각 악궁은 환자의 오른쪽에서 왼쪽으로 진행합니다. */
   readonly teeth: readonly AnatomicalToothCell[];
 }
 
+/**
+ * FDI 치아를 치열과 정중선에서의 위치에 따라 분류합니다.
+ *
+ * @param tooth - 유효한 FDI 치아 코드.
+ * @returns 앞니, 송곳니, 소구치 또는 대구치에 해당하는 분류. 유치의 4·5번 위치는 대구치입니다.
+ */
 export function getToothKind(tooth: FdiTooth): ToothKind {
   const pos = tooth % 10;
   if (isPrimaryTooth(tooth)) {
@@ -261,6 +300,21 @@ function buildLinearLayout(
   };
 }
 
+/**
+ * 브라우저나 DOM 없이 해부학 SVG의 치아 좌표와 경로를 계산합니다.
+ *
+ * 기본 모델은 FDI 표기의 영구치 치열궁입니다. 해당 치열의 모든 치아에 대해 상악부터
+ * 항목을 만들고, 결손 치아도 모델에 남깁니다. 결손 목록이 상태 맵보다 우선하며,
+ * 선택 여부는 결손 여부와 독립적으로 계산합니다.
+ *
+ * @param options - 배치, 치열, 표시 표기법 및 FDI 기준 선택·결손·상태 데이터.
+ * @returns SVG 기본 치수, view box, 잇몸 경로와 치아 목록.
+ *
+ * @example
+ * ```ts
+ * const chart = buildAnatomicalChart({ layout: "linear", dentition: "primary", missing: [51] });
+ * ```
+ */
 export function buildAnatomicalChart(options: AnatomicalChartOptions = {}): AnatomicalChartModel {
   const { layout = "arch", dentition = "permanent", notation = "FDI", selected = [], missing = [], statuses } = options;
   const selectedSet = new Set(selected);

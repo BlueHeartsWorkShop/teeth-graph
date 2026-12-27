@@ -1,3 +1,9 @@
+/**
+ * Vue의 격자 치아 차트 컴포넌트와 공통 코어 API.
+ *
+ * @packageDocumentation
+ */
+
 export * from "@blueheartsworkshop/teeth-graph";
 export { FdiTeethGraph } from "./FdiTeethGraph.js";
 export { TeethGraph } from "./TeethGraph.js";

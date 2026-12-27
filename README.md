@@ -105,6 +105,24 @@ npm install @blueheartsworkshop/teeth-graph
 
 ---
 
+## Framework & Environment Support Matrix / 지원 환경 매트릭스
+
+All packages are ESM only. / 모든 패키지는 ESM 전용입니다.
+
+| Package (`@blueheartsworkshop/…`) | Framework / runtime                         | Peer deps                                          | Rendering / 렌더링                   | SSR                                                                    | Styles entry   |
+| --------------------------------- | ------------------------------------------- | -------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------- | -------------- |
+| `teeth-graph`                     | Any JS/TS                                   | none                                               | Canvas 2D, layout models / 좌표 모델 | DOM-free except canvas functions / Canvas 함수 외 DOM 불필요           | `./styles.css` |
+| `teeth-graph-react`               | React 18+                                   | `react >=18`, `react-dom >=18`                     | SVG, Canvas, text, anatomical SVG    | Server markup; canvas paints after mount / Canvas는 마운트 후          | `./styles.css` |
+| `teeth-graph-vue`                 | Vue 3.5+                                    | `vue ^3.5.0`                                       | SVG, Canvas, text                    | Server markup; canvas paints after mount / Canvas는 마운트 후          | `./styles.css` |
+| `teeth-graph-svelte`              | Svelte 5.20+                                | `svelte ^5.20.0`                                   | SVG, Canvas, text                    | Server build via `node` export condition / 서버 빌드 포함              | `./styles.css` |
+| `teeth-graph-wc`                  | Browsers with Custom Elements               | none                                               | SVG, Canvas, text (light DOM)        | Safe to import; renders on the client / import 안전, 클라이언트 렌더링 | `./styles.css` |
+| `teeth-graph-3d`                  | Browsers with WebGL 2; optional React 18/19 | `three >=0.160.0`, `react ^18 \|\| ^19` (optional) | WebGL                                | Client-only scene / 장면은 클라이언트 전용                             | none / 없음    |
+
+The `theme` prop is applied by the React and 3D components only. The repository itself requires Node 22+ for development.<br />
+`theme` prop은 React와 3D 컴포넌트에서만 적용됩니다. 저장소 개발에는 Node 22+가 필요합니다.
+
+---
+
 ## Quick Start / 빠른 시작
 
 ### Core (Numbering & Ranges / 번호 변환 및 범위 포맷팅)
@@ -354,12 +372,31 @@ pnpm dev                  # Interactive demo app / 인터랙티브 데모 앱
 pnpm storybook            # Storybook 11 on port 6006
 pnpm lint                 # Biome lint & format check
 pnpm typecheck            # Strict TypeScript check across all workspaces
-pnpm test:coverage        # 88 unit + Playwright browser + axe-core a11y tests (99.4% lines)
+pnpm test:coverage        # 94 unit + Playwright browser + axe-core a11y tests (99.4% lines)
 pnpm test:mutation:core   # Stryker mutation testing on core (86.5%)
 pnpm build                # Build all 6 ESM packages
 pnpm check:packages       # publint + are-the-types-wrong + tarball verification (6 packages)
 pnpm check:release        # Version & changelog consistency check
 ```
+
+## Documentation Index / 문서 색인
+
+| Document / 문서             | English                                     | 한국어                                          |
+| --------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| Architecture / 아키텍처     | —                                           | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)       |
+| Troubleshooting / 장애 대응 | —                                           | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) |
+| Accessibility / 접근성      | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md) | —                                               |
+| Contributing / 기여         | [CONTRIBUTING.md](./CONTRIBUTING.md)        | —                                               |
+| Security / 보안             | [SECURITY.md](./SECURITY.md)                | —                                               |
+| Changelog / 변경 이력       | [CHANGELOG.md](./CHANGELOG.md)              | [CHANGELOG.ko.md](./CHANGELOG.ko.md)            |
+| Core                        | [README.md](./packages/core/README.md)      | [README.ko.md](./packages/core/README.ko.md)    |
+| React                       | [README.md](./packages/react/README.md)     | [README.ko.md](./packages/react/README.ko.md)   |
+| Vue                         | [README.md](./packages/vue/README.md)       | [README.ko.md](./packages/vue/README.ko.md)     |
+| Svelte                      | [README.md](./packages/svelte/README.md)    | [README.ko.md](./packages/svelte/README.ko.md)  |
+| Web Component               | [README.md](./packages/wc/README.md)        | [README.ko.md](./packages/wc/README.ko.md)      |
+| 3D                          | [README.md](./packages/3d/README.md)        | [README.ko.md](./packages/3d/README.ko.md)      |
+
+---
 
 ## License
 
