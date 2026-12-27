@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { createDentalPbrTextures } from "./textures.js";
 
 export interface TeethGraph3DState {
   selected?: readonly FdiTooth[] | undefined;
@@ -57,8 +58,7 @@ const THEME_SELECTED_COLOR: Readonly<Record<ChartTheme, number>> = {
 };
 
 // Neutral white tint lets baked vertex-color enamel gradients (cervical dentin -> incisal white + groove AO) shine through
-const DEFAULT_ENAMEL_PERM = 0xffffff;
-const DEFAULT_ENAMEL_PRIM = 0xfefefe;
+const DEFAULT_ENAMEL = 0xffffff;
 
 function parseToothFromName(name: string): FdiTooth | undefined {
   const match = /^tooth_(\d{2})$/.exec(name);
@@ -98,7 +98,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
+  renderer.toneMappingExposure = 0.98;
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   renderer.domElement.style.display = "block";
@@ -106,8 +106,10 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
 
   // Studio IBL environment map for realistic enamel & moist gingiva specular reflections
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTexture;
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04);
+  room.dispose();
+  scene.environment = environment.texture;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -118,33 +120,36 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   controls.update();
 
   // Studio 3-point dental photography lighting with soft shadows
-  const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x7c8594, 0.75);
+  const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x6b7280, 0.42);
   hemiLight.position.set(0, 4, 2);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.35);
+  const keyLight = new THREE.DirectionalLight(0xfff8ef, 1.45);
   keyLight.position.set(2.4, 3.8, 4.2);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 1.0;
   keyLight.shadow.camera.far = 12.0;
   keyLight.shadow.camera.left = -1.6;
   keyLight.shadow.camera.right = 1.6;
   keyLight.shadow.camera.top = 1.6;
   keyLight.shadow.camera.bottom = -1.6;
-  keyLight.shadow.bias = -0.0005;
-  keyLight.shadow.normalBias = 0.012;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.01;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xdceeff, 0.55);
+  const fillLight = new THREE.DirectionalLight(0xdceeff, 0.45);
   fillLight.position.set(-2.8, 1.2, 2.6);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.65);
+  const rimLight = new THREE.DirectionalLight(0xd4ecff, 0.55);
   rimLight.position.set(-2.5, 2.0, -3.2);
   scene.add(rimLight);
 
   const toothMeshes = new Map<FdiTooth, THREE.Mesh>();
+  const modelGeometries = new Set<THREE.BufferGeometry>();
+  const modelMaterials = new Set<THREE.Material>();
+  let textures: ReturnType<typeof createDentalPbrTextures> | undefined;
   let lowerJawGroup: THREE.Object3D | null = null;
   let hoveredTooth: FdiTooth | null = null;
   let disposed = false;
@@ -186,7 +191,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
         mat.emissive.set(TOOTH_STATUS_COLORS[status]);
         mat.emissiveIntensity = isHovered ? 0.28 : 0.08;
       } else {
-        mat.color.setHex(isPrim ? DEFAULT_ENAMEL_PRIM : DEFAULT_ENAMEL_PERM);
+        mat.color.setHex(DEFAULT_ENAMEL);
         mat.emissive.setHex(isHovered ? selectedHex : 0x000000);
         mat.emissiveIntensity = isHovered ? 0.22 : 0.0;
       }
@@ -211,40 +216,56 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
           obj.castShadow = true;
           obj.receiveShadow = true;
           const hasVColor = Boolean(obj.geometry.getAttribute("color"));
+          const hasUV = obj.geometry.hasAttribute("uv");
+          if (hasUV) textures ??= createDentalPbrTextures();
+          const maps = hasUV ? textures : undefined;
           const tooth = parseToothFromName(obj.name);
           if (tooth !== undefined) {
-            // Upgrade each tooth to MeshPhysicalMaterial with wet enamel clearcoat & baked vertex-color gradient
+            const roughnessMap = maps?.enamelRoughnessMap ?? null;
             const mat = new THREE.MeshPhysicalMaterial({
-              color: 0xffffff,
+              color: DEFAULT_ENAMEL,
               vertexColors: hasVColor,
-              roughness: 0.17,
+              normalMap: maps?.enamelNormalMap ?? null,
+              normalScale: new THREE.Vector2(0.28, 0.28),
+              roughness: roughnessMap ? 1.0 : 0.18,
+              roughnessMap,
               metalness: 0.0,
-              clearcoat: 0.85,
-              clearcoatRoughness: 0.11,
-              ior: 1.54,
-              envMapIntensity: 1.05,
+              clearcoat: 0.65,
+              clearcoatRoughness: 0.14,
+              ior: 1.62,
+              sheen: 0.15,
+              sheenColor: new THREE.Color(0xfff8ee),
+              sheenRoughness: 0.5,
+              envMapIntensity: 0.72,
             });
             if (obj.material instanceof THREE.Material) obj.material.dispose();
             obj.material = mat;
             obj.userData.tooth = tooth;
             toothMeshes.set(tooth, obj);
           } else {
-            // Moist anatomical gingiva with soft clearcoat & subtle sheen
+            const roughnessMap = maps?.gingivaRoughnessMap ?? null;
             const mat = new THREE.MeshPhysicalMaterial({
               color: 0xffffff,
               vertexColors: hasVColor,
-              roughness: 0.34,
+              map: maps?.gingivaAlbedoMap ?? null,
+              normalMap: maps?.gingivaNormalMap ?? null,
+              normalScale: new THREE.Vector2(0.85, 0.85),
+              roughness: roughnessMap ? 1.0 : 0.34,
+              roughnessMap,
               metalness: 0.0,
-              clearcoat: 0.55,
+              clearcoat: 0.42,
               clearcoatRoughness: 0.24,
-              sheen: 0.25,
-              sheenRoughness: 0.6,
-              sheenColor: new THREE.Color(0xffd6dc),
-              envMapIntensity: 0.8,
+              sheen: 0.35,
+              sheenRoughness: 0.55,
+              sheenColor: new THREE.Color(0xffb8c2),
+              ior: 1.38,
+              envMapIntensity: 0.62,
             });
             if (obj.material instanceof THREE.Material) obj.material.dispose();
             obj.material = mat;
           }
+          modelGeometries.add(obj.geometry);
+          modelMaterials.add(obj.material);
         }
       });
 
@@ -333,6 +354,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       controls.update();
     },
     dispose() {
+      if (disposed) return;
       disposed = true;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
@@ -340,12 +362,12 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
       renderer.domElement.removeEventListener("pointerup", handlePointerUp);
       controls.dispose();
-      envTexture.dispose();
+      environment.dispose();
       pmrem.dispose();
-      for (const mesh of toothMeshes.values()) {
-        mesh.geometry.dispose();
-        (mesh.material as THREE.Material).dispose();
-      }
+      keyLight.shadow.dispose();
+      for (const geometry of modelGeometries) geometry.dispose();
+      for (const material of modelMaterials) material.dispose();
+      textures?.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },

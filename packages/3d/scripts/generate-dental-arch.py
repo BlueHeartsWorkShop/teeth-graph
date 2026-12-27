@@ -35,7 +35,7 @@ def make_material(name, base_color, roughness=0.18, coat=0.75, coat_roughness=0.
     nt = mat.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     if bsdf:
-        # Connect vertex color attribute "Col" multiplied with base color so glTF exports COLOR_0
+        # Connect the linear vertex colors so glTF exports COLOR_0.
         vcol = nt.nodes.new("ShaderNodeVertexColor")
         vcol.layer_name = "Col"
         bsdf.inputs["Base Color"].default_value = base_color
@@ -51,9 +51,9 @@ def make_material(name, base_color, roughness=0.18, coat=0.75, coat_roughness=0.
     return mat
 
 
-enamel_perm_mat = make_material("EnamelPermanent", (1.0, 1.0, 1.0, 1.0), roughness=0.17, coat=0.85, coat_roughness=0.10)
-enamel_prim_mat = make_material("EnamelPrimary", (1.0, 1.0, 1.0, 1.0), roughness=0.16, coat=0.80, coat_roughness=0.12)
-gingiva_mat = make_material("Gingiva", (1.0, 1.0, 1.0, 1.0), roughness=0.34, coat=0.55, coat_roughness=0.22)
+enamel_perm_mat = make_material("EnamelPermanent", (1.0, 1.0, 1.0, 1.0), roughness=0.24, coat=0.38, coat_roughness=0.18)
+enamel_prim_mat = make_material("EnamelPrimary", (1.0, 1.0, 1.0, 1.0), roughness=0.23, coat=0.35, coat_roughness=0.18)
+gingiva_mat = make_material("Gingiva", (1.0, 1.0, 1.0, 1.0), roughness=0.40, coat=0.26, coat_roughness=0.30)
 
 # Parent empties for jaw articulation
 root_empty = bpy.data.objects.new("dental_arch_root", None)
@@ -128,217 +128,185 @@ def lerp(a: float, b: float, t: float) -> float:
     return a + (b - a) * t
 
 
-def create_anatomical_tooth(
-    name: str, kind: str, w: float, d: float, h: float, is_upper: bool, is_primary: bool, side: int
-):
-    """
-    Creates a high-detail sculpted anatomical tooth crown + short cervical root neck
-    with vertex-color enamel gradient and occlusal groove shading.
-    Local coords before flip:
-      x in [-0.5, 0.5] : mesiodistal (toward distal = side * +x)
-      y in [-0.5, 0.5] : labiolingual (y < 0 is labial/buccal outward, y > 0 is lingual/palatal inward)
-      z in [-0.62, 0.5] : z = -0.62..0 is root/cervical neck, z = 0..0.5 is exposed crown toward occlusal/incisal tip
-    """
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
+def smoothstep(t: float) -> float:
+    t = clamp(t, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
 
-    # Subdivided cube (cuts=3 -> 4x4 grid per face -> 386 verts, smooth and crisp after 1 subsurf)
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=3, use_grid_fill=True)
 
-    # Track per-vertex occlusion factor for vertex coloring
-    groove_ao = {}
+def bell(t: float) -> float:
+    return math.exp(-t * t)
 
-    for v in bm.verts:
-        x, y, z = v.co.x, v.co.y, v.co.z
-        # Map z from [-0.5, 0.5] to [-0.62, 0.5] so cervical neck seats cleanly inside gingiva
-        if z < -0.15:
-            z = -0.15 + (z + 0.15) * (0.47 / 0.35)
 
-        # Horizontal cross-section rounding (squircle blend)
-        r_xy = math.hypot(x, y)
-        if r_xy > 1e-5:
-            if kind in ("molar", "lower_molar5"):
-                roundness = 0.62
-            elif kind == "premolar":
-                roundness = 0.78
-            else:
-                roundness = 0.82
-            scale_r = (1.0 - roundness) + roundness * (max(abs(x), abs(y)) / r_xy)
-            x *= scale_r
-            y *= scale_r
+def mix_rgb(a, b, t: float):
+    return tuple(lerp(start, end, t) for start, end in zip(a, b))
 
-        # Cervical constriction (height of contour sits around z = -0.05..0.05)
-        if z < 0.0:
-            t_cerv = clamp(-z / 0.62, 0.0, 1.0)
-            # Smooth anatomical neck narrowing
-            taper_x = 1.0 - 0.30 * (t_cerv ** 1.25)
-            taper_y = 1.0 - 0.24 * (t_cerv ** 1.25)
-            x *= taper_x
-            y *= taper_y
-        else:
-            # Subtle crown bulge (height of contour) at gingival third
-            bulge = 1.0 + 0.055 * math.sin(clamp(z / 0.5, 0.0, 1.0) * math.pi)
-            x *= bulge
-            y *= bulge
 
-        ao = 0.0  # 0 = clean enamel, 1 = shaded groove/fossa
-
-        # --- Tooth-class anatomical crown sculpting ---
-        t_crown = clamp((z + 0.15) / 0.65, 0.0, 1.0)  # 0 at gumline, 1 at incisal/occlusal tip
-        t_top = clamp(z / 0.5, 0.0, 1.0)  # 0 at equator, 1 at tip
-
-        # Distal direction in local X is `side` (+1 on left, -1 on right)
-        x_dist = x * side  # >0 toward distal, <0 toward mesial
-
-        if kind in ("central_incisor", "lateral_incisor", "lower_incisor"):
-            # Shovel-like incisor: thin labiolingually toward incisal edge, convex labial, concave lingual fossa + cingulum
-            edge_thin = 1.0 - 0.74 * (t_top ** 1.35)
-            y *= edge_thin
-
-            # Natural labial convexity (y < 0 bulges gently outward in middle third, curves back at edge)
-            if y < 0.0:
-                y -= 0.08 * math.sin(t_crown * math.pi)
-            else:
-                # Lingual fossa concavity in upper half + cingulum bulge near gumline
-                fossa = math.exp(-((x * 2.8) ** 2)) * (t_top ** 1.1)
-                y -= 0.13 * fossa
-                cingulum = math.exp(-(((z + 0.12) * 4.2) ** 2)) * math.exp(-((x * 2.6) ** 2))
-                y += 0.14 * cingulum
-
-            # Mesiodistal contour: wider near incisal third, rounded distoincisal corner
-            if z > 0.0:
-                if kind == "lateral_incisor":
-                    # Lateral incisor has noticeably rounder distal edge
-                    if x_dist > 0.15:
-                        z -= 0.13 * ((x_dist - 0.15) / 0.35) ** 1.6 * (t_top ** 1.2)
-                    if x_dist < -0.20:
-                        z -= 0.05 * ((-x_dist - 0.20) / 0.30) ** 1.6 * (t_top ** 1.2)
-                else:
-                    if x_dist > 0.22:
-                        z -= 0.075 * ((x_dist - 0.22) / 0.28) ** 1.6 * (t_top ** 1.2)
-                    if x_dist < -0.28:
-                        z -= 0.03 * ((-x_dist - 0.28) / 0.22) ** 1.6 * (t_top ** 1.2)
-
-            # Subtle labial developmental lobes (mamelon/perikymata smoothness)
-            if y < 0.0 and z > 0.0:
-                y -= 0.014 * math.cos(x * 3.0 * math.pi) * math.sin(t_top * math.pi)
-
-        elif kind == "canine":
-            # Pointed labial cusp with mesial slope shorter than distal slope + prominent labial ridge
-            x_cusp = x_dist + 0.06  # cusp tip slightly mesial
-            cusp_peak = max(0.0, 1.0 - 1.55 * abs(x_cusp)) * max(0.0, 1.0 - 1.1 * abs(y))
-            if z > 0.0:
-                z += 0.20 * (t_top ** 1.1) * cusp_peak
-                # Taper shoulders toward mesial/distal contact areas
-                z -= 0.10 * (t_top ** 1.3) * (abs(x_cusp) ** 1.5)
-                y *= 1.0 - 0.42 * (t_top ** 1.4)
-            # Labial ridge down the center of buccal face
-            if y < 0.0:
-                ridge = math.exp(-((x_cusp * 3.8) ** 2))
-                y -= 0.09 * ridge * math.sin(t_crown * math.pi)
-            else:
-                # Lingual cingulum
-                cingulum = math.exp(-(((z + 0.12) * 4.0) ** 2)) * math.exp(-((x * 2.5) ** 2))
-                y += 0.13 * cingulum
-
-        elif kind == "premolar":
-            # Distinct buccal cusp (y < 0, taller) and lingual cusp (y > 0) + central developmental groove
-            if z > 0.0:
-                # Slight occlusal convergence
-                x *= 1.0 - 0.14 * (t_top ** 1.4)
-                y *= 1.0 - 0.12 * (t_top ** 1.4)
-
-                buccal_cusp = math.exp(-(((x * 2.3) ** 2) + (((y + 0.26) * 3.6) ** 2)))
-                lingual_cusp = math.exp(-(((x * 2.5) ** 2) + (((y - 0.24) * 3.8) ** 2)))
-                central_groove = math.exp(-((y * 6.5) ** 2)) * math.exp(-((x * 2.0) ** 2))
-                marginal_ridge = math.exp(-(((abs(x) - 0.38) * 6.5) ** 2)) * math.exp(-((y * 2.4) ** 2))
-
-                z += 0.17 * (t_top ** 1.1) * buccal_cusp
-                z += 0.13 * (t_top ** 1.1) * lingual_cusp
-                z += 0.035 * (t_top ** 1.1) * marginal_ridge
-                z -= 0.18 * (t_top ** 1.2) * central_groove
-                ao = clamp(central_groove * (t_top ** 1.4), 0.0, 1.0)
-
-        elif kind in ("molar", "lower_molar5"):
-            # 4-cusp (upper / 2nd molar) or 5-cusp (lower 1st molar) with central fossa & cross grooves
-            if z > 0.0:
-                x *= 1.0 - 0.12 * (t_top ** 1.5)
-                y *= 1.0 - 0.12 * (t_top ** 1.5)
-
-                if kind == "lower_molar5":
-                    # 3 buccal cusps (y < 0), 2 lingual cusps (y > 0)
-                    cusp_centers = [
-                        (-0.27, -0.25, 0.17),
-                        (0.02, -0.27, 0.16),
-                        (0.28, -0.23, 0.13),
-                        (-0.23, 0.25, 0.16),
-                        (0.23, 0.25, 0.15),
-                    ]
-                else:
-                    # 4 prominent corner cusps
-                    cusp_centers = [
-                        (-0.25, -0.25, 0.175),
-                        (0.25, -0.25, 0.16),
-                        (-0.25, 0.25, 0.165),
-                        (0.25, 0.25, 0.145),
-                    ]
-
-                cusp_h = 0.0
-                for cx, cy, amp in cusp_centers:
-                    cusp_h += amp * math.exp(-(((x - cx) * 4.4) ** 2 + ((y - cy) * 4.4) ** 2))
-
-                central_fossa = math.exp(-((x * 3.5) ** 2 + (y * 3.5) ** 2))
-                md_groove = math.exp(-((y * 7.0) ** 2)) * math.exp(-((x * 1.9) ** 2))
-                bl_groove = math.exp(-((x * 7.0) ** 2)) * math.exp(-((y * 1.9) ** 2))
-                groove_val = max(central_fossa, 0.85 * md_groove, 0.75 * bl_groove)
-
-                z += (t_top ** 1.1) * cusp_h
-                z -= 0.20 * (t_top ** 1.15) * groove_val
-                ao = clamp(groove_val * (t_top ** 1.35), 0.0, 1.0)
-
-        # Scale to real anatomical dimensions; flip Z for upper teeth so occlusal faces downward (-Z)
-        v.co.x = x * w
-        v.co.y = y * d
-        v.co.z = (-z * h) if is_upper else (z * h)
-        groove_ao[v] = (t_crown, ao)
-
-    # Write vertex color layer "Col" (warm cervical dentin -> bright enamel -> subtle occlusal groove shadow)
-    color_layer = bm.loops.layers.color.new("Col")
-    for face in bm.faces:
-        for loop in face.loops:
-            t_crown, ao = groove_ao[loop.vert]
-            # Base enamel gradient (linear RGB): warm ivory at gumline -> luminous enamel at tip
-            if is_primary:
-                r = lerp(0.93, 0.99, t_crown)
-                g = lerp(0.91, 0.99, t_crown)
-                b = lerp(0.86, 0.97, t_crown)
-            else:
-                r = lerp(0.86, 0.98, t_crown)
-                g = lerp(0.80, 0.965, t_crown)
-                b = lerp(0.69, 0.93, t_crown)
-
-            # Subtle natural shadow inside occlusal fissures/grooves
-            shade = 1.0 - 0.24 * ao
-            loop[color_layer] = (r * shade, g * shade, b * shade, 1.0)
-
+def finish_mesh(bm, mesh):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if bm.calc_volume(signed=True) < 0.0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.normal_update()
     bm.to_mesh(mesh)
     bm.free()
-
     for poly in mesh.polygons:
         poly.use_smooth = True
 
+
+def sculpt_anterior(x, y, z, side, kind):
+    distal = x * side
+    toward_tip = smoothstep((z + 0.28) / 0.78)
+    labial = smoothstep(-y / 0.35)
+    lingual = smoothstep(y / 0.35)
+    cervical = bell((z + 0.24) / 0.28)
+
+    if kind == "canine":
+        from_tip = distal + 0.07
+        slope = max(-from_tip / 0.43, from_tip / 0.57)
+        ridge = smoothstep((z + 0.15) / 0.32)
+        z += toward_tip ** 2 * (0.065 - 0.29 * slope - 0.17 * abs(y + 0.16))
+        y *= 1.0 - 0.53 * toward_tip
+        y -= labial * (0.032 * cervical + 0.104 * bell(from_tip / 0.19) * ridge)
+        y += lingual * (0.11 * cervical * bell(from_tip / 0.32) +
+                        0.062 * bell(from_tip / 0.13) * bell((z - 0.13) / 0.37))
+        return x, y, z
+
+    # Keep a broad, nearly level incisal edge, with a rounder distal corner.
+    corner = 0.15 if kind == "lateral_incisor" else 0.10
+    z -= toward_tip ** 2 * (corner * smoothstep((distal - 0.22) / 0.28) +
+                            0.026 * smoothstep((-distal - 0.31) / 0.19))
+    lobe_height = sum(bell((x - center) / 0.13) for center in (-0.28, 0.0, 0.28))
+    depressions = bell((x - 0.16) / 0.070) + bell((x + 0.16) / 0.070)
+    y *= 1.0 - 0.79 * toward_tip ** 1.30
+    y -= labial * (0.055 * cervical + bell((z - 0.14) / 0.28) *
+                   (0.023 * lobe_height - 0.012 * depressions))
+    fossa = bell(x / 0.27) * bell((z - 0.12) / 0.24)
+    ridges = bell((abs(x) - 0.34) / 0.11) * bell((z - 0.09) / 0.30)
+    y += lingual * (0.15 * cervical * bell(x / 0.28) + 0.061 * ridges - 0.092 * fossa)
+    x *= 1.0 + 0.048 * bell((z - 0.25) / 0.26)
+    return x, y, z
+
+
+def sculpt_posterior(x, y, z, side, kind, is_upper):
+    distal = x * side
+    occlusal = smoothstep((z + 0.06) / 0.56)
+    premolar = kind == "premolar"
+    pit_x, pit_y = (-0.025, 0.015)
+    if premolar:
+        cusps = ((-0.06, -0.27, 0.19), (0.02, 0.24, 0.14 if is_upper else 0.105))
+    elif kind == "lower_molar5":
+        cusps = ((-0.28, -0.26, 0.185), (0.06, -0.29, 0.17), (0.33, -0.18, 0.13),
+                 (-0.23, 0.25, 0.17), (0.21, 0.25, 0.15))
+    else:
+        cusps = ((-0.25, -0.26, 0.19), (0.23, -0.25, 0.16),
+                 (-0.26, 0.25, 0.19 if is_upper else 0.17), (0.21, 0.23, 0.145))
+
+    cusp_height = 0.0
+    for cx, cy, height in cusps:
+        peak = bell(math.hypot(distal - cx, y - cy) / (0.22 if premolar else 0.175))
+        # Narrow inner incline runs from the cusp tip into the central basin.
+        dx, dy = cx - pit_x, cy - pit_y
+        t = clamp(((distal - pit_x) * dx + (y - pit_y) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+        ridge = bell(math.hypot(distal - pit_x - t * dx, y - pit_y - t * dy) / 0.09)
+        cusp_height = max(cusp_height, height * max(peak, 0.82 * t * ridge))
+
+    fossa = bell(math.hypot(distal - pit_x, y - pit_y) / 0.12)
+    md_fissure = bell((y - pit_y - 0.035 * math.sin(11 * distal)) / 0.068) * bell((distal - pit_x) / 0.37)
+    cross_x = (-0.12 if kind == "lower_molar5" else 0.0) + 0.13 * y
+    bl_fissure = bell((distal - cross_x) / 0.075) * bell(y / 0.43)
+    distal_buccal = bell((distal - 0.21) / 0.063) * bell((y + 0.34) / 0.18)
+    fissure = max(fossa, 0.90 * md_fissure, (0.41 if premolar else 0.79) * bl_fissure,
+                  0.68 * distal_buccal if kind == "lower_molar5" else 0.0)
+    rim = bell((abs(distal) - 0.40) / 0.085) * bell(y / 0.29)
+    z += occlusal * (cusp_height + 0.087 * rim - 0.125 - 0.126 * fissure)
+    # A developmental groove continues a short distance down the buccal wall.
+    wall_groove = smoothstep((-y - 0.27) / 0.23) * bell((z - 0.32) / 0.24)
+    y += (0.021 if premolar else 0.042) * wall_groove * bell((distal - cross_x) / 0.092)
+    # Distal convergence and an oblique outline on the upper molars.
+    x = x * (1.0 - 0.10 * occlusal) + side * y * (0.11 if is_upper else 0.055) * occlusal
+    y *= (1.0 - 0.075 * occlusal - 0.13 * distal * occlusal)
+    return x, y, z, occlusal ** 1.5 * fissure
+
+
+def enamel_color(x, y, z, fissure, fdi, kind, is_primary):
+    cervical = (0.72, 0.56, 0.39) if not is_primary else (0.85, 0.76, 0.62)
+    middle = (0.97, 0.925, 0.83) if not is_primary else (0.98, 0.966, 0.91)
+    color = mix_rgb(cervical, middle, smoothstep((z + 0.51) / 0.55))
+    warmth = 1.0 if kind == "canine" else (0.42 if fdi % 10 > 3 else 0.0)
+    variation = 0.012 * math.sin(fdi * 1.91)
+    color = (color[0] + variation, color[1] + variation - 0.036 * warmth,
+             color[2] + variation - 0.068 * warmth)
+    if fdi % 10 < 4:
+        incisal = smoothstep((z - 0.34) / 0.14)
+        color = mix_rgb(color, (0.80, 0.83, 0.84), 0.55 * incisal)
+    interproximal = smoothstep((abs(x) - 0.34) / 0.12)
+    sulcus = bell((z + 0.405) / 0.072)
+    perikymata = 0.006 * math.sin(111 * z + 0.85 * x * x) * bell((z + 0.23) / 0.44)
+    shade = 1.0 - 0.18 * interproximal - 0.085 * sulcus + perikymata
+    color = mix_rgb(color, (0.60, 0.51, 0.42), 0.78 * fissure)
+    return (*(clamp(c * shade, 0.0, 1.0) for c in color), 1.0)
+
+
+def create_anatomical_tooth(
+    name: str, kind: str, w: float, d: float, h: float, is_upper: bool, is_primary: bool, side: int
+):
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    cuts = 3 if is_primary else 4
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    finish_mesh(bm, mesh)
+
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
-
     sub = obj.modifiers.new(name="Subsurf", type="SUBSURF")
-    sub.levels = 1
-    sub.render_levels = 1
+    sub.levels = sub.render_levels = 1
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.modifier_apply(modifier=sub.name)
 
+    # Sculpt on the subdivided grid so the final smoothing cannot wash out the narrow fissures.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    color_layer = bm.verts.layers.float_color.new("Col")
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    uv_coords = {}
+    fdi = int(name[-2:])
+    anterior = fdi % 10 < 4
+    for vert in bm.verts:
+        x, y, z = vert.co
+        z = lerp(-0.62, 0.50, z + 0.50)
+        rounding = 0.25 if anterior else 0.43
+        radius = math.hypot(x, y)
+        if radius > 0.0:
+            shape = lerp(1.0, max(abs(x), abs(y)) / radius, rounding)
+            x *= shape
+            y *= shape
+        cervical = smoothstep((0.10 - z) / 0.72)
+        x *= 1.0 - (0.26 if anterior else 0.22) * cervical
+        y *= 1.0 - 0.23 * cervical
+        fissure = 0.0
+        if anterior:
+            x, y, z = sculpt_anterior(x, y, z, side, kind)
+        else:
+            x, y, z, fissure = sculpt_posterior(x, y, z, side, kind, is_upper)
+
+        # Seat the short root stump under the collar even where the papilla is recessed.
+        root_taper = smoothstep((-z - 0.25) / 0.37)
+        x *= 1.0 - 0.30 * root_taper
+        y *= 1.0 - 0.38 * root_taper
+        u = math.atan2(x, -y) / (2 * math.pi) + 0.5
+        v = clamp((z + 0.62) / 1.12, 0.0, 1.0)
+        uv_coords[vert] = (u, v)
+        vert[color_layer] = enamel_color(x, y, z, fissure, fdi, kind, is_primary)
+        vert.co = (x * w, y * d, z * h * (-1 if is_upper else 1))
+
+    for face in bm.faces:
+        # Unwrap only loops on faces crossing the lingual seam.
+        us = [uv_coords[loop.vert][0] for loop in face.loops]
+        crosses_seam = max(us) - min(us) > 0.5
+        for loop in face.loops:
+            u, v = uv_coords[loop.vert]
+            loop[uv_layer].uv = (u + 1.0 if crosses_seam and u < 0.5 else u, v)
+    finish_mesh(bm, mesh)
     return obj
 
 
@@ -424,7 +392,7 @@ def build_arch(teeth_right, teeth_left, is_upper: bool, is_primary: bool):
             # Align occlusal/incisal tips closely to the occlusal plane
             if is_upper:
                 # Upper anterior slightly longer than posterior; slight vertical overlap (overbite)
-                incisal_z = -0.012 if idx < 2 else (0.008 if idx == 2 else 0.018 + spee)
+                incisal_z = -0.012 if idx < 2 else (-0.006 if idx == 2 else 0.018 + spee)
                 z = incisal_z + h * 0.48
             else:
                 incisal_z = -0.025 if idx < 3 else (-0.015 + spee)
@@ -441,153 +409,185 @@ def build_arch(teeth_right, teeth_left, is_upper: bool, is_primary: bool):
             else:
                 tilt_x = -0.14 if idx < 2 else (-0.08 if idx == 2 else -0.03)
             # Subtle mesiodistal angulation (tip)
-            tip_y = side * (-0.05 if idx < 3 else -0.02) * (1.0 if is_upper else -1.0)
+            tip_y = side * (0.018 if idx == 0 else 0.028 if idx < 3 else 0.015) * (1.0 if is_upper else -1.0)
             obj.rotation_euler = Euler((tilt_x, tip_y, rot_z), "XYZ")
 
             if not is_primary:
-                # Gumline z sits cleanly at the cervical neck so crowns are fully exposed
-                gum_z = (z + h * 0.44) if is_upper else (z - h * 0.44)
-                placed_teeth.append((side * s, x, y, gum_z, w, d, h))
+                # Follow the labial displacement of the neck caused by tooth torque.
+                neck_z = h * (0.33 if is_upper else -0.33)
+                neck_depth = 0.51 * d
+                neck_shift = math.sin(tilt_x) * neck_z
+                margin_z = z + neck_z * math.cos(tilt_x) - neck_depth * math.sin(tilt_x)
+                placed_teeth.append((side * center_dist, w, neck_depth, margin_z, neck_shift, fdi))
 
     return placed_teeth
 
 
 def build_scalloped_gingiva(name: str, is_upper: bool, placed_teeth):
-    """
-    Builds an anatomical alveolar ridge + scalloped gingival margin + interdental papillae + root eminences
-    with natural coral-to-mucosal vertex color gradient.
-    """
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
-
-    # High-resolution arch sweep so gingival scallops around every tooth are crisp and organic
-    segments = 96
-    ring_pts = 20
+    segments = 128
+    ring_pts = 24
+    half = segments // 2
+    sign = 1 if is_upper else -1
     lut = build_arc_length_lut(is_upper, is_primary=False)
+    teeth = sorted(placed_teeth)
+    end = min(lut[-1][0], max(abs(dist) + 0.5 * w for dist, w, *_ in teeth) + 0.058)
+    # Locate each interproximal contact using both adjacent mesiodistal widths.
+    contacts = [-end] + [
+        lerp(a[0], b[0], a[1] / (a[1] + b[1])) for a, b in zip(teeth, teeth[1:])
+    ] + [end]
 
-    # Precompute tooth centers in signed arc-parameter u in [-1, 1]
-    tooth_positions = [(u_signed, w, d, gum_z) for (u_signed, _x, _y, gum_z, w, d, _h) in placed_teeth]
+    # Cross-section from the oral surface down the lingual wall, around the
+    # tooth neck, and over the rolled labial border to the outside of the vault.
+    # Radius (fraction of neck depth), apical offset (scene units), anatomical V.
+    profile = (
+        (-1.08, 0.075, 0.94), (-1.11, 0.053, 0.79), (-1.10, 0.033, 0.56),
+        (-1.04, 0.016, 0.30), (-0.95, 0.005, 0.14), (-0.82, -0.003, 0.0),
+        (-0.51, 0.001, 0.0), (0.00, 0.004, 0.0), (0.51, 0.001, 0.0),
+        (0.82, -0.004, 0.0), (0.96, -0.004, 0.08), (1.05, 0.002, 0.14),
+        (1.09, 0.010, 0.18), (1.08, 0.023, 0.27), (1.06, 0.040, 0.41),
+        (1.05, 0.064, 0.58), (1.03, 0.091, 0.66), (0.97, 0.118, 0.74),
+        (0.84, 0.145, 0.83), (0.64, 0.169, 0.90), (0.36, 0.187, 0.92),
+        (-0.02, 0.196, 0.92), (-0.48, 0.191, 0.93), (-1.05, 0.177, 1.0),
+    )
+    palette = (
+        (0.0, (0.17, 0.029, 0.038)), (0.08, (0.40, 0.10, 0.113)),
+        (0.14, (0.79, 0.35, 0.34)), (0.18, (0.73, 0.27, 0.27)),
+        (0.42, (0.62, 0.203, 0.209)), (0.58, (0.57, 0.157, 0.172)),
+        (0.66, (0.47, 0.105, 0.137)), (0.92, (0.39, 0.072, 0.101)),
+        (0.94, (0.43, 0.123, 0.133)), (1.0, (0.32, 0.073, 0.098)),
+    )
+
+    def gingiva_color(u, v, eminence, papilla):
+        for (v0, c0), (v1, c1) in zip(palette, palette[1:]):
+            if v <= v1:
+                base = mix_rgb(c0, c1, (v - v0) / (v1 - v0))
+                break
+        stipple = math.sin(137.1 * u + 28.0 * v) * math.sin(51.3 * u - 181.0 * v)
+        root_blanch = 0.14 * eminence * bell((v - 0.43) / 0.21)
+        color = mix_rgb(base, (0.82, 0.43, 0.40), root_blanch)
+        shade = 1.0 + 0.030 * stipple - 0.11 * papilla * bell(v / 0.19)
+        return (*(c * shade for c in color), 1.0)
 
     rings = []
-    ring_meta = []  # (phi_norm, margin_proximity, papilla_factor)
+    uv_coords = {}
+    color_layer = bm.verts.layers.float_color.new("Col")
+    uv_layer = bm.loops.layers.uv.new("UVMap")
 
+    def add_vertex(co, u, v, color):
+        vert = bm.verts.new(co)
+        uv_coords[vert] = (u, v)
+        vert[color_layer] = color
+        return vert
+
+    slot = 0
+    blend_index = 0
     for i in range(segments + 1):
-        u_signed = (i / segments) * 2.0 - 1.0  # -1 .. +1
-        side = -1 if u_signed < 0 else 1
-        s = abs(u_signed) * 0.985
-        x_abs, cy, ang_pos = arch_point_and_tangent(s, is_upper, is_primary=False)
-        cx = side * x_abs
+        dist = (i / half - 1.0) * end
+        s = s_at_arc_length(lut, abs(dist))
+        side = -1 if dist < 0 else 1
+        cx, cy, angle = arch_point_and_tangent(s, is_upper, is_primary=False)
+        nx, ny = math.sin(side * angle), -math.cos(angle)
+        cx *= side
 
-        # Outward labial/buccal normal in XY
-        rot_z = ang_pos if side > 0 else -ang_pos
-        nx = math.sin(rot_z)
-        ny = -math.cos(rot_z)
+        while slot < len(teeth) - 1 and dist > contacts[slot + 1]:
+            slot += 1
+        while blend_index < len(teeth) - 2 and dist > teeth[blend_index + 1][0]:
+            blend_index += 1
+        center, w, _, _, _, fdi = teeth[slot]
+        a, b = teeth[blend_index:blend_index + 2]
+        t = smoothstep((dist - a[0]) / (b[0] - a[0]))
+        neck_depth = lerp(a[2], b[2], t)
+        gum_z = lerp(a[3], b[3], t)
+        neck_shift = lerp(a[4], b[4], t)
 
-        # Compute scallop height and root eminence from nearest tooth
-        min_d_u = 999.0
-        nearest_gum_z = 0.24 if is_upper else -0.24
-        nearest_d = 0.18
-        for tu, _tw, td, tgum_z in tooth_positions:
-            du = abs(u_signed - tu)
-            if du < min_d_u:
-                min_d_u = du
-                nearest_gum_z = tgum_z
-                nearest_d = td
-
-        # Scallop wave: dips gently toward root at tooth center, rises slightly into interdental papilla between teeth
-        half_slot = 0.056
-        t_inter = clamp(min_d_u / half_slot, 0.0, 1.0)
-        papilla = t_inter ** 1.6  # 0 at tooth midline, 1 between teeth
-        root_eminence = math.exp(-((min_d_u / 0.032) ** 2))  # very subtle ridge over each tooth root
-
-        # Arch tapers cleanly without poking through tooth crowns
-        half_thick_labial = nearest_d * 0.49 + 0.014
-        half_thick_lingual = nearest_d * 0.48 + 0.022
-        ridge_height = 0.215 + 0.025 * (1.0 - s)
-
-        # Direction toward root apex (+1 for upper, -1 for lower)
-        up_sign = 1.0 if is_upper else -1.0
-
-        # Smooth, level apical crest z (no scalloped waviness at the gum top/bottom!)
-        apical_crest_z = up_sign * (0.43 - 0.03 * s)
-
-        # Scalloped free gingival margin ONLY around tooth necks
-        margin_z = nearest_gum_z - up_sign * (0.030 * papilla - 0.010 * (1.0 - papilla))
+        zenith = center
+        if is_upper and fdi % 10 < 4:
+            zenith += math.copysign(w * (0.09 if fdi % 10 == 1 else 0.05), center)
+        boundary = contacts[slot] if dist < zenith else contacts[slot + 1]
+        q = clamp((dist - zenith) / (boundary - zenith), 0.0, 1.0)
+        papilla = q * q * (2.0 - q * q)
+        root = bell((dist - center) / (w * 0.24)) * (1.0 if fdi % 10 == 3 else 0.40)
+        posterior = smoothstep((abs(dist) - end + 0.13) / 0.13)
+        thickness = neck_depth * (1.0 - 0.16 * papilla * (1.0 - posterior) - 0.19 * posterior)
+        # Fill the cervical embrasure where the upper central incisors meet.
+        papilla_height = 0.038 + (0.030 * bell(dist / 0.035) if is_upper else 0.0)
+        u = 6.0 * i / segments
 
         ring = []
-        meta_row = []
-        for j in range(ring_pts):
-            # phi = 0 is labial/buccal margin, pi/2 is apical crest (root side), pi is lingual margin, 3pi/2 is occlusal trough (inside teeth)
-            phi = (j / ring_pts) * 2.0 * math.pi
-            c_phi = math.cos(phi)  # +1 labial, -1 lingual
-            s_phi = math.sin(phi)  # +1 apical (away from teeth), -1 occlusal (toward crowns)
-
-            if c_phi >= 0:
-                r_horiz = c_phi * half_thick_labial
-                # Very gentle root eminence on labial/buccal alveolar wall
-                if s_phi > 0.05:
-                    r_horiz += 0.005 * root_eminence * math.sin(s_phi * math.pi)
-                # Subtle rolled free gingival margin collar right at tooth neck
-                margin_lip = math.exp(-(((s_phi + 0.08) * 4.0) ** 2))
-                r_horiz += 0.006 * margin_lip
-            else:
-                r_horiz = c_phi * half_thick_lingual
-
-            # Vertical profile: smoothly blend from scalloped margin_z at s_phi=0 to level apical_crest_z at s_phi=1
-            if s_phi >= 0:
-                t_up = s_phi ** 0.75
-                vz = lerp(margin_z, apical_crest_z, t_up)
-            else:
-                # Collar tucks slightly inward beneath tooth necks so it never pokes through labial enamel
-                r_horiz *= 0.84
-                vz = margin_z + up_sign * (s_phi * 0.025)
-
-            vx = cx + nx * r_horiz
-            vy = cy + ny * r_horiz
-            ring.append(bm.verts.new((vx, vy, vz)))
-            meta_row.append((s_phi, papilla, root_eminence))
+        for radius, offset, v in profile:
+            collar = bell((offset - 0.008) / 0.019)
+            apical = smoothstep(offset / 0.18)
+            r = radius * lerp(thickness, neck_depth, apical) * (1.0 - 0.13 * posterior * apical)
+            r += neck_shift * (1.0 - 0.54 * papilla) * (1.0 - apical)
+            if radius > 0.0:
+                r += 0.011 * root * bell((offset - 0.079) / 0.051) * radius
+            rise = papilla_height * papilla * collar * (1.0 - posterior)
+            crest = sign * (0.385 + 0.032 * (1.0 - s))
+            z = lerp(gum_z + sign * offset, crest + sign * (offset - 0.19), apical) - sign * rise
+            ring.append(add_vertex((cx + nx * r, cy + ny * r, z), u, v,
+                                   gingiva_color(u, v, root, papilla)))
 
         rings.append(ring)
-        ring_meta.append(meta_row)
 
-    for i in range(segments):
-        r0 = rings[i]
-        r1 = rings[i + 1]
-        for j in range(ring_pts):
-            jn = (j + 1) % ring_pts
-            bm.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
-
-    # Smooth closed retromolar end caps
+    for a, b in zip(rings, rings[1:]):
+        for j in range(ring_pts - 1):
+            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
     bm.faces.new(rings[0][::-1])
     bm.faces.new(rings[-1])
 
-    # Vertex color map for realistic healthy gingiva:
-    # pale coral pink at free gingival margin -> rosy attached gingiva -> deeper vascular alveolar mucosa
-    vert_to_meta = {}
-    for i in range(segments + 1):
-        for j in range(ring_pts):
-            vert_to_meta[rings[i][j]] = ring_meta[i][j]
+    def bridge_surface(rim_index, oral):
+        # Stitch to the two lingual rims. The first row collapses to the single
+        # midline rim vertex, and the outer row is shared by the posterior wall.
+        previous = [rings[half][rim_index]]
+        cols = 24
+        for i in range(1, half + 1):
+            left = rings[half - i][rim_index]
+            right = rings[half + i][rim_index]
+            row = [left]
+            rear = smoothstep((i / half - 0.50) / 0.50)
+            for j in range(1, cols):
+                t = j / cols
+                x, y, z = left.co.lerp(right.co, t)
+                across = math.sin(math.pi * t) ** 0.85
+                # A dome toward the palate and a shallower, recessed lower floor.
+                vault = (0.115 if is_upper else 0.065) * across * smoothstep(abs(right.co.x) / 0.43)
+                if not oral:
+                    vault *= 0.68
+                y += 0.038 * across * math.sin(math.pi * i / half)
+                if oral and is_upper:
+                    fold_mask = bell(x / 0.36) * smoothstep(i / 4)
+                    rugae = sum(bell((y - (ridge + 0.26 * x * x)) / 0.023)
+                                for ridge in (-0.52, -0.451, -0.379, -0.307))
+                    incisive = bell(x / 0.038) * bell((y + 0.553) / 0.033)
+                    vault -= across * (0.019 * rugae * fold_mask + 0.024 * incisive)
+                z += sign * vault
+                v = lerp(0.94, 1.0, across) if oral else 1.0
+                u = lerp(uv_coords[left][0], uv_coords[right][0], t)
+                if oral:
+                    recess = across * (0.78 * rear if is_upper else 0.62 + 0.30 * rear)
+                    color = mix_rgb((0.46, 0.150, 0.151), (0.081, 0.013, 0.023), recess)
+                else:
+                    color = (0.32, 0.073, 0.098)
+                row.append(add_vertex((x, y, z), u, v, (*color, 1.0)))
+            row.append(right)
+            for j in range(cols):
+                if i == 1:
+                    bm.faces.new((previous[0], row[j], row[j + 1]))
+                else:
+                    bm.faces.new((previous[j], row[j], row[j + 1], previous[j + 1]))
+            previous = row
+        return previous
 
-    color_layer = bm.loops.layers.color.new("Col")
+    oral = bridge_surface(0, oral=True)
+    outer = bridge_surface(ring_pts - 1, oral=False)
+    for a, b, c, d in zip(oral, oral[1:], outer[1:], outer):
+        bm.faces.new((a, b, c, d))
     for face in bm.faces:
         for loop in face.loops:
-            s_phi, papilla, root_em = vert_to_meta[loop.vert]
-            t_apical = clamp((s_phi + 0.35) / 1.35, 0.0, 1.0)
-            # Linear RGB coral -> rose -> deeper mucosa
-            r = lerp(0.86, 0.62, t_apical) + 0.025 * root_em
-            g = lerp(0.46, 0.21, t_apical) + 0.015 * root_em
-            b = lerp(0.50, 0.27, t_apical) + 0.015 * root_em
-            # Gentle shadow in interdental embrasures
-            ao = 1.0 - 0.07 * papilla * (1.0 - t_apical)
-            loop[color_layer] = (clamp(r * ao, 0.0, 1.0), clamp(g * ao, 0.0, 1.0), clamp(b * ao, 0.0, 1.0), 1.0)
-
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bm.normal_update()
-    bm.to_mesh(mesh)
-    bm.free()
-
-    for poly in mesh.polygons:
-        poly.use_smooth = True
+            loop[uv_layer].uv = uv_coords[loop.vert]
+    finish_mesh(bm, mesh)
 
     obj = bpy.data.objects.new(name, mesh)
     obj.data.materials.append(gingiva_mat)
