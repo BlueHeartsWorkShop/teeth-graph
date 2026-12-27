@@ -322,6 +322,7 @@ def create_anatomical_tooth(
             shade = 1.0 - 0.24 * ao
             loop[color_layer] = (r * shade, g * shade, b * shade, 1.0)
 
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.normal_update()
     bm.to_mesh(mesh)
     bm.free()
@@ -580,6 +581,7 @@ def build_scalloped_gingiva(name: str, is_upper: bool, placed_teeth):
             ao = 1.0 - 0.07 * papilla * (1.0 - t_apical)
             loop[color_layer] = (clamp(r * ao, 0.0, 1.0), clamp(g * ao, 0.0, 1.0), clamp(b * ao, 0.0, 1.0), 1.0)
 
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.normal_update()
     bm.to_mesh(mesh)
     bm.free()
