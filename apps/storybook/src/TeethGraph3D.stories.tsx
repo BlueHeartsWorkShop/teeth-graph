@@ -1,14 +1,19 @@
-import type {
-  AnatomicalLayout,
-  ChartTheme,
-  FdiTooth,
-  SupernumeraryTooth,
-  ToothStatusMap,
+import {
+  type AnatomicalLayout,
+  CHART_THEMES,
+  type ChartTheme,
+  type FdiTooth,
+  formatToothRange,
+  type SupernumeraryTooth,
+  TOOTH_STATUS_COLORS,
+  type ToothStatus,
+  type ToothStatusMap,
 } from "@blueheartsworkshop/teeth-graph";
 import { TeethGraph3D, type TeethGraph3DProps } from "@blueheartsworkshop/teeth-graph-3d/react";
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { translate } from "./i18n.js";
 
 const SAMPLE_STATUSES: ToothStatusMap = {
   16: "caries",
@@ -212,4 +217,124 @@ function SyncedShowcase() {
 
 export const Synced2DAnd3D: Story = {
   render: () => <SyncedShowcase />,
+};
+
+type ClinicalStatus = Exclude<ToothStatus, "healthy" | "missing">;
+
+const STATUS_CATALOG: readonly { status: ClinicalStatus; tooth: FdiTooth; en: string; ko: string }[] = [
+  { status: "caries", tooth: 16, en: "Caries", ko: "우식" },
+  { status: "filled", tooth: 14, en: "Filled", ko: "수복" },
+  { status: "crown", tooth: 26, en: "Crown", ko: "크라운" },
+  { status: "implant", tooth: 36, en: "Implant", ko: "임플란트" },
+  { status: "root-canal", tooth: 22, en: "Root canal", ko: "근관치료" },
+  { status: "impacted", tooth: 48, en: "Impacted", ko: "매복" },
+  { status: "pontic", tooth: 45, en: "Pontic", ko: "가공치" },
+  { status: "retained-root", tooth: 43, en: "Retained root", ko: "잔존 치근" },
+];
+// Module constants keep the references stable across slider and theme re-renders.
+const CATALOG_STATUSES: ToothStatusMap = Object.fromEntries(
+  STATUS_CATALOG.map(({ status, tooth }): [FdiTooth, ToothStatus] => [tooth, status]),
+);
+const CATALOG_MISSING: FdiTooth[] = [12, 46];
+
+function StatusInspector3D({ locale, ...props }: TeethGraph3DProps & { locale: unknown }) {
+  const [theme, setTheme] = useState<ChartTheme>(props.theme ?? "clinical");
+  const [jawOpen, setJawOpen] = useState(props.jawOpen ?? 0.5);
+  const [selected, setSelected] = useState<readonly FdiTooth[]>(props.selected ?? []);
+  const [supernumerary, setSupernumerary] = useState(props.supernumerary);
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((prev) => (prev.includes(tooth) ? prev.filter((t) => t !== tooth) : [...prev, tooth]));
+  const toggleSupernumerary = ({ id }: SupernumeraryTooth) =>
+    setSupernumerary((prev) => prev?.map((t) => (t.id === id ? { ...t, selected: !t.selected } : t)));
+  const control = { display: "flex", gap: 6, alignItems: "center" } as const;
+
+  return (
+    <div style={{ width: 720, maxWidth: "100%", display: "grid", gap: "0.75rem", fontSize: 13 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+        <label style={control}>
+          {translate(locale, "Theme", "테마")}
+          <select
+            value={theme}
+            onChange={(event) => {
+              const next = CHART_THEMES.find((preset) => preset.id === event.target.value);
+              if (next) setTheme(next.id);
+            }}
+          >
+            {CHART_THEMES.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label style={control}>
+          {translate(locale, "Jaw open", "개구량")} {Math.round(jawOpen * 100)}%
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.02}
+            value={jawOpen}
+            onChange={(event) => setJawOpen(Number(event.target.value))}
+          />
+        </label>
+        <button type="button" onClick={() => setSelected([])}>
+          {translate(locale, "Clear selection", "선택 해제")}
+        </button>
+      </div>
+      <TeethGraph3D
+        {...props}
+        theme={theme}
+        jawOpen={jawOpen}
+        selected={selected}
+        supernumerary={supernumerary}
+        onToothClick={toggle}
+        onSupernumeraryClick={toggleSupernumerary}
+      />
+      <ul
+        aria-label={translate(locale, "Clinical status legend", "임상 상태 범례")}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+          gap: "0.5rem",
+          margin: 0,
+          padding: 0,
+          listStyle: "none",
+        }}
+      >
+        {STATUS_CATALOG.map(({ status, tooth, en, ko }) => (
+          <li key={status} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <span
+              aria-hidden="true"
+              style={{ width: 14, height: 14, borderRadius: 4, background: TOOTH_STATUS_COLORS[status] }}
+            />
+            {translate(locale, en, ko)} <code>#{tooth}</code>
+          </li>
+        ))}
+      </ul>
+      <output>
+        {translate(locale, "Missing", "결손")}: {formatToothRange(props.missing ?? [])}
+        {" · "}
+        {translate(locale, "Supernumerary", "과잉치")}: {supernumerary?.map((t) => t.label ?? t.id).join(", ")}
+        {" · "}
+        {translate(locale, "Selected", "선택")}: {formatToothRange(selected) || translate(locale, "none", "없음")}
+      </output>
+    </div>
+  );
+}
+
+export const AllClinicalStatuses3D: Story = {
+  args: {
+    theme: "clinical",
+    dentition: "permanent",
+    jawOpen: 0.5,
+    selected: [],
+    missing: CATALOG_MISSING,
+    statuses: CATALOG_STATUSES,
+    supernumerary: SAMPLE_SUPERNUMERARY,
+    height: 440,
+  },
+  // Theme and jaw opening are driven by the in-story controls instead.
+  parameters: { controls: { exclude: ["theme", "jawOpen"] } },
+  render: (args, { globals }) => <StatusInspector3D {...args} locale={globals.locale} />,
 };

@@ -49,6 +49,12 @@ anatomical 2D, and Three.js 3D charts.
   </tbody>
 </table>
 
+## Guides · 항공 매뉴얼 가이드
+
+- [**Guides/Clinical Charting**](?path=/docs/guides-clinical-charting--docs) — FDI ↔ Universal numbering, dentition modes, tooth statuses, supernumerary teeth · 치아 번호, 치열 모드, 치아 상태, 과잉치
+- [**Guides/Theming & CSS Tokens**](?path=/docs/guides-theming-css-tokens--docs) — Theme presets, `--tg-*` tokens, dark mode, accessibility · 테마, CSS 토큰, 다크 모드, 접근성
+- [**Guides/Framework Integration**](?path=/docs/guides-framework-integration--docs) — Core, React, Vue, Svelte, Web Component and 3D recipes · 프레임워크별 연동 예제
+
 ## Stories · 스토리 구성
 
 - **Components/TeethGraph** — Classic FDI SVG, HiDPI Canvas, Universal range text charts, and supernumerary teeth (`supernumerary`, `onSupernumeraryClick`).
@@ -58,9 +64,9 @@ anatomical 2D, and Three.js 3D charts.
 
 ## Non-standard dentition · 표준 외 치열
 
-**EN** — Mixed dentition (`dentition="mixed"`) shows permanent and primary teeth together. `supernumerary` accepts `SupernumeraryTooth[]` for extra teeth placed by `id`, `arch`, `between` or `near`, `side`, and `kind`. The extended `ToothStatus` values `impacted`, `pontic`, and `retained-root` can be set through `statuses`.
+**EN** — Mixed dentition (`dentition="mixed"`) renders permanent (11–48) and primary (51–85) arches simultaneously in 2D anatomical and 3D views. `supernumerary` accepts `SupernumeraryTooth[]` for extra teeth placed by `id`, `arch`, `between` or `near`, `side`, and `kind` (e.g. mesiodens, paramolar), separate from ISO 3950 FDI codes across grid, 2D anatomical, 3D, and all framework wrappers. The extended `ToothStatus` values `impacted`, `pontic`, and `retained-root` can be passed via `statuses` alongside `caries`, `filled`, `crown`, `implant`, and `root-canal`.
 
-**KO** — 혼합 치열(`dentition="mixed"`)은 영구치와 유치를 함께 표시합니다. `supernumerary`는 `SupernumeraryTooth[]`를 받아 `id`, `arch`, `between` 또는 `near`, `side`, `kind`로 과잉치를 배치합니다. 확장 `ToothStatus` 값인 `impacted`, `pontic`, `retained-root`는 `statuses`로 지정합니다.
+**KO** — 혼합 치열(`dentition="mixed"`)은 영구치(11–48)와 유치(51–85)를 2D 해부학 및 3D 뷰에 동시에 표시합니다. `supernumerary`는 `SupernumeraryTooth[]`를 받아 `id`, `arch`, `between` 또는 `near`, `side`, `kind`로 과잉치(예: 정중과잉치 mesiodens, 방구치 paramolar)를 ISO 3950 FDI 코드와 분리해 배치하며, 격자·2D 해부학·3D 및 모든 프레임워크 래퍼에서 지원됩니다. 확장 `ToothStatus` 값인 `impacted`, `pontic`, `retained-root`는 `caries`, `filled`, `crown`, `implant`, `root-canal`과 함께 `statuses`로 지정할 수 있습니다.
 
 ```tsx
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
@@ -68,10 +74,8 @@ import "@blueheartsworkshop/teeth-graph-react/styles.css";
 
 <AnatomicalTeethGraph
   dentition="mixed"
-  selected={[16, 11, 21, 55, 65]}
-  missing={[48]}
-  statuses={{ 38: "impacted", 46: "pontic", 36: "retained-root" }}
-  supernumerary={[{ id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" }]}
+  statuses={{ 48: "impacted", 15: "pontic", 46: "retained-root" }}
+  supernumerary={[{ id: "S1", arch: "upper", between: [11, 21], side: "palatal", kind: "conical", label: "S1" }]}
   onSupernumeraryClick={(tooth) => console.log(tooth.id)}
 />;
 ```

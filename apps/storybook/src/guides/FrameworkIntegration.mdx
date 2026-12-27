@@ -1,0 +1,323 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Framework Integration" />
+
+# Framework Integration · 프레임워크 연동
+
+**EN** — Every package takes the same FDI-based data. The chart never changes selection by itself: update your state in the callback.
+
+**KO** — 모든 패키지는 동일한 FDI 기반 데이터를 받습니다. 차트는 선택 상태를 스스로 바꾸지 않으므로 콜백에서 상태를 갱신하세요.
+
+## Package matrix · 패키지 기능표
+
+<div style={{ overflowX: "auto", maxWidth: "100%" }}>
+  <table style={{ width: "100%", fontSize: "0.875em" }}>
+    <thead>
+      <tr>
+        <th>Package · 패키지</th>
+        <th>Exports · 주요 export</th>
+        <th>Surfaces · 화면</th>
+        <th>Non-standard · 표준 외</th>
+        <th>Core / CSS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Core</strong></td>
+        <td>Numbering, ranges, grid &amp; anatomical models, Canvas, themes</td>
+        <td>Grid model &amp; <code>renderFdiCanvas</code>, 2D <code>buildAnatomicalChart</code></td>
+        <td><code>supernumerary</code> (model, summary), <code>statuses</code> &amp; <code>dentition</code> (anatomical)</td>
+        <td><code>styles.css</code></td>
+      </tr>
+      <tr>
+        <td><strong>React</strong></td>
+        <td><code>TeethGraph</code>, <code>FdiTeethGraph</code>, <code>UniversalTeethGraph</code>, <code>AnatomicalTeethGraph</code></td>
+        <td>Grid SVG/Canvas + 2D anatomical</td>
+        <td><code>supernumerary</code>; <code>statuses</code> &amp; <code>dentition</code> (Anatomical)</td>
+        <td>Core ✓ · <code>styles.css</code></td>
+      </tr>
+      <tr>
+        <td><strong>Vue</strong></td>
+        <td><code>TeethGraph</code>, <code>FdiTeethGraph</code>, <code>UniversalTeethGraph</code></td>
+        <td>Grid SVG/Canvas</td>
+        <td><code>supernumerary</code></td>
+        <td>Core ✓ · <code>styles.css</code></td>
+      </tr>
+      <tr>
+        <td><strong>Svelte</strong></td>
+        <td><code>TeethGraph</code></td>
+        <td>Grid SVG/Canvas</td>
+        <td><code>supernumerary</code></td>
+        <td>Core ✓ · <code>styles.css</code></td>
+      </tr>
+      <tr>
+        <td><strong>Web Component</strong></td>
+        <td><code>defineTeethGraph</code>, <code>TeethGraphElement</code></td>
+        <td>Grid SVG/Canvas</td>
+        <td><code>supernumerary</code></td>
+        <td>Core ✓ · <code>styles.css</code></td>
+      </tr>
+      <tr>
+        <td><strong>3D</strong></td>
+        <td><code>createTeethGraph3D</code>, <code>getDefaultDentalArchModelUrl</code>, <code>TeethGraph3D</code> (<code>/react</code>)</td>
+        <td>Interactive 3D WebGL</td>
+        <td><code>supernumerary</code>, <code>statuses</code> &amp; <code>dentition</code></td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Core
+
+`@blueheartsworkshop/teeth-graph` · zero dependencies, DOM-free models · 의존성 없음, DOM 없이 사용 가능
+
+```ts
+import {
+  buildAnatomicalChart,
+  describeTeethGraph,
+  type FdiTooth,
+  fdiToUniversal,
+  formatToothRange,
+  type SupernumeraryTooth,
+} from "@blueheartsworkshop/teeth-graph";
+
+const selected: FdiTooth[] = [11, 12, 13, 21];
+const supernumerary: SupernumeraryTooth[] = [{ id: "mesiodens", arch: "upper", between: [11, 21] }];
+
+fdiToUniversal(selected); // ["8", "7", "6", "9"]
+formatToothRange(selected); // "#11-13,21"
+describeTeethGraph({ selected, supernumerary });
+
+const model = buildAnatomicalChart({ dentition: "mixed", selected, supernumerary });
+model.teeth.length; // 52
+```
+
+## React
+
+`@blueheartsworkshop/teeth-graph-react` · React 18+
+
+```tsx
+import {
+  AnatomicalTeethGraph,
+  type FdiTooth,
+  type SupernumeraryTooth,
+  TeethGraph,
+  type ToothStatusMap,
+} from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import { useState } from "react";
+
+const statuses: ToothStatusMap = { 16: "crown", 36: "root-canal", 48: "impacted", 75: "caries" };
+const extra: readonly SupernumeraryTooth[] = [{ id: "mesiodens", label: "Md", arch: "upper", between: [11, 21] }];
+
+export function Chart() {
+  const [selected, setSelected] = useState<readonly FdiTooth[]>([]);
+  const [picked, setPicked] = useState<string>();
+  const supernumerary = extra.map((tooth) => ({ ...tooth, selected: tooth.id === picked }));
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((now) => (now.includes(tooth) ? now.filter((t) => t !== tooth) : [...now, tooth]));
+
+  return (
+    <>
+      <TeethGraph
+        theme="clinical"
+        selected={selected}
+        supernumerary={supernumerary}
+        onToothClick={toggle}
+        onSupernumeraryClick={(tooth) => setPicked(tooth.id)}
+      />
+      <AnatomicalTeethGraph
+        theme="clinical"
+        dentition="mixed"
+        selected={selected}
+        missing={[18, 28]}
+        statuses={statuses}
+        supernumerary={supernumerary}
+        onToothClick={toggle}
+        onSupernumeraryClick={(tooth) => setPicked(tooth.id)}
+      />
+    </>
+  );
+}
+```
+
+## Vue 3
+
+`@blueheartsworkshop/teeth-graph-vue` · Vue 3.5+
+
+```vue
+<script setup lang="ts">
+import {
+  FdiTeethGraph,
+  type FdiTooth,
+  type SupernumeraryTooth,
+  TeethGraph,
+} from "@blueheartsworkshop/teeth-graph-vue";
+import "@blueheartsworkshop/teeth-graph-vue/styles.css";
+import { ref } from "vue";
+
+const selected = ref<FdiTooth[]>([11]);
+const supernumerary: SupernumeraryTooth[] = [{ id: "mesiodens", label: "Md", arch: "upper", between: [11, 21] }];
+
+function toggle(tooth: FdiTooth) {
+  selected.value = selected.value.includes(tooth)
+    ? selected.value.filter((t) => t !== tooth)
+    : [...selected.value, tooth];
+}
+function inspect(tooth: SupernumeraryTooth) {
+  console.log(tooth.id);
+}
+</script>
+
+<template>
+  <TeethGraph
+    notation="UNIVERSAL"
+    :selected="selected"
+    :supernumerary="supernumerary"
+    @tooth-click="toggle"
+    @supernumerary-click="inspect"
+  />
+  <FdiTeethGraph
+    class="tg--theme-radiology"
+    :selected="selected"
+    :supernumerary="supernumerary"
+    @tooth-click="toggle"
+    @supernumerary-click="inspect"
+  />
+</template>
+```
+
+## Svelte 5
+
+`@blueheartsworkshop/teeth-graph-svelte` · Svelte 5.20+
+
+```svelte
+<script lang="ts">
+  import { type FdiTooth, type SupernumeraryTooth, TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
+  import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
+
+  let selected = $state<FdiTooth[]>([11]);
+  const supernumerary: SupernumeraryTooth[] = [{ id: "mesiodens", label: "Md", arch: "upper", between: [11, 21] }];
+
+  function toggle(tooth: FdiTooth) {
+    selected = selected.includes(tooth) ? selected.filter((t) => t !== tooth) : [...selected, tooth];
+  }
+</script>
+
+<TeethGraph
+  class="tg--theme-paper"
+  {selected}
+  {supernumerary}
+  onToothClick={toggle}
+  onSupernumeraryClick={(tooth) => console.log(tooth.id)}
+/>
+```
+
+## Web Component
+
+`@blueheartsworkshop/teeth-graph-wc` · `<teeth-graph>`
+
+**EN** — The events are `tooth-click` and `supernumerary-click` (no `tg-` prefix). Both carry `detail.tooth`, bubble and cross shadow boundaries. The `interactive` attribute is required. `supernumerary` accepts a JSON array; entries without a string `id` and a valid `arch` are dropped.
+
+**KO** — 이벤트 이름은 `tooth-click`, `supernumerary-click`입니다(`tg-` 접두사 없음). 둘 다 `detail.tooth`를 담고 버블링하며 shadow 경계를 넘습니다. `interactive` 속성이 있어야 동작합니다. `supernumerary`는 JSON 배열을 받으며, 문자열 `id`와 올바른 `arch`가 없는 항목은 제외됩니다.
+
+```html
+<teeth-graph
+  interactive
+  selected="11,21"
+  missing="48"
+  supernumerary='[{"id":"mesiodens","label":"Md","arch":"upper","between":[11,21]}]'
+></teeth-graph>
+```
+
+```ts
+import {
+  defineTeethGraph,
+  type FdiTooth,
+  type SupernumeraryTooth,
+  type TeethGraphElement,
+} from "@blueheartsworkshop/teeth-graph-wc";
+import "@blueheartsworkshop/teeth-graph-wc/styles.css";
+
+defineTeethGraph();
+
+const chart = document.querySelector<TeethGraphElement>("teeth-graph");
+
+chart?.addEventListener("tooth-click", (event) => {
+  const { tooth } = (event as CustomEvent<{ tooth: FdiTooth }>).detail;
+  chart.selected = chart.selected.includes(tooth)
+    ? chart.selected.filter((t) => t !== tooth)
+    : [...chart.selected, tooth];
+});
+
+chart?.addEventListener("supernumerary-click", (event) => {
+  const { tooth } = (event as CustomEvent<{ tooth: SupernumeraryTooth }>).detail;
+  console.log(tooth.id);
+});
+```
+
+## 3D Viewer
+
+`@blueheartsworkshop/teeth-graph-3d` · requires `three` 0.160+; add `@blueheartsworkshop/teeth-graph` when importing its types · 타입을 import하려면 코어 패키지도 설치
+
+### Performance: keep `supernumerary` stable · 배열 참조 유지
+
+**EN** — The viewer compares `supernumerary` by reference. A new array disposes and rebuilds every supernumerary mesh and clears its hover, so an inline literal does that on each React render. Use a module constant, state or `useMemo`, and pass a **new** array only when the content changes (in-place mutation is not detected).
+
+**KO** — 뷰어는 `supernumerary`를 참조로 비교합니다. 새 배열이 들어오면 모든 과잉치 메시를 해제 후 재생성하고 호버를 해제하므로, 인라인 리터럴은 렌더링마다 이 작업을 일으킵니다. 모듈 상수, state, `useMemo`를 사용하고 내용이 바뀔 때만 **새 배열**을 전달하세요(직접 변형은 감지되지 않습니다).
+
+### React
+
+```tsx
+import type { FdiTooth, SupernumeraryTooth, ToothStatusMap } from "@blueheartsworkshop/teeth-graph";
+import { TeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d/react";
+import { useState } from "react";
+
+const supernumerary: readonly SupernumeraryTooth[] = [{ id: "mesiodens", arch: "upper", between: [11, 21] }];
+const statuses: ToothStatusMap = { 16: "crown", 48: "impacted" };
+
+export function Viewer() {
+  const [selected, setSelected] = useState<readonly FdiTooth[]>([]);
+  return (
+    <TeethGraph3D
+      height={420}
+      theme="radiology"
+      dentition="permanent"
+      jawOpen={0.4}
+      selected={selected}
+      missing={[18]}
+      statuses={statuses}
+      supernumerary={supernumerary}
+      onToothClick={(tooth) => setSelected([tooth])}
+      onSupernumeraryClick={(tooth) => console.log(tooth.id)}
+      onError={(error) => console.error(error)}
+    />
+  );
+}
+```
+
+### Imperative · 명령형
+
+```ts
+import type { SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
+import { createTeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d";
+
+const supernumerary: readonly SupernumeraryTooth[] = [{ id: "mesiodens", arch: "upper", between: [11, 21] }];
+const host = document.querySelector<HTMLElement>("#viewer");
+if (!host) throw new Error("#viewer not found");
+
+const viewer = createTeethGraph3D(host, {
+  supernumerary,
+  onToothClick: (tooth) => viewer.setState({ selected: [tooth] }),
+});
+
+viewer.setState({ jawOpen: 0.8 }); // omitted fields are kept · 생략한 필드는 유지
+viewer.resetCamera();
+
+export const unmount = () => viewer.dispose(); // call before removing the host · 제거 전 호출
+```
+
+**EN** — Give the host an explicit size. The default GLB is resolved with `new URL(..., import.meta.url)`; if your bundler does not emit it, serve the `./dental-arch.glb` export yourself and pass `modelUrl`. `onError` covers GLB loading; WebGL initialization errors are thrown to the caller.
+
+**KO** — 컨테이너에 크기를 지정하세요. 기본 GLB는 `new URL(..., import.meta.url)`로 해석합니다. 번들러가 파일을 내보내지 않으면 `./dental-arch.glb` export를 직접 서빙하고 `modelUrl`로 전달하세요. `onError`는 GLB 로드 오류를 처리하며, WebGL 초기화 오류는 호출자에게 예외로 전달됩니다.

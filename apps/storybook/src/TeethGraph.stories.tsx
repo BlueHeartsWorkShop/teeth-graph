@@ -1,5 +1,16 @@
-import { type FdiTooth, formatToothRange, type SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
-import { TeethGraph, type TeethGraphProps } from "@blueheartsworkshop/teeth-graph-react";
+import {
+  CHART_THEMES,
+  describeTeethGraph,
+  type FdiTooth,
+  formatToothRange,
+  type SupernumeraryTooth,
+} from "@blueheartsworkshop/teeth-graph";
+import {
+  FdiTeethGraph,
+  TeethGraph,
+  type TeethGraphProps,
+  UniversalTeethGraph,
+} from "@blueheartsworkshop/teeth-graph-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { translate } from "./i18n.js";
@@ -191,4 +202,95 @@ export const SizeGallery: Story = {
       ))}
     </div>
   ),
+};
+
+// Every named preset; "default" follows the system color scheme and is left out.
+const NAMED_THEMES = CHART_THEMES.filter((preset) => preset.id !== "default");
+const PRESET_SELECTED: FdiTooth[] = [16, 11, 21, 55, 65, 36];
+const PRESET_MISSING: FdiTooth[] = [48];
+
+export const AllThemePresetsGrid: Story = {
+  parameters: { layout: "padded" },
+  render: (_args, { globals }) => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem" }}>
+      {NAMED_THEMES.map((preset) => (
+        <figure
+          key={preset.id}
+          style={{
+            display: "grid",
+            gap: "0.5rem",
+            justifyItems: "center",
+            alignContent: "start",
+            margin: 0,
+            padding: "0.75rem",
+            border: "1px solid rgba(148, 163, 184, 0.35)",
+            borderRadius: 12,
+            background: preset.previewBg,
+            color: preset.previewFg,
+          }}
+        >
+          <figcaption>
+            <strong>{preset.label}</strong> <code style={{ fontSize: 12 }}>{preset.id}</code>
+          </figcaption>
+          <TeethGraph
+            theme={preset.id}
+            selected={PRESET_SELECTED}
+            missing={PRESET_MISSING}
+            supernumerary={MIXED_SUPERNUMERARY}
+            width={200}
+            height={50}
+          />
+          <small>
+            {translate(globals.locale, "Mixed dentition · missing #48", "혼합 치열 · #48 결손")}
+            <br />
+            {translate(globals.locale, "2 supernumerary teeth", "과잉치 2개")}
+          </small>
+        </figure>
+      ))}
+    </div>
+  ),
+};
+
+function FixedNotationDemo({ locale }: { locale: unknown }) {
+  const [selected, setSelected] = useState<readonly FdiTooth[]>(PRESET_SELECTED);
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((current) =>
+      current.includes(tooth) ? current.filter((other) => other !== tooth) : [...current, tooth],
+    );
+  const shared = {
+    selected,
+    missing: PRESET_MISSING,
+    supernumerary: MIXED_SUPERNUMERARY,
+    width: 480,
+    height: 120,
+    onToothClick: toggle,
+  };
+  const wrappers = [
+    { name: "FdiTeethGraph", notation: "FDI", Chart: FdiTeethGraph },
+    { name: "UniversalTeethGraph", notation: "UNIVERSAL", Chart: UniversalTeethGraph },
+  ] as const;
+
+  return (
+    <div style={{ display: "grid", gap: "1.5rem", justifyItems: "center" }}>
+      <p>
+        {translate(
+          locale,
+          "Both charts share one FDI selection; click a cell in either to update both.",
+          "두 차트는 하나의 FDI 선택을 공유합니다. 어느 쪽이든 칸을 클릭하면 함께 갱신됩니다.",
+        )}
+      </p>
+      {wrappers.map(({ name, notation, Chart }) => (
+        <section key={name} style={{ display: "grid", gap: "0.5rem", justifyItems: "center", maxWidth: 520 }}>
+          <code>{`<${name} />`}</code>
+          <Chart {...shared} />
+          <small>{translate(locale, "describeTeethGraph() summary", "describeTeethGraph() 접근성 요약")}</small>
+          <output lang="en">{describeTeethGraph({ ...shared, notation })}</output>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export const FixedNotationWrappers: Story = {
+  render: (_args, { globals }) => <FixedNotationDemo locale={globals.locale} />,
 };

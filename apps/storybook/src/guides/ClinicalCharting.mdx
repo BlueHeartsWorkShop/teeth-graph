@@ -1,0 +1,173 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Clinical Charting" />
+
+# Clinical Charting · 임상 차팅
+
+## 1. Overview · 개요
+
+**EN** — teeth-graph stores every tooth as a numeric ISO 3950 (FDI) code. `notation="UNIVERSAL"` changes only the displayed label; chart data and callbacks stay in FDI. Supernumerary teeth have no FDI code and are identified by their own string `id`. Sides are always the **patient's** right and left: the patient's right appears on the viewer's left.
+
+**KO** — teeth-graph는 모든 치아를 숫자 ISO 3950(FDI) 코드로 저장합니다. `notation="UNIVERSAL"`은 표시 레이블만 바꾸며, 차트 데이터와 콜백은 FDI를 그대로 사용합니다. 과잉치는 FDI 코드가 없어 별도의 문자열 `id`로 식별합니다. 좌우는 항상 **환자 기준**이며, 환자의 오른쪽이 화면 왼쪽에 표시됩니다.
+
+<table>
+  <thead>
+    <tr><th>Surface · 화면</th><th>Permanent / primary</th><th>Mixed · 혼합</th><th>Supernumerary · 과잉치</th><th>statuses</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Grid (SVG / Canvas / text)</td><td>FDI codes in <code>selected</code> and <code>missing</code></td><td>No <code>dentition</code> option; overlapping positions share one cell</td><td>List after the chart (framework components)</td><td>Not supported · 미지원</td></tr>
+    <tr><td>2D anatomical</td><td>Yes</td><td>Yes</td><td>Drawn in the arch · 치열 위에 표시</td><td>Yes</td></tr>
+    <tr><td>3D</td><td>Yes</td><td>Yes</td><td>3D mesh · 3D 메시</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+## 2. Tooth numbering · 치아 번호 (ISO 3950 ↔ ADA Universal)
+
+### Permanent teeth · 영구치 (32)
+
+<table>
+  <thead>
+    <tr><th>Position · 위치</th><th>Q1 upper right · 상악 우측 (FDI → Universal)</th><th>Q2 upper left · 상악 좌측</th><th>Q3 lower left · 하악 좌측</th><th>Q4 lower right · 하악 우측</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1 Central incisor · 중절치</td><td>11 → 8</td><td>21 → 9</td><td>31 → 24</td><td>41 → 25</td></tr>
+    <tr><td>2 Lateral incisor · 측절치</td><td>12 → 7</td><td>22 → 10</td><td>32 → 23</td><td>42 → 26</td></tr>
+    <tr><td>3 Canine · 견치</td><td>13 → 6</td><td>23 → 11</td><td>33 → 22</td><td>43 → 27</td></tr>
+    <tr><td>4 First premolar · 제1소구치</td><td>14 → 5</td><td>24 → 12</td><td>34 → 21</td><td>44 → 28</td></tr>
+    <tr><td>5 Second premolar · 제2소구치</td><td>15 → 4</td><td>25 → 13</td><td>35 → 20</td><td>45 → 29</td></tr>
+    <tr><td>6 First molar · 제1대구치</td><td>16 → 3</td><td>26 → 14</td><td>36 → 19</td><td>46 → 30</td></tr>
+    <tr><td>7 Second molar · 제2대구치</td><td>17 → 2</td><td>27 → 15</td><td>37 → 18</td><td>47 → 31</td></tr>
+    <tr><td>8 Third molar · 제3대구치</td><td>18 → 1</td><td>28 → 16</td><td>38 → 17</td><td>48 → 32</td></tr>
+  </tbody>
+</table>
+
+### Primary teeth · 유치 (20)
+
+<table>
+  <thead>
+    <tr><th>Position · 위치</th><th>Q5 upper right · 상악 우측 (FDI → Universal)</th><th>Q6 upper left · 상악 좌측</th><th>Q7 lower left · 하악 좌측</th><th>Q8 lower right · 하악 우측</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1 Central incisor · 유중절치</td><td>51 → E</td><td>61 → F</td><td>71 → O</td><td>81 → P</td></tr>
+    <tr><td>2 Lateral incisor · 유측절치</td><td>52 → D</td><td>62 → G</td><td>72 → N</td><td>82 → Q</td></tr>
+    <tr><td>3 Canine · 유견치</td><td>53 → C</td><td>63 → H</td><td>73 → M</td><td>83 → R</td></tr>
+    <tr><td>4 First molar · 제1유구치</td><td>54 → B</td><td>64 → I</td><td>74 → L</td><td>84 → S</td></tr>
+    <tr><td>5 Second molar · 제2유구치</td><td>55 → A</td><td>65 → J</td><td>75 → K</td><td>85 → T</td></tr>
+  </tbody>
+</table>
+
+```ts
+import { fdiToUniversal, universalToFdi } from "@blueheartsworkshop/teeth-graph";
+
+fdiToUniversal(18); // "1"
+fdiToUniversal([11, 55]); // ["8", "A"]
+universalToFdi("t"); // 85 (case-insensitive)
+universalToFdi("33"); // undefined
+```
+
+## 3. Dentition modes · 치열 모드
+
+<table>
+  <thead>
+    <tr><th><code>dentition</code></th><th>Teeth · 치아 수</th><th>FDI codes</th><th>Universal</th><th>Use · 용도</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>"permanent"</code> (default · 기본값)</td><td>32</td><td>11–48</td><td>1–32</td><td>Adult charting · 성인 차팅</td></tr>
+    <tr><td><code>"primary"</code></td><td>20</td><td>51–85</td><td>A–T</td><td>Deciduous dentition · 유치열</td></tr>
+    <tr><td><code>"mixed"</code></td><td>52 (simultaneous · 동시 표시)</td><td>11–48 and 51–85</td><td>1–32 and A–T</td><td>Transitional dentition · 혼합 치열기. Primary arches are drawn inset · 유치열은 안쪽에 표시</td></tr>
+  </tbody>
+</table>
+
+**EN** — `dentition` applies to the 2D anatomical and 3D views. `"mixed"` shows all 52 positions; record exfoliated or unerupted teeth in `missing`.
+
+**KO** — `dentition`은 2D 해부학적 차트와 3D 뷰에 적용됩니다. `"mixed"`는 52개 위치를 모두 표시하므로, 탈락했거나 맹출하지 않은 치아는 `missing`에 기록하세요.
+
+## 4. Tooth status · 치아 상태
+
+**EN** — `ToothStatus` has ten values: `healthy` (default), the eight clinical statuses below, and `missing`. Set them with `statuses`, a partial map keyed by FDI code.
+
+**KO** — `ToothStatus` 값은 총 10개입니다. 기본값 `healthy`, 아래 임상 상태 8개, 그리고 `missing`입니다. FDI 코드를 키로 하는 부분 맵 `statuses`로 지정합니다.
+
+<table>
+  <thead>
+    <tr><th>Status</th><th>Meaning · 의미</th><th>2D anatomical</th><th>3D</th><th>CSS custom property</th><th>Default color</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>healthy</code></td><td>Sound tooth · 건전치</td><td>Base crown fill and outline</td><td>Natural enamel</td><td><code>--tg-tooth-fill</code>, <code>--tg-tooth-stroke</code></td><td>Theme dependent · 테마에 따름</td></tr>
+    <tr><td><code>caries</code></td><td>Dental caries · 우식</td><td>Solid fill, outline #991b1b</td><td>Enamel tint</td><td><code>--tg-status-caries</code></td><td><code>#dc2626</code></td></tr>
+    <tr><td><code>filled</code></td><td>Restoration · 수복(충전)</td><td>Solid fill, outline #1e40af</td><td>Enamel tint</td><td><code>--tg-status-filled</code></td><td><code>#2563eb</code></td></tr>
+    <tr><td><code>crown</code></td><td>Crown restoration · 크라운</td><td>Solid fill, outline #92400e</td><td>Enamel tint</td><td><code>--tg-status-crown</code></td><td><code>#d97706</code></td></tr>
+    <tr><td><code>implant</code></td><td>Implant · 임플란트</td><td>Solid fill, outline #5b21b6</td><td>Enamel tint</td><td><code>--tg-status-implant</code></td><td><code>#7c3aed</code></td></tr>
+    <tr><td><code>root-canal</code></td><td>Endodontic treatment · 근관치료</td><td>Solid fill, outline #9d174d</td><td>Enamel tint</td><td><code>--tg-status-root-canal</code></td><td><code>#db2777</code></td></tr>
+    <tr><td><code>impacted</code></td><td>Impacted tooth · 매복치</td><td>Dashed colored outline, 80% opacity</td><td>Tint, offset toward the root side · 치근 방향 이동</td><td><code>--tg-status-impacted</code></td><td><code>#0891b2</code></td></tr>
+    <tr><td><code>pontic</code></td><td>Bridge pontic · 가공치</td><td>Thick colored outline</td><td>Enamel tint</td><td><code>--tg-status-pontic</code></td><td><code>#4f46e5</code></td></tr>
+    <tr><td><code>retained-root</code></td><td>Retained root · 잔존 치근</td><td>Solid fill, contrasting outline</td><td>Tint, height scaled to 55% · 높이 55%</td><td><code>--tg-status-retained-root</code></td><td><code>#92400e</code></td></tr>
+    <tr><td><code>missing</code></td><td>Missing tooth · 결손치</td><td>Transparent dashed crown with ×, 65% opacity</td><td>Hidden only when listed in <code>missing</code></td><td><code>--tg-missing</code></td><td>Theme dependent · 테마에 따름</td></tr>
+  </tbody>
+</table>
+
+### Precedence rules · 우선순위
+
+<table>
+  <thead>
+    <tr><th>Rule</th><th>EN</th><th>KO</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>The <code>missing</code> array overrides any <code>statuses</code> entry for the same tooth (2D: final status is <code>missing</code>).</td><td><code>missing</code> 배열은 같은 치아의 <code>statuses</code> 값보다 우선합니다(2D: 최종 상태가 <code>missing</code>).</td></tr>
+    <tr><td>2</td><td>Selection colors override status colors. In 2D, the missing style also overrides selection.</td><td>선택색은 상태색보다 우선합니다. 2D에서는 결손 표시가 선택 표시보다 우선합니다.</td></tr>
+    <tr><td>3</td><td><strong>3D caution:</strong> <code>{'statuses: { 16: "missing" }'}</code> does not hide the tooth. Use <code>missing</code>.</td><td><strong>3D 주의:</strong> <code>statuses</code>의 <code>"missing"</code>은 치아를 숨기지 않습니다. <code>missing</code> 배열을 사용하세요.</td></tr>
+  </tbody>
+</table>
+
+```tsx
+<AnatomicalTeethGraph
+  missing={[18]}
+  statuses={{ 16: "crown", 26: "caries", 36: "root-canal", 46: "implant", 48: "impacted" }}
+/>
+```
+
+## 5. Supernumerary teeth · 과잉치 (`SupernumeraryTooth`)
+
+<table>
+  <thead>
+    <tr><th>Field</th><th>Type</th><th>Required · 필수</th><th>Default · 기본값</th><th>Description · 설명</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>id</code></td><td><code>string</code></td><td>Yes</td><td>—</td><td>Unique identifier · 고유 식별자</td></tr>
+    <tr><td><code>arch</code></td><td><code>{'"upper" | "lower"'}</code></td><td>Yes</td><td>—</td><td>Maxilla or mandible · 상악 또는 하악</td></tr>
+    <tr><td><code>between</code></td><td><code>{'readonly [FdiTooth, FdiTooth]'}</code></td><td>No</td><td>—</td><td>Midpoint of two teeth in the same arch; wins over <code>near</code> · 같은 악궁 두 치아의 중점, <code>near</code>보다 우선</td></tr>
+    <tr><td><code>near</code></td><td><code>FdiTooth</code></td><td>No</td><td>—</td><td>Reference tooth in the same arch · 같은 악궁의 기준 치아</td></tr>
+    <tr><td><code>side</code></td><td><code>{'"center" | "buccal" | "palatal" | "lingual" | "mesial" | "distal"'}</code></td><td>No</td><td>With <code>between</code>: palatal (upper) or lingual (lower). With <code>near</code>: distal for terminal molars (x8, primary x5), otherwise palatal or lingual. Neither: center.</td><td>Offset direction from the reference · 기준 위치로부터의 방향</td></tr>
+    <tr><td><code>kind</code></td><td><code>{'"conical" | "tuberculate" | "supplemental" | "odontoma"'}</code></td><td>No</td><td><code>"conical"</code></td><td>Morphology · 형태 (원추형, 결절형, 보충형, 치아종)</td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td>No</td><td><code>id</code></td><td>Displayed label · 표시 레이블</td></tr>
+    <tr><td><code>status</code></td><td><code>ToothStatus</code></td><td>No</td><td><code>"healthy"</code></td><td>Clinical status; in 3D <code>"missing"</code> omits the mesh · 임상 상태, 3D에서 <code>"missing"</code>은 표시하지 않음</td></tr>
+    <tr><td><code>selected</code></td><td><code>boolean</code></td><td>No</td><td><code>false</code></td><td>Selection state, managed by the caller · 선택 상태(호출자 관리)</td></tr>
+  </tbody>
+</table>
+
+### Clinical examples · 임상 예시
+
+<table>
+  <thead>
+    <tr><th>Case · 증례</th><th>Location · 위치</th><th>Placement fields</th><th>Typical kind</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Mesiodens · 정중 과잉치</td><td>Between the upper central incisors · 상악 중절치 사이</td><td><code>{'arch: "upper", between: [11, 21]'}</code></td><td><code>conical</code></td></tr>
+    <tr><td>Paramolar · 방대구치</td><td>Buccal to the molars · 대구치 협측</td><td><code>{'arch: "upper", between: [16, 17], side: "buccal"'}</code></td><td><code>conical</code></td></tr>
+    <tr><td>Distomolar · 원심 제4대구치</td><td>Distal to the third molar · 제3대구치 원심</td><td><code>{'arch: "lower", near: 48, side: "distal"'}</code></td><td><code>supplemental</code></td></tr>
+  </tbody>
+</table>
+
+```ts
+import type { SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
+
+export const supernumerary: readonly SupernumeraryTooth[] = [
+  { id: "mesiodens", label: "Md", arch: "upper", between: [11, 21] },
+  { id: "paramolar", label: "Pm", arch: "upper", between: [16, 17], side: "buccal" },
+  { id: "distomolar", label: "Dm", arch: "lower", near: 48, side: "distal", kind: "supplemental" },
+];
+```
+
+**EN** — Choose a reference tooth that exists in the displayed `dentition`. A reference from another arch or a hidden dentition falls back to a midline position.
+
+**KO** — 표시 중인 `dentition`에 있는 치아를 기준으로 지정하세요. 다른 악궁이나 표시되지 않는 치열을 지정하면 정중선 위치로 대체됩니다.

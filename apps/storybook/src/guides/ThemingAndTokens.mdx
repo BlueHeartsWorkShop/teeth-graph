@@ -1,0 +1,157 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Theming & CSS Tokens" />
+
+# Theming & CSS Tokens · 테마와 CSS 토큰
+
+## 1. CSS-first architecture · CSS 우선 구조
+
+**EN** — Colors and the font are CSS custom properties declared on `.tg`, the root class of every 2D chart. A theme preset is one extra class on the same element that reassigns those properties. Import `styles.css` once from your package.
+
+**KO** — 색상과 글꼴은 모든 2D 차트의 루트 클래스 `.tg`에 선언된 CSS 커스텀 속성입니다. 테마 프리셋은 같은 요소에 클래스를 하나 더 붙여 이 값을 재정의합니다. 사용하는 패키지의 `styles.css`를 한 번 import하세요.
+
+> **Important · 중요** — `.tg` declares the tokens itself, so a value set on an **ancestor** is not inherited. Target the chart element. · `.tg`가 토큰을 직접 선언하므로 **상위 요소**에 지정한 값은 상속되지 않습니다. 차트 요소를 직접 선택하세요.
+
+```css
+/* Two classes outrank .tg and the preset classes. · 클래스 두 개로 .tg와 프리셋보다 우선 */
+.tg.clinic-brand {
+  --tg-selected-fill: #0f766e;
+  --tg-selected-stroke: #134e4a;
+}
+```
+
+## 2. Built-in presets · 내장 테마 5종
+
+**EN** — `ChartTheme` also includes `"default"`, which adds no class and follows the system color scheme. `getThemeClassName(theme)` returns the class name.
+
+**KO** — `ChartTheme`에는 클래스를 추가하지 않고 시스템 색상 모드를 따르는 `"default"`도 있습니다. `getThemeClassName(theme)`가 클래스 이름을 반환합니다.
+
+<table>
+  <thead>
+    <tr><th><code>theme</code></th><th>CSS class</th><th>Label</th><th>Scheme</th><th>Intended clinical use · 용도</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>clinical</code></td><td><code>.tg--theme-clinical</code></td><td>Clinical EMR</td><td>light</td><td>EMR screens, chairside charting · EMR 화면, 진료 중 차팅</td></tr>
+    <tr><td><code>radiology</code></td><td><code>.tg--theme-radiology</code></td><td>Radiology Dark</td><td>dark</td><td>Dim reading rooms, beside radiographs · 어두운 판독 환경</td></tr>
+    <tr><td><code>pediatric</code></td><td><code>.tg--theme-pediatric</code></td><td>Pediatric Pastel</td><td>light</td><td>Pediatric practice, patient and family education · 소아치과, 보호자 설명</td></tr>
+    <tr><td><code>high-contrast</code></td><td><code>.tg--theme-high-contrast</code></td><td>High Contrast</td><td>dark</td><td>Low vision, glare, projection · 저시력, 눈부심, 투사 화면</td></tr>
+    <tr><td><code>paper</code></td><td><code>.tg--theme-paper</code></td><td>Paper Print</td><td>light</td><td>Printed reports and referrals · 출력 보고서, 의뢰서</td></tr>
+  </tbody>
+</table>
+
+### How to apply · 적용 방법
+
+<table>
+  <thead>
+    <tr><th>Package</th><th>Method · 방법</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>React</td><td><code>{'theme="radiology"'}</code> on the grid and anatomical components</td></tr>
+    <tr><td>Vue</td><td><code>{'class="tg--theme-radiology"'}</code></td></tr>
+    <tr><td>Svelte</td><td><code>{'class="tg--theme-radiology"'}</code></td></tr>
+    <tr><td>Web Component</td><td>A class on the host does not reach the inner <code>.tg</code>. Write a descendant rule (below). · 호스트 클래스는 내부에 적용되지 않으므로 하위 선택자를 작성합니다.</td></tr>
+    <tr><td>3D</td><td><code>theme</code> option: scene background and selection color (not CSS driven) · 배경색과 선택색</td></tr>
+  </tbody>
+</table>
+
+**EN** — In the Vue, Svelte and Web Component wrappers the supernumerary list sits outside the chart element, so a class on the chart does not style that list.
+
+**KO** — Vue, Svelte, Web Component에서는 과잉치 목록이 차트 요소 밖에 있으므로, 차트에 붙인 클래스가 목록에는 적용되지 않습니다.
+
+```css
+teeth-graph.brand .tg {
+  --tg-fg: #0f2942;
+  --tg-bg: #f0f7ff;
+}
+```
+
+## 3. Token reference · 토큰 전체 목록
+
+**EN** — Default values are written as light / dark. A dash means the preset does not override the token.
+
+**KO** — 기본값은 light / dark 순서입니다. —는 프리셋이 재정의하지 않는 값입니다.
+
+<table>
+  <thead>
+    <tr><th>Token</th><th>Purpose · 용도</th><th>Default</th><th>clinical</th><th>radiology</th><th>pediatric</th><th>high-contrast</th><th>paper</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>--tg-fg</code></td><td>Text, labels, grid glyphs · 전경</td><td>#171717 / #f5f5f5</td><td>#0f2942</td><td>#e2f1ff</td><td>#3b2f2f</td><td>#ffffff</td><td>#1c1917</td></tr>
+    <tr><td><code>--tg-bg</code></td><td>Background · 배경</td><td>#fff / #151515</td><td>#f0f7ff</td><td>#090f18</td><td>#fffaf2</td><td>#000000</td><td>#faf8f3</td></tr>
+    <tr><td><code>--tg-axis</code></td><td>Axes, midline · 축, 정중선</td><td>currentcolor</td><td>#0284c7</td><td>#38bdf8</td><td>#fb923c</td><td>#fde047</td><td>#57534e</td></tr>
+    <tr><td><code>--tg-missing</code></td><td>Missing marks · 결손</td><td>#a12832 / #ff9b9d</td><td>#be123c</td><td>#fb7185</td><td>#e11d48</td><td>#ff4d6d</td><td>#991b1b</td></tr>
+    <tr><td><code>--tg-primary</code></td><td>Primary and supernumerary accent · 유치·과잉치</td><td>#16576c / #9ddded</td><td>#0d9488</td><td>#2dd4bf</td><td>#0ea5e9</td><td>#22d3ee</td><td>#3f6212</td></tr>
+    <tr><td><code>--tg-hover-bg</code></td><td>Hover and focus fill · 호버</td><td>#dbeafe / #243b58</td><td>#bae6fd</td><td>#16304c</td><td>#fed7aa</td><td>#333300</td><td>#e7e5e4</td></tr>
+    <tr><td><code>--tg-focus-ring</code></td><td>Keyboard focus · 포커스 링</td><td>#164bad / #a7c7ff</td><td>#0369a1</td><td>#7dd3fc</td><td>#ea580c</td><td>#fde047</td><td>#292524</td></tr>
+    <tr><td><code>--tg-font-family</code></td><td>Chart font · 글꼴</td><td>ui-monospace, monospace</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-tooth-fill</code></td><td>Crown fill · 치관 채움</td><td>#faf8f3 / #2b313a</td><td>#ffffff</td><td>#172436</td><td>#fffefb</td><td>#111111</td><td>#ffffff</td></tr>
+    <tr><td><code>--tg-tooth-stroke</code></td><td>Crown outline · 치관 외곽선</td><td>#64748b / #94a3b8</td><td>#38bdf8</td><td>#38bdf8</td><td>#f59e0b</td><td>#ffffff</td><td>#44403c</td></tr>
+    <tr><td><code>--tg-gum-stroke</code></td><td>Gum arc · 잇몸선</td><td>#f3c6cc / #5b343c</td><td>#cbd5e1</td><td>#1e293b</td><td>#fecdd3</td><td>#52525b</td><td>#d6d3d1</td></tr>
+    <tr><td><code>--tg-selected-fill</code></td><td>Selected crown fill · 선택 채움</td><td>#2563eb / #3b82f6</td><td>#0284c7</td><td>#0ea5e9</td><td>#f97316</td><td>#fde047</td><td>#44403c</td></tr>
+    <tr><td><code>--tg-selected-stroke</code></td><td>Selected outline · 선택 외곽선</td><td>#1d4ed8 / #93c5fd</td><td>#0369a1</td><td>#bae6fd</td><td>#c2410c</td><td>#ffffff</td><td>#1c1917</td></tr>
+    <tr><td><code>--tg-status-caries</code></td><td>caries</td><td>#dc2626</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-filled</code></td><td>filled</td><td>#2563eb</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-crown</code></td><td>crown</td><td>#d97706</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-implant</code></td><td>implant</td><td>#7c3aed</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-root-canal</code></td><td>root-canal</td><td>#db2777</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-impacted</code></td><td>impacted</td><td>#0891b2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-pontic</code></td><td>pontic</td><td>#4f46e5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><code>--tg-status-retained-root</code></td><td>retained-root</td><td>#92400e</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+**EN** — The `TOOTH_STATUS_COLORS` JavaScript export holds the same status colors and is what 3D uses. Overriding a CSS token does not change 3D.
+
+**KO** — JavaScript export `TOOTH_STATUS_COLORS`가 같은 상태색을 담고 있으며 3D는 이 값을 사용합니다. CSS 토큰을 바꿔도 3D에는 반영되지 않습니다.
+
+## 4. Dark mode & color-scheme · 다크 모드
+
+<table>
+  <thead>
+    <tr><th>Mode</th><th>How · 방법</th><th>Behavior · 동작</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>System · 시스템</td><td>No extra class · 클래스 없음</td><td><code>{'color-scheme: light dark'}</code> and <code>light-dark()</code> follow the OS setting · OS 설정을 따름</td></tr>
+    <tr><td>Force light · 라이트 고정</td><td><code>.tg--light</code></td><td>Sets <code>{'color-scheme: light'}</code></td></tr>
+    <tr><td>Force dark · 다크 고정</td><td><code>.tg--dark</code></td><td>Sets <code>{'color-scheme: dark'}</code></td></tr>
+  </tbody>
+</table>
+
+**EN** — Put `.tg--light` or `.tg--dark` on the chart element itself. Presets have a fixed scheme and, being declared later in the stylesheet, win over these two classes. `light-dark()` needs a current browser (Chrome 123+, Firefox 120+, Safari 17.5+).
+
+**KO** — `.tg--light`, `.tg--dark`는 차트 요소에 직접 붙이세요. 프리셋은 색상 모드가 고정되어 있고 스타일시트에서 뒤에 선언되므로 이 두 클래스보다 우선합니다. `light-dark()`는 최신 브라우저가 필요합니다(Chrome 123+, Firefox 120+, Safari 17.5+).
+
+```tsx
+<AnatomicalTeethGraph className="tg--dark" />
+```
+
+## 5. Accessibility checklist · 접근성 점검표 (WCAG 2.1 AA)
+
+**EN** — This is a verification checklist for your application, not a conformance claim for the library.
+
+**KO** — 애플리케이션에서 확인할 점검표이며, 라이브러리의 적합성 인증을 뜻하지 않습니다.
+
+<table>
+  <thead>
+    <tr><th>Check · 항목</th><th>Built in · 제공 기능</th><th>Your action · 할 일</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Keyboard: <kbd>Tab</kbd> (2.1.1)</td><td>Interactive teeth have <code>{'tabindex="0"'}</code> and <code>{'role="button"'}</code>; focus ring uses <code>--tg-focus-ring</code></td><td>Provide a click handler (Web Component: <code>interactive</code>) · 콜백을 연결해야 활성화됨</td></tr>
+    <tr><td>Keyboard: <kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Both activate a tooth; default scrolling is prevented · 두 키로 활성화</td><td>Test with keyboard only · 키보드만으로 확인</td></tr>
+    <tr><td>Name (1.1.1, 4.1.2)</td><td>Default <code>aria-label</code> from <code>describeTeethGraph</code> (selected, missing, supernumerary); each interactive tooth has its own name, and 2D anatomical includes the status</td><td>The summary is English and omits <code>statuses</code>. Pass <code>ariaLabel</code> (Web Component: <code>aria-label</code>) for localized text · 요약은 영어이며 상태를 포함하지 않음</td></tr>
+    <tr><td>State: <code>aria-pressed</code></td><td>Reflects selection on interactive teeth and supernumerary buttons · 선택 상태 반영</td><td>Update <code>selected</code> in your state · 상태를 갱신</td></tr>
+    <tr><td>Use of color (1.4.1)</td><td>Missing, impacted and pontic differ by ×, dashes or line width; other statuses differ mainly by color</td><td>Add a legend or text list of statuses · 범례나 텍스트 목록 제공</td></tr>
+    <tr><td>Contrast (1.4.3, 1.4.11)</td><td><code>high-contrast</code> preset</td><td>Measure your combinations, including status colors · 대비 직접 측정. There is no <code>prefers-contrast</code> or <code>forced-colors</code> rule.</td></tr>
+    <tr><td>Reduced motion</td><td>Only 120ms color, opacity and transform transitions. No <code>prefers-reduced-motion</code> rule is shipped · 규칙 미포함</td><td>Add the override below · 아래 규칙 추가</td></tr>
+    <tr><td>3D keyboard access</td><td>The canvas is pointer only; the React container is <code>{'role="img"'}</code> · 포인터 전용</td><td>Pair it with a 2D chart for the same actions · 2D 차트를 함께 제공</td></tr>
+  </tbody>
+</table>
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .tg-anatomical__tooth,
+  .tg-anatomical__crown {
+    transition: none;
+  }
+}
+```

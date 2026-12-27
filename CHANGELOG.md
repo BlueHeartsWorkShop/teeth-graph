@@ -11,10 +11,25 @@ Initial release.
 - `@blueheartsworkshop/teeth-graph`: ISO 3950 (FDI) and ADA Universal conversion for 32 permanent and 20 primary teeth,
   contiguous grouping, range formatting, grid layout, 2D anatomical odontogram layout (`buildAnatomicalChart` for `arch`
   and `linear`), 5 built-in theme presets (`clinical`, `radiology`, `pediatric`, `high-contrast`, `paper`), clinical
-  `ToothStatus` coloring (`caries`, `filled`, `crown`, `implant`, `root-canal`, `missing`), and HiDPI Canvas rendering.
+  `ToothStatus` coloring (`caries`, `filled`, `crown`, `implant`, `root-canal`, `missing`, `impacted`, `pontic`,
+  `retained-root`), and HiDPI Canvas rendering.
 - `@blueheartsworkshop/teeth-graph-react`, `-vue`, `-svelte` and `-wc`: SVG, Canvas and Universal text charts with optional
   pointer and keyboard selection, plus `AnatomicalTeethGraph` in React.
 - `@blueheartsworkshop/teeth-graph-3d`: Interactive Three.js 3D dental arch viewer (`createTeethGraph3D` and React
   `TeethGraph3D`) with a clean-room MIT procedural 52-tooth + gingiva + articulated jaw GLB (`dental-arch.glb`) synced
   with FDI selection, tooth statuses, jaw opening, and themes.
 - Light, dark, and preset themes through CSS custom properties.
+- Mixed dentition (`dentition="mixed"`): the 32 permanent and 20 primary teeth shown together by `buildAnatomicalChart`
+  (`arch` and `linear`), React `AnatomicalTeethGraph`, and the 3D viewer. The grid charts have no `dentition` option.
+- Supernumerary teeth (`SupernumeraryTooth[]` through `supernumerary`), identified by their own `id` rather than an FDI
+  code, with `conical`, `tuberculate`, `supplemental` and `odontoma` kinds and `between` / `near` / `side` placement:
+  - Core: `buildAnatomicalChart` cells and the accessible summary (`describeTeethGraph`,
+    `formatSupernumerarySummary`).
+  - React, Vue, Svelte and Web Component grid charts: a labelled badge strip after the chart (placement fields are not
+    used). Badges become buttons with `onSupernumeraryClick` (React, Svelte), `@supernumerary-click` (Vue), or the
+    `interactive` attribute and `supernumerary-click` event (Web Component).
+  - React `AnatomicalTeethGraph`: positioned SVG outlines per kind.
+  - 3D: procedural meshes per kind, with `onSupernumeraryClick` and `onSupernumeraryHover`.
+- Extended clinical statuses `impacted`, `pontic` and `retained-root`, with matching `TOOTH_STATUS_COLORS` entries and
+  `--tg-status-*` CSS custom properties. In 3D, `impacted` also offsets the tooth toward the gum and `retained-root`
+  shortens it.
