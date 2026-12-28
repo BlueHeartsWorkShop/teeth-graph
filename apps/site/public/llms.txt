@@ -1,0 +1,47 @@
+# Teeth Graph
+
+> Teeth Graph v0.1.0 is an MIT-licensed TypeScript toolkit by BlueHeartsWorkShop for interactive dental charts (odontograms) on the web. It provides compact 2D grids, anatomical SVG charts, and a Three.js dental arch.
+
+- [Source repository](https://github.com/BlueHeartsWorkShop/teeth-graph)
+- [Project site](https://blueheartsworkshop.github.io/teeth-graph/)
+- [Interactive Theme Builder](https://blueheartsworkshop.github.io/teeth-graph/#/theme-builder)
+
+## npm packages
+
+- [@blueheartsworkshop/teeth-graph](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph): Dependency-free core with numbering, range formatting, chart models, Canvas rendering, and shared CSS.
+- [@blueheartsworkshop/teeth-graph-react](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph-react): React grid charts and the anatomical SVG chart, with arch and linear layouts.
+- [@blueheartsworkshop/teeth-graph-vue](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph-vue): Vue 3 grid chart and re-exported core models.
+- [@blueheartsworkshop/teeth-graph-svelte](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph-svelte): Svelte 5 grid chart, re-exported core models, and a server entry.
+- [@blueheartsworkshop/teeth-graph-wc](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph-wc): Light DOM `<teeth-graph>` custom element and re-exported core models.
+- [@blueheartsworkshop/teeth-graph-3d](https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph-3d): Three.js controller, `/react` wrapper, and bundled `dental-arch.glb`.
+
+## Capabilities
+
+- Numbering: FDI (ISO 3950) uses two digits for quadrant and tooth position. ADA Universal uses 1–32 for permanent teeth and A–T for primary teeth. `fdiToUniversal` and `universalToFdi` convert between systems. Display notation changes labels. Selection, missing-tooth data, status keys, and standard tooth callbacks use FDI.
+- 2D rendering: SVG, HiDPI Canvas, and text grid presentations, plus a DOM-free anatomical chart model and React SVG odontogram. Utilities group contiguous teeth, format ranges, and generate screen-reader summaries.
+- Clinical charting: Permanent, primary, and mixed dentition in anatomical and 3D views, with shared selection, missing-tooth, status, and supernumerary data. Statuses include caries, crowns, implants, impacted teeth, pontics, and retained roots.
+- 3D viewer: Interactive tooth picking and hover, jaw and camera controls, custom GLB support, and synchronization with 2D charts through shared state.
+- Theming: `--tg-*` CSS tokens, light and dark color schemes, and clinical, radiology, pediatric, high-contrast, and paper presets.
+
+## Documentation
+
+- API reference — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/api?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/api?lang=ko)
+- Clinical charting — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/clinical-charting?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/clinical-charting?lang=ko)
+- Theming — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/theming?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/theming?lang=ko)
+- Framework integration — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/frameworks?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/frameworks?lang=ko)
+- 3D dental arch — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/3d?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/3d?lang=ko)
+- Storybook guide — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/storybook?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/storybook?lang=ko)
+- Architecture — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/architecture?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/architecture?lang=ko)
+- Accessibility — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/accessibility?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/accessibility?lang=ko)
+- Troubleshooting — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/troubleshooting?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/troubleshooting?lang=ko)
+- Releasing — [EN](https://blueheartsworkshop.github.io/teeth-graph/#/docs/releasing?lang=en) · [KO](https://blueheartsworkshop.github.io/teeth-graph/#/docs/releasing?lang=ko)
+- [Markdown sources for all guides](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/docs)
+- [Contributing](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CONTRIBUTING.md)
+
+## Live demos
+
+- [React 2D and 3D demo](https://blueheartsworkshop.github.io/teeth-graph/demo/)
+- [Vue demo](https://blueheartsworkshop.github.io/teeth-graph/demo-vue/)
+- [Svelte demo](https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/)
+- [Web Component demo](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/)
+- [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/)

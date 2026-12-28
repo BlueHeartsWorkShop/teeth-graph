@@ -6,6 +6,7 @@ export const docSlugs = [
   "theming",
   "frameworks",
   "3d",
+  "storybook",
   "architecture",
   "accessibility",
   "troubleshooting",

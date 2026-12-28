@@ -32,6 +32,7 @@ jobs:
       - run: pnpm check:release
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
       - run: pnpm test:coverage
       - name: Summarize coverage
         run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
@@ -39,7 +40,6 @@ jobs:
         with:
           name: coverage-node-${{ matrix.node }}
           path: coverage/
-      - run: pnpm build
       - name: Smoke test built packages in plain Node
         run: node scripts/smoke-dist.mjs
       - run: pnpm check:packages

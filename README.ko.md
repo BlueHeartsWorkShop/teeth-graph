@@ -388,6 +388,7 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 | 테마          | [theming.md](./docs/theming.md)                     | [theming.ko.md](./docs/theming.ko.md)                     |
 | 임상 차팅     | [clinical-charting.md](./docs/clinical-charting.md) | [clinical-charting.ko.md](./docs/clinical-charting.ko.md) |
 | 3D            | [3d.md](./docs/3d.md)                               | [3d.ko.md](./docs/3d.ko.md)                               |
+| Storybook     | [storybook.md](./docs/storybook.md)                 | [storybook.ko.md](./docs/storybook.ko.md)                 |
 | 아키텍처      | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)           | [ARCHITECTURE.ko.md](./docs/ARCHITECTURE.ko.md)           |
 | 접근성        | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md)         | [ACCESSIBILITY.ko.md](./docs/ACCESSIBILITY.ko.md)         |
 | 장애 대응     | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)     | [TROUBLESHOOTING.ko.md](./docs/TROUBLESHOOTING.ko.md)     |

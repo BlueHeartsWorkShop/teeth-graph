@@ -127,7 +127,7 @@ Call `defineTeethGraph()` in a browser entry point or client mount hook. If a fr
 - [Project README](../../README.md)
 - [Architecture](../../docs/ARCHITECTURE.md)
 - [Accessibility](../../docs/ACCESSIBILITY.md)
-- [Troubleshooting](../../docs/TROUBLESHOOTING.md)
+- [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](../../docs/api.md) · [Frameworks](../../docs/frameworks.md) · [Theming](../../docs/theming.md) · [Clinical charting](../../docs/clinical-charting.md) · [3D](../../docs/3d.md)
 
 ## License
 

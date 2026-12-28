@@ -125,9 +125,9 @@ Node에서도 모듈을 가져올 수 있습니다. 커스텀 엘리먼트 레�
 ## 관련 문서
 
 - [프로젝트 README](../../README.ko.md)
-- [아키텍처](../../docs/ARCHITECTURE.md)
-- [접근성](../../docs/ACCESSIBILITY.md)
-- [문제 해결](../../docs/TROUBLESHOOTING.md)
+- [아키텍처](../../docs/ARCHITECTURE.ko.md)
+- [접근성](../../docs/ACCESSIBILITY.ko.md)
+- [문제 해결](../../docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
 
 ## 라이선스
 
