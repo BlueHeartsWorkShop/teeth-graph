@@ -164,7 +164,7 @@ FDI는 숫자 두 자리다. 십의 자리는 환자 기준 사분면, 일의 �
 
 표의 `a / b`에서 `arch` 반경은 X / Y, `linear`의 Y는 상악 / 하악이다. `arch`의 두 행은 같은 악궁 중심(Y=210/250)과 같은 `theta` 식을 사용하며 view box는 `0 0 640 460`이다. `arch`의 `scaleX`·`scaleY`에는 치아 종류 보정(대구치 1.08, 절치 0.92)이 곱해진다. `linear` 혼합치열의 view box는 `0 0 640 320`이고 잇몸선은 Y=40/280이다.
 
-3D는 같은 GLB의 52개 치아를 모두 표시한다(`missing` 제외). 모델 로드 시 `captureArchPositions`가 유치마다 악궁 중심 방향 0.1, 상악 Y -0.06 / 하악 Y +0.06의 오프셋을 계산한다. 이 오프셋은 `dentition="mixed"`이고 계승 영구치(`유치 코드 - 40`, 예: 55 → 15)가 모델에 있으며 `missing`에 없을 때만 적용한다. 계승치가 `missing`이면 유치는 원래 자리에 남는다. 잇몸 메시는 치열에 따라 바뀌지 않는다. 2D는 계승치 결손 여부와 관계없이 유치를 내측 행에 둔다.
+3D는 같은 GLB의 52개 치아를 모두 표시한다(`missing` 제외). 모델 로드 시 `captureArchLayout`이 유치마다 악궁 중심 방향 0.1, 상악 Y -0.06 / 하악 Y +0.06의 오프셋을 계산한다. `dentition="mixed"`에서는 계승 영구치(`유치 코드 - 40`, 예: 55 → 15)가 존재하는지 또는 `missing`인지와 관계없이 모든 유치에 이 안쪽·수직 오프셋을 일관되게 적용하며, 2D 배치와 맞춘다. `impacted` 오프셋도 부모 로컬 좌표계로 변환한다. 잇몸 메시는 치열에 따라 바뀌지 않는다.
 
 그리드 차트(`TeethGraph`, `<teeth-graph>`)에는 `dentition` 옵션이 없다. 영구치와 유치의 같은 위치(예: 11과 51)는 한 셀을 공유한다.
 
@@ -208,7 +208,7 @@ FDI는 숫자 두 자리다. 십의 자리는 환자 기준 사분면, 일의 �
 - `mesial`·`distal`은 접선 방향 0.19, `buccal`은 바깥쪽 0.15, `palatal`·`lingual`은 안쪽 0.15만큼 이동한다.
 - 상악은 Z축으로 180° 회전한다. 하악은 `lower_jaw`에 추가해 턱과 함께 움직인다.
 - `status="missing"`은 메시를 만들지 않는다. `impacted`와 `retained-root`의 변형은 7.3절을 따른다.
-- `setState`에서 `supernumerary` 배열 참조가 바뀐 경우에만 기존 메시·지오메트리·재질을 해제하고 다시 만든다. `dispose()`도 함께 해제한다.
+- 유치를 기준으로 하는 과잉치는 혼합치열의 유치 오프셋을 따른다. `setState`에서 `supernumerary` 배열 참조가 바뀌거나, `supernumerary`가 비어 있지 않은 상태에서 `dentition`이 바뀌면 기존 메시·지오메트리·재질을 해제하고 다시 만든다. `dispose()`도 함께 해제한다.
 - 레이캐스트 대상에 포함되며 `onSupernumeraryClick`, `onSupernumeraryHover`에 원본 객체를 전달한다.
 
 **접근성.** `describeTeethGraph`는 요약 끝에 ` Supernumerary: <레이블 목록>.`을 덧붙인다.

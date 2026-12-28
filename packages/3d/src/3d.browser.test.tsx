@@ -81,6 +81,53 @@ describe("TeethGraph3D", () => {
     expect(container.querySelector("canvas")).toBeNull();
   });
 
+  it("transitions primary to mixed with missing successors and a primary supernumerary", async () => {
+    const supernumerary: readonly SupernumeraryTooth[] = [
+      { id: "S-primary", arch: "upper", near: 51, side: "palatal", kind: "conical" },
+    ];
+    let loaded = false;
+    const { container, rerender, unmount } = await render(
+      <TeethGraph3D
+        width={320}
+        height={240}
+        dentition="primary"
+        missing={[11, 15, 35, 41]}
+        supernumerary={supernumerary}
+        onLoad={() => {
+          loaded = true;
+        }}
+      />,
+    );
+
+    expect(container.querySelector("canvas")).not.toBeNull();
+    await expect.poll(() => loaded, { timeout: 5000 }).toBe(true);
+
+    await rerender(
+      <TeethGraph3D
+        width={320}
+        height={240}
+        dentition="mixed"
+        missing={[11, 15, 35, 41]}
+        supernumerary={supernumerary}
+      />,
+    );
+    expect(container.querySelector("canvas")).not.toBeNull();
+
+    await rerender(
+      <TeethGraph3D
+        width={320}
+        height={240}
+        dentition="primary"
+        missing={[11, 15, 35, 41]}
+        supernumerary={supernumerary}
+      />,
+    );
+    expect(container.querySelector("canvas")).not.toBeNull();
+
+    await unmount();
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+
   it("handles invalid inputs and early dispose safely without throwing", async () => {
     const invalidExtra: readonly SupernumeraryTooth[] = [
       { id: "bad", arch: "upper", kind: "unknown" as never, near: 99 as never, status: "toString" as never },
