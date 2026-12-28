@@ -35,13 +35,13 @@ The default theme declares `color-scheme: light dark` and uses `light-dark()`, s
 
 How each integration applies a preset:
 
-| Integration   | Usage                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| React         | `theme="radiology"`                                                                                                      |
-| Vue           | `class="tg--theme-radiology"`                                                                                            |
-| Svelte        | `class="tg--theme-radiology"`                                                                                            |
-| Web Component | No theme attribute, and the inner element's class is reset on every render. Override tokens with `teeth-graph .tg { … }` |
-| Vanilla       | `element.classList.add("tg", getThemeClassName("radiology"))`                                                            |
+| Integration   | Usage                                                          |
+| ------------- | -------------------------------------------------------------- |
+| React         | `theme="radiology"`                                            |
+| Vue           | `theme="radiology"` (or `class="tg--theme-radiology"`)         |
+| Svelte        | `theme="radiology"` (or `class="tg--theme-radiology"`)         |
+| Web Component | `theme="radiology"` attribute or `element.theme = "radiology"` |
+| Vanilla       | `element.classList.add("tg", getThemeClassName("radiology"))`  |
 
 ## Token reference
 

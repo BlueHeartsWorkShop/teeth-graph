@@ -31,4 +31,11 @@ for (const generate of ["client", "server"]) {
 const wc = await load("wc/dist/index.js");
 assert.equal(typeof wc.defineTeethGraph, "function");
 
+const threeD = await load("3d/dist/index.js");
+assert.equal(typeof threeD.createTeethGraph3D, "function");
+assert.equal(typeof threeD.getDefaultDentalArchModelUrl, "function");
+
+const threeDReact = await load("3d/dist/react.js");
+assert.equal(typeof threeDReact.TeethGraph3D, "function");
+
 console.log("Built packages load in Node.");

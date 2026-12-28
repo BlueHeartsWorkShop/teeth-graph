@@ -15,6 +15,7 @@
     CHART_VIEW_BOX,
     chartCells,
     chartPresentation,
+    getThemeClassName,
     observeFdiCanvas,
     universalChartText,
   } from "@blueheartsworkshop/teeth-graph";
@@ -26,13 +27,11 @@
   const interactive = $derived(props.onToothClick !== undefined);
   const view = $derived(chartPresentation(props, interactive));
   const chart = $derived(chartCells(props, interactive));
-  const classes = $derived(props.class ? `tg ${props.class}` : "tg");
-  const css = $derived(
-    `color: ${view.color}; background-color: ${view.backgroundColor}; font-family: ${view.fontFamily}; ${props.style ?? ""}`,
-  );
-  const box = $derived(
-    `${view.width === undefined ? "" : `width: ${view.width}px; `}${view.height === undefined ? "" : `height: ${view.height}px; `}${css}`,
-  );
+  const themeClass = $derived(getThemeClassName(props.theme));
+  const classes = $derived(["tg", themeClass, props.class].filter(Boolean).join(" "));
+  const stripClasses = $derived(["tg", "tg__supernumerary", themeClass].filter(Boolean).join(" "));
+  const widthStyle = $derived(view.width === undefined ? null : `${view.width}px`);
+  const heightStyle = $derived(view.height === undefined ? null : `${view.height}px`);
 
   const badge =
     "margin: 0 0.15em; padding: 0 0.35em; border: 1px solid currentcolor; border-radius: 0.35em; font: inherit; color: inherit; background: transparent";
@@ -45,14 +44,36 @@
 </script>
 
 {#if view.surface === "text"}
-  <span class={classes} style={box} role="img" aria-label={view.label}>{universalChartText(props)}</span>
+  <span
+    class={classes}
+    style={props.style}
+    style:color={view.color}
+    style:background-color={view.backgroundColor}
+    style:font-family={view.fontFamily}
+    style:width={widthStyle}
+    style:height={heightStyle}
+    role="img"
+    aria-label={view.label}>{universalChartText(props)}</span>
 {:else if view.surface === "canvas"}
   <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
-  <canvas bind:this={canvas} class={classes} style={box} role="img" aria-label={view.label}>{view.label}</canvas>
+  <canvas
+    bind:this={canvas}
+    class={classes}
+    style={props.style}
+    style:color={view.color}
+    style:background-color={view.backgroundColor}
+    style:font-family={view.fontFamily}
+    style:width={widthStyle}
+    style:height={heightStyle}
+    role="img"
+    aria-label={view.label}>{view.label}</canvas>
 {:else}
   <svg
     class={classes}
-    style={css}
+    style={props.style}
+    style:color={view.color}
+    style:background-color={view.backgroundColor}
+    style:font-family={view.fontFamily}
     width={view.width}
     height={view.height}
     viewBox={CHART_VIEW_BOX}
@@ -94,10 +115,12 @@
   </svg>
 {/if}{#if props.supernumerary?.length}
   <span
-    class="tg__supernumerary"
+    class={stripClasses}
     role="group"
     aria-label="Supernumerary teeth"
-    style="color: {view.color}; background-color: {view.backgroundColor}; font-family: {view.fontFamily}"
+    style:color={view.color}
+    style:background-color={view.backgroundColor}
+    style:font-family={view.fontFamily}
   >
     {#each props.supernumerary as tooth (tooth.id)}
       {#if props.onSupernumeraryClick}

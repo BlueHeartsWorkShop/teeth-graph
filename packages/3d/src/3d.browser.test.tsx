@@ -80,4 +80,31 @@ describe("TeethGraph3D", () => {
     await unmount();
     expect(container.querySelector("canvas")).toBeNull();
   });
+
+  it("handles invalid inputs and early dispose safely without throwing", async () => {
+    const invalidExtra: readonly SupernumeraryTooth[] = [
+      { id: "bad", arch: "upper", kind: "unknown" as never, near: 99 as never, status: "toString" as never },
+    ];
+    let loaded = false;
+    const { container, unmount } = await render(
+      <TeethGraph3D
+        width={320}
+        height={240}
+        jawOpen={Number.NaN}
+        theme={"invalid" as never}
+        statuses={{ 11: "not-a-status" as never }}
+        supernumerary={invalidExtra}
+        onLoad={() => {
+          loaded = true;
+        }}
+      />,
+    );
+    await expect.poll(() => loaded, { timeout: 5000 }).toBe(true);
+    await unmount();
+    expect(container.querySelector("canvas")).toBeNull();
+
+    // Immediate unmount before GLB resolves should dispose cleanly without callbacks.
+    const { unmount: unmountEarly } = await render(<TeethGraph3D width={200} height={150} />);
+    await unmountEarly();
+  });
 });

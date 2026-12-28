@@ -7,10 +7,12 @@ import {
   CHART_VIEW_BOX,
   type ChartOptions,
   type ChartRenderer,
+  type ChartTheme,
   chartCells,
   chartPresentation,
   type DentalNotation,
   type FdiTooth,
+  getThemeClassName,
   isFdiTooth,
   observeFdiCanvas,
   type SupernumeraryTooth,
@@ -28,6 +30,7 @@ const PROPERTIES = [
   "height",
   "foreground",
   "background",
+  "theme",
   "interactive",
 ] as const;
 
@@ -112,7 +115,7 @@ export class TeethGraphElement extends Base {
   }
   /** 선택 FDI 배열을 프로퍼티에 보관합니다. 이후 selected 속성이 변경되면 속성값을 다시 사용합니다. */
   set selected(value: readonly FdiTooth[]) {
-    this.#selected = value;
+    this.#selected = Array.isArray(value) ? value : undefined;
     this.#render();
   }
 
@@ -122,7 +125,7 @@ export class TeethGraphElement extends Base {
   }
   /** 결손 FDI 배열을 프로퍼티에 보관합니다. 이후 missing 속성이 변경되면 속성값을 다시 사용합니다. */
   set missing(value: readonly FdiTooth[]) {
-    this.#missing = value;
+    this.#missing = Array.isArray(value) ? value : undefined;
     this.#render();
   }
 
@@ -132,7 +135,7 @@ export class TeethGraphElement extends Base {
   }
   /** 과잉치 배열을 프로퍼티에 보관합니다. 이후 supernumerary 속성이 변경되면 속성값을 다시 사용합니다. */
   set supernumerary(value: readonly SupernumeraryTooth[]) {
-    this.#supernumerary = value;
+    this.#supernumerary = Array.isArray(value) ? value : undefined;
     this.#render();
   }
 
@@ -170,6 +173,15 @@ export class TeethGraphElement extends Base {
   /** 배경색을 background 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
   set background(value: string | undefined) {
     this.#reflect("background", value);
+  }
+
+  /** theme 속성에서 읽은 프리셋 테마 식별자. */
+  get theme(): ChartTheme | undefined {
+    return (this.getAttribute("theme") as ChartTheme | null) ?? undefined;
+  }
+  /** 프리셋 테마를 theme 속성에 반영합니다. undefined로 설정하면 속성을 제거합니다. */
+  set theme(value: ChartTheme | undefined) {
+    this.#reflect("theme", value);
   }
 
   /** interactive 속성의 존재 여부. 속성값이 빈 문자열이어도 활성화됩니다. */
@@ -251,8 +263,10 @@ export class TeethGraphElement extends Base {
       height: this.height,
       foreground: this.foreground,
       background: this.background,
+      theme: this.theme,
       ariaLabel: this.getAttribute("aria-label") ?? undefined,
     };
+    const themeClass = getThemeClassName(this.theme);
     const view = chartPresentation(options, this.interactive);
     // A label is only valid on an element that has a role.
     if (this.hasAttribute("aria-label") && !this.hasAttribute("role")) this.setAttribute("role", "group");
@@ -261,7 +275,7 @@ export class TeethGraphElement extends Base {
       view.surface === "svg"
         ? this.#svg(options, view)
         : document.createElement(view.surface === "canvas" ? "canvas" : "span");
-    element.setAttribute("class", "tg");
+    element.setAttribute("class", ["tg", themeClass].filter(Boolean).join(" "));
     element.setAttribute("aria-label", view.label);
     element.style.color = view.color;
     element.style.backgroundColor = view.backgroundColor;
@@ -272,9 +286,15 @@ export class TeethGraphElement extends Base {
       if (view.height !== undefined) element.style.height = `${view.height}px`;
     }
     if (view.surface === "text") element.textContent = universalChartText(options);
-    this.replaceChildren(element, ...(supernumerary.length ? [this.#strip(supernumerary, view)] : []));
+    this.replaceChildren(element, ...(supernumerary.length ? [this.#strip(supernumerary, view, themeClass)] : []));
     if (view.surface === "canvas") this.#stop = observeFdiCanvas(element as HTMLCanvasElement, options);
-    if (focused) this.querySelector<SVGElement>(`[data-tooth="${focused}"]`)?.focus();
+    if (focused) {
+      // Compared as data rather than interpolating an attribute value into a selector.
+      const targets = this.querySelectorAll<SVGElement>("[data-tooth]");
+      Array.from(targets)
+        .find((target) => target.getAttribute("data-tooth") === focused)
+        ?.focus();
+    }
     if (focusedExtra) {
       // Compared as data: an id may contain characters that are not valid in a selector.
       const buttons = this.querySelectorAll<HTMLButtonElement>("button[data-supernumerary-id]");
@@ -284,9 +304,13 @@ export class TeethGraphElement extends Base {
     }
   }
 
-  #strip(teeth: readonly SupernumeraryTooth[], view: ReturnType<typeof chartPresentation>): HTMLElement {
+  #strip(
+    teeth: readonly SupernumeraryTooth[],
+    view: ReturnType<typeof chartPresentation>,
+    themeClass: string,
+  ): HTMLElement {
     const strip = document.createElement("span");
-    strip.className = "tg__supernumerary";
+    strip.className = ["tg", "tg__supernumerary", themeClass].filter(Boolean).join(" ");
     strip.setAttribute("role", "group");
     strip.setAttribute("aria-label", "Supernumerary teeth");
     strip.style.color = view.color;

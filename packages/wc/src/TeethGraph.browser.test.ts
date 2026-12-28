@@ -111,6 +111,21 @@ describe("<teeth-graph>", () => {
     expect(await violations()).toEqual([]);
   });
 
+  it("applies preset theme classes and ignores non-array property assignments", () => {
+    const element = mount('<teeth-graph theme="radiology" selected="11"></teeth-graph>');
+    element.supernumerary = supernumerary;
+    expect(element.querySelector("svg")?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(element.querySelector(".tg__supernumerary")?.classList.contains("tg--theme-radiology")).toBe(true);
+    element.theme = "clinical";
+    expect(element.querySelector("svg")?.classList.contains("tg--theme-clinical")).toBe(true);
+    element.selected = "invalid" as unknown as readonly [];
+    element.missing = 123 as unknown as readonly [];
+    element.supernumerary = null as unknown as readonly [];
+    expect(element.selected).toEqual([11]);
+    expect(element.missing).toEqual([]);
+    expect(element.supernumerary).toEqual([]);
+  });
+
   it("upgrades properties assigned before definition and supports another tag name", () => {
     const element = document.createElement("late-teeth-graph") as TeethGraphElement;
     element.selected = [11];

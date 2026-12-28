@@ -30,8 +30,12 @@ describe("theme data", () => {
     expect(Object.isFrozen(TOOTH_STATUS_COLORS)).toBe(true);
   });
 
-  it("returns an empty class for an empty theme value", () => {
+  it("returns an empty class for an empty or unknown theme value", () => {
     expect(getThemeClassName("" as never)).toBe("");
+    expect(getThemeClassName("default")).toBe("");
+    expect(getThemeClassName("clinical evil" as never)).toBe("");
+    expect(getThemeClassName("toString" as never)).toBe("");
+    expect(getThemeClassName("__proto__" as never)).toBe("");
     expect(getThemeClassName("paper")).toBe("tg--theme-paper");
   });
 });

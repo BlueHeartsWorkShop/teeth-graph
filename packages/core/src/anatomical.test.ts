@@ -217,6 +217,26 @@ describe("anatomical chart model", () => {
     expect(t48?.status).toBe("missing");
   });
 
+  it("falls back safely for invalid tooth status and supernumerary kind or status", () => {
+    const model = buildAnatomicalChart({
+      statuses: {
+        11: "not-a-status" as never,
+        12: "toString" as never,
+      },
+      supernumerary: [
+        {
+          id: "invalid-extra",
+          arch: "upper",
+          kind: "unknown-kind" as never,
+          status: "constructor" as never,
+        },
+      ],
+    });
+    expect(model.teeth.find((t) => t.tooth === 11)?.status).toBe("healthy");
+    expect(model.teeth.find((t) => t.tooth === 12)?.status).toBe("healthy");
+    expect(model.supernumerary[0]).toMatchObject({ kind: "conical", status: "healthy", missing: false });
+  });
+
   it("builds a 20-tooth primary linear layout with Universal codes", () => {
     const model = buildAnatomicalChart({
       layout: "linear",

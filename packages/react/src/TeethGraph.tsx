@@ -148,6 +148,7 @@ function TeethGraphSurface(props: TeethGraphProps): ReactElement {
         pointerEvents="none"
       />
       {cells.map((cell) => (
+        // biome-ignore lint/a11y/noAriaHiddenOnFocusable: SVG text glyph is decorative and non-focusable.
         <text
           key={cell.key}
           className="tg__glyph"
@@ -160,6 +161,7 @@ function TeethGraphSurface(props: TeethGraphProps): ReactElement {
           textAnchor="middle"
           dominantBaseline="central"
           pointerEvents="none"
+          aria-hidden="true"
         >
           {cell.symbol}
         </text>

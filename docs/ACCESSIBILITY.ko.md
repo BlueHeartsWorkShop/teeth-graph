@@ -9,7 +9,7 @@
 | 성공 기준                         | 구현 및 자동 검증                                                                                                                                      | 소비자 책임 및 한계                                                                                                                                |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1.1.1 비텍스트 콘텐츠             | 모든 2D 루트는 `role="img"` 또는 `role="group"`과 `aria-label`을 가진다. 인터랙티브 격자·해부학적 SVG의 치아 버튼은 `aria-label`을 가진다.             | 자동 요약은 `selected`, `missing`, 과잉치 레이블만 포함한다. `statuses`, 치열, 배치, 렌더러를 설명하려면 `ariaLabel` 또는 `aria-label`로 덮어쓴다. |
-| 1.3.1 정보와 관계                 | 격자 대상은 `role="button"`, `tabindex="0"`, `aria-pressed`를 사용한다. Vue·Svelte·Web Component 격자 글리프는 `aria-hidden="true"`다.                 | React 격자 글리프와 해부학적 SVG 라벨에는 `aria-hidden`이 없다. 화면 낭독기 출력은 4절을 참조한다.                                                 |
+| 1.3.1 정보와 관계                 | 격자 대상은 `role="button"`, `tabindex="0"`, `aria-pressed`를 사용한다. React·Vue·Svelte·Web Component 격자 글리프는 `aria-hidden="true"`다.           | 해부학적 SVG 라벨에는 `aria-hidden`이 없다. 화면 낭독기 출력은 4절을 참조한다.                                                                     |
 | 1.4.1 색의 사용                   | 결손은 `data-missing`, 해부학적 결손은 점선 치관과 교차 표시(`×`)를 함께 사용한다. 인터랙티브 해부학적 버튼 이름에는 `healthy` 이외의 상태값이 붙는다. | 읽기 전용 차트의 기본 요약에는 `statuses`가 없다. 상태를 색만으로 전달하지 않도록 앱에서 텍스트 상태 목록을 제공한다.                              |
 | 1.4.3 대비 / 1.4.11 비텍스트 대비 | 5절의 토큰과 테마를 사용한다. `axe-core` 테스트는 렌더링된 기본 상태의 위반을 검사한다.                                                                | 최종 배경색, 오버레이, 테마·상태 조합의 실제 대비는 앱에서 계산하거나 도구로 확인한다. 자동 검사만으로 대비를 보증하지 않는다.                     |
 | 2.1.1 키보드                      | 인터랙티브 SVG의 치아 대상은 `Tab`·`Shift+Tab`으로 접근하고 `Enter`·`Space`로 활성화한다.                                                              | 방향키 이동, `Home`·`End`, `Escape` 처리는 없다. 3D 뷰에는 키보드 치아 조작이 없으므로 2D 뷰를 함께 제공한다.                                      |
@@ -32,7 +32,7 @@
 
 - **격자 버튼 이름**. `Tooth <코드>` 형식이며 FDI 표기에서는 FDI 코드, Universal 표기에서는 Universal 코드를 사용한다. 결손 셀은 `Tooth 21, missing`처럼 `, missing`이 붙고 `aria-pressed="false"`다. 선택으로 표시된 셀은 `aria-pressed="true"`다. 표시 셀이 없는 칸은 해당 위치의 기본 영구치 코드로 이름을 붙이며 `aria-pressed="false"`다. 유치 셀은 FDI 표기에서 `Tooth 55`처럼 FDI 코드를 사용한다. [chart.ts](../packages/core/src/chart.ts) · [grid.ts](../packages/core/src/grid.ts)
 - **해부학적 버튼 이름**. `Tooth <코드>`이며 상태가 `healthy`가 아니면 `, caries`, `, missing`처럼 상태값을 붙인다. `aria-pressed`는 `selected` 포함 여부이므로 결손 치아를 선택 목록에도 넣으면 결손 버튼이 `aria-pressed="true"`가 될 수 있다. [AnatomicalTeethGraph.tsx](../packages/react/src/AnatomicalTeethGraph.tsx) · [anatomical.ts](../packages/core/src/anatomical.ts)
-- **글리프와 라벨 텍스트**. Vue·Svelte·Web Component 격자 글리프에는 `aria-hidden="true"`가 있다. React 격자 글리프와 해부학적 SVG의 치아 번호 `<text>`에는 이 속성이 없다. [React](../packages/react/src/TeethGraph.tsx) · [Vue](../packages/vue/src/TeethGraph.ts) · [Svelte](../packages/svelte/src/TeethGraph.svelte) · [Web Component](../packages/wc/src/TeethGraphElement.ts)
+- **글리프와 라벨 텍스트**. React·Vue·Svelte·Web Component 격자 글리프에는 `aria-hidden="true"`가 있다. 해부학적 SVG의 치아 번호 `<text>`에는 이 속성이 없다. [React](../packages/react/src/TeethGraph.tsx) · [Vue](../packages/vue/src/TeethGraph.ts) · [Svelte](../packages/svelte/src/TeethGraph.svelte) · [Web Component](../packages/wc/src/TeethGraphElement.ts)
 - **Web Component 호스트**. 라이트 DOM 자식 루트는 위 표의 역할과 `aria-label`을 받는다. 호스트에 `aria-label` 속성이 있고 `role` 속성이 없으면 호스트에도 `role="group"`을 추가한다. 자동으로 추가한 호스트 `role`은 이후 `aria-label` 속성을 제거해도 유지된다. [TeethGraphElement.ts](../packages/wc/src/TeethGraphElement.ts)
 - **프레임워크별 차이**. Svelte의 Canvas는 `{view.label}`을 Canvas 자식 텍스트로 렌더링하고, React·Vue·Web Component의 Canvas에는 자식이 없다. 네 구현 모두 Canvas 루트에 `role="img"`와 `aria-label`을 지정한다.
 
@@ -50,16 +50,16 @@
 
 화면 낭독기의 실제 발화 순서와 문구는 브라우저·낭독기 조합에 따라 다르지만, 라이브러리가 제공하는 접근성 트리의 이름과 상태는 아래와 같다. `aria-live` 영역은 라이브러리에 없으므로 선택 변경을 자동으로 알리지 않는다. 변경 결과를 낭독하게 하려면 앱에서 `role="status"` 또는 `aria-live="polite"` 상태 문구를 제공한다.
 
-| 요소                                 | 접근성 이름 예시                                    | 역할·상태와 기대 동작                                                                                                         |
-| ------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 읽기 전용 루트 SVG·Canvas·텍스트     | `FDI dental chart. Selected: #11. Missing: none.`   | `img`로 한 번 읽는다. 개별 치아 버튼은 탐색되지 않는다.                                                                       |
-| 인터랙티브 격자 루트                 | `FDI dental chart. Selected: #11. Missing: #21.`    | `group`으로 읽고 내부 버튼을 탐색할 수 있다.                                                                                  |
-| 격자 선택 셀                         | `Tooth 11`                                          | `button`, `aria-pressed="true"`. Universal 표기에서는 `Tooth 8`처럼 Universal 코드를 사용한다.                                |
-| 격자 결손 셀                         | `Tooth 21, missing`                                 | `button`, `aria-pressed="false"`. 결손이 선택 목록에도 있으면 눌림 상태는 `false`로 유지된다.                                 |
-| 격자 빈 칸                           | `Tooth 18`                                          | `button`, `aria-pressed="false"`. 격자의 모든 칸에 대상이 있다.                                                               |
-| 해부학적 치아 버튼                   | `Tooth 11`, `Tooth 16, caries`, `Tooth 48, missing` | `button`. `selected`에 포함되면 `aria-pressed="true"`, 아니면 `false`다. Universal 표기에서는 레이블 코드도 Universal 코드다. |
-| Vue·Svelte·Web Component 글리프      | 없음                                                | `aria-hidden="true"`이므로 별도 텍스트로 읽히지 않는다.                                                                       |
-| React 격자 글리프·해부학적 번호 라벨 | 글리프 문자 또는 숫자 코드                          | `aria-hidden`이 없으므로 낭독기와 탐색 모드에 따라 버튼 이름과 함께 추가 텍스트로 노출될 수 있다.                             |
+| 요소                                  | 접근성 이름 예시                                    | 역할·상태와 기대 동작                                                                                                         |
+| ------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 읽기 전용 루트 SVG·Canvas·텍스트      | `FDI dental chart. Selected: #11. Missing: none.`   | `img`로 한 번 읽는다. 개별 치아 버튼은 탐색되지 않는다.                                                                       |
+| 인터랙티브 격자 루트                  | `FDI dental chart. Selected: #11. Missing: #21.`    | `group`으로 읽고 내부 버튼을 탐색할 수 있다.                                                                                  |
+| 격자 선택 셀                          | `Tooth 11`                                          | `button`, `aria-pressed="true"`. Universal 표기에서는 `Tooth 8`처럼 Universal 코드를 사용한다.                                |
+| 격자 결손 셀                          | `Tooth 21, missing`                                 | `button`, `aria-pressed="false"`. 결손이 선택 목록에도 있으면 눌림 상태는 `false`로 유지된다.                                 |
+| 격자 빈 칸                            | `Tooth 18`                                          | `button`, `aria-pressed="false"`. 격자의 모든 칸에 대상이 있다.                                                               |
+| 해부학적 치아 버튼                    | `Tooth 11`, `Tooth 16, caries`, `Tooth 48, missing` | `button`. `selected`에 포함되면 `aria-pressed="true"`, 아니면 `false`다. Universal 표기에서는 레이블 코드도 Universal 코드다. |
+| React·Vue·Svelte·Web Component 글리프 | 없음                                                | `aria-hidden="true"`이므로 별도 텍스트로 읽히지 않는다.                                                                       |
+| 해부학적 번호 라벨                    | 숫자 코드                                           | `aria-hidden`이 없으므로 낭독기와 탐색 모드에 따라 버튼 이름과 함께 추가 텍스트로 노출될 수 있다.                             |
 
 ## 5. 포커스 표시, 색 대비 및 사용자 환경 설정
 

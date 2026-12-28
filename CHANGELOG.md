@@ -1,8 +1,15 @@
 # Changelog
 
-[한국어](./CHANGELOG.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.ko.md)
 
 All six packages share one version number.
+
+## 0.1.2 - 2026-12-28
+
+- **3D (`@blueheartsworkshop/teeth-graph-3d`)**: Dispose parsed GLB geometries and single/array materials when `dispose()` is called before loading finishes; add `disposed` guard to `resetCamera()`, `Number.isFinite` guard for `jawOpen`, `Object.hasOwn` map fallbacks, `isFdiTooth` checks for supernumerary references, and `ResizeObserver` existence guard.
+- **Core (`@blueheartsworkshop/teeth-graph`)**: Whitelist theme IDs in `getThemeClassName()`, guard `resolveStatus()` and supernumerary `kind`/`status` lookups with `Object.hasOwn` fallbacks (`healthy`/`conical`), and fix the `.tg-anatomical__supernumerary + .tg-anatomical__label` sibling selector in `styles.css`.
+- **Adapters (`react`, `vue`, `svelte`, `wc`)**: Unify `theme` preset support across Vue, Svelte, and Web Component (including supernumerary strips), switch Svelte inline styling to CSSOM `style:*` directives to prevent CSS injection, replace Web Component focus restore selector interpolation with data comparison and add `Array.isArray` setter guards, and add `aria-hidden="true"` to React grid glyphs.
+- **Docs & scripts**: Convert changelog language links to absolute GitHub URLs, sync `docs/theming*.md` and `docs/ACCESSIBILITY*.md`, and extend `scripts/smoke-dist.mjs` with Node SSR import checks for `@blueheartsworkshop/teeth-graph-3d` and `/react`.
 
 ## 0.1.1 - 2026-12-28
 

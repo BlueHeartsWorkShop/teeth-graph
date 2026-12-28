@@ -35,13 +35,13 @@ import "@blueheartsworkshop/teeth-graph-react/styles.css"; // -vue, -svelte, -wc
 
 통합별 프리셋 적용 방법입니다.
 
-| 통합          | 사용법                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| React         | `theme="radiology"`                                                                                          |
-| Vue           | `class="tg--theme-radiology"`                                                                                |
-| Svelte        | `class="tg--theme-radiology"`                                                                                |
-| Web Component | 테마 속성이 없고 내부 요소의 클래스는 렌더링마다 초기화됩니다. `teeth-graph .tg { … }`로 토큰을 재정의합니다 |
-| Vanilla       | `element.classList.add("tg", getThemeClassName("radiology"))`                                                |
+| 통합          | 사용법                                                        |
+| ------------- | ------------------------------------------------------------- |
+| React         | `theme="radiology"`                                           |
+| Vue           | `theme="radiology"` (또는 `class="tg--theme-radiology"`)      |
+| Svelte        | `theme="radiology"` (또는 `class="tg--theme-radiology"`)      |
+| Web Component | `theme="radiology"` 속성 또는 `element.theme = "radiology"`   |
+| Vanilla       | `element.classList.add("tg", getThemeClassName("radiology"))` |
 
 ## 토큰 레퍼런스
 

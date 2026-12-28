@@ -82,13 +82,15 @@ export const TOOTH_STATUS_COLORS: Readonly<Record<ToothStatus, string>> = Object
   "retained-root": "#92400e",
 });
 
+const VALID_THEME_IDS = new Set<string>(CHART_THEMES.map((theme) => theme.id));
+
 /**
  * 테마 식별자를 차트 스타일시트의 CSS 클래스로 변환합니다.
  *
  * @param theme - 적용할 테마 식별자 또는 undefined.
- * @returns 테마 수정 클래스. 기본 테마이거나 값이 없으면 빈 문자열.
+ * @returns 테마 수정 클래스. 기본 테마이거나 유효하지 않거나 값이 없으면 빈 문자열.
  */
 export function getThemeClassName(theme: ChartTheme | undefined): string {
-  if (!theme || theme === "default") return "";
+  if (!theme || theme === "default" || !VALID_THEME_IDS.has(theme)) return "";
   return `tg--theme-${theme}`;
 }

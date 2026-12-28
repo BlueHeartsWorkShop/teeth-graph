@@ -66,6 +66,15 @@ describe("Vue TeethGraph", () => {
     expect((await axe.run(container)).violations).toEqual([]);
   });
 
+  it("applies preset theme classes without leaking the theme attribute", async () => {
+    const { container } = await render(TeethGraph, { props: { theme: "radiology", supernumerary } });
+    const svg = container.querySelector("svg");
+    const strip = container.querySelector(".tg__supernumerary");
+    expect(svg?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(strip?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(svg?.hasAttribute("theme")).toBe(false);
+  });
+
   it.each([
     ["TeethGraph", TeethGraph],
     ["FdiTeethGraph", FdiTeethGraph],

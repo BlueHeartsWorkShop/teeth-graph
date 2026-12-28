@@ -292,6 +292,6 @@
 }
 
 .tg-anatomical__label[data-primary="true"],
-.tg-anatomical__supernumerary .tg-anatomical__label {
+.tg-anatomical__supernumerary + .tg-anatomical__label {
   fill: var(--tg-primary, currentcolor);
 }

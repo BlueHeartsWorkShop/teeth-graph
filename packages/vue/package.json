@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph-vue",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Accessible Vue 3 dental chart & odontogram components (FDI / Universal, SVG & Canvas) powered by @blueheartsworkshop/teeth-graph.",
   "author": {
     "name": "BlueHeartsWorkShop",

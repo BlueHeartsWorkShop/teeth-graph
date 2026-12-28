@@ -206,6 +206,34 @@ function createEnamelMaterial(maps: ReturnType<typeof createDentalPbrTextures> |
   });
 }
 
+function getSceneBackground(theme: ChartTheme | undefined, background: string | undefined): string {
+  if (background !== undefined) return background;
+  return theme && Object.hasOwn(THEME_SCENE_BG, theme) ? THEME_SCENE_BG[theme] : THEME_SCENE_BG.default;
+}
+
+function getSelectedColor(theme: ChartTheme | undefined): number {
+  return theme && Object.hasOwn(THEME_SELECTED_COLOR, theme)
+    ? THEME_SELECTED_COLOR[theme]
+    : THEME_SELECTED_COLOR.default;
+}
+
+function disposeMaterial(material: THREE.Material | THREE.Material[]): void {
+  if (Array.isArray(material)) {
+    for (const item of material) item.dispose();
+  } else {
+    material.dispose();
+  }
+}
+
+function disposeObjectResources(target: THREE.Object3D): void {
+  target.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.geometry.dispose();
+      disposeMaterial(obj.material);
+    }
+  });
+}
+
 function tintEnamel(
   mesh: ToothMesh,
   status: ToothStatus | undefined,
@@ -218,7 +246,7 @@ function tintEnamel(
     mat.color.setHex(selectedHex);
     mat.emissive.setHex(selectedHex);
     mat.emissiveIntensity = hovered ? 0.35 : 0.18;
-  } else if (status && status !== "healthy" && status !== "missing") {
+  } else if (status && status !== "healthy" && status !== "missing" && Object.hasOwn(TOOTH_STATUS_COLORS, status)) {
     mat.color.set(TOOTH_STATUS_COLORS[status]);
     mat.emissive.copy(mat.color);
     mat.emissiveIntensity = hovered ? 0.28 : 0.08;
@@ -283,7 +311,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   };
 
   const scene = new THREE.Scene();
-  const initialBg = state.background ?? THEME_SCENE_BG[state.theme ?? "default"];
+  const initialBg = getSceneBackground(state.theme, state.background);
   scene.background = new THREE.Color(initialBg);
 
   const width = Math.max(container.clientWidth || 480, 1);
@@ -408,8 +436,12 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       const { arch, between, near, kind = "conical", status } = tooth;
       if (status === "missing") continue;
       const reference = between?.[0] ?? near;
-      const first = reference !== undefined && getArch(reference) === arch ? archPositions.get(reference) : undefined;
-      const second = between && getArch(between[1]) === arch ? archPositions.get(between[1]) : undefined;
+      const first =
+        reference !== undefined && isFdiTooth(reference) && getArch(reference) === arch
+          ? archPositions.get(reference)
+          : undefined;
+      const second =
+        between && isFdiTooth(between[1]) && getArch(between[1]) === arch ? archPositions.get(between[1]) : undefined;
       const center = archCenters[arch];
       const position = center.clone();
       const front = archBounds[arch].max.z;
@@ -417,7 +449,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       if (first && !between) position.copy(first);
       if (first && second) position.copy(first).lerp(second, 0.5);
 
-      const terminal = near !== undefined && near % 10 === (isPrimaryTooth(near) ? 5 : 8);
+      const terminal = near !== undefined && isFdiTooth(near) && near % 10 === (isPrimaryTooth(near) ? 5 : 8);
       const side =
         tooth.side ?? (between ? "lingual" : terminal ? "distal" : near !== undefined ? "lingual" : "center");
       const inward = archInward(position, center);
@@ -430,7 +462,10 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       }
 
       if (status === "impacted") position.y += arch === "upper" ? 0.18 : -0.18;
-      const profile = SUPERNUMERARY_PROFILES[kind].map(([radius, height]) => new THREE.Vector2(radius, height));
+      const profileDef = Object.hasOwn(SUPERNUMERARY_PROFILES, kind)
+        ? SUPERNUMERARY_PROFILES[kind]
+        : SUPERNUMERARY_PROFILES.conical;
+      const profile = profileDef.map(([radius, height]) => new THREE.Vector2(radius, height));
       const mesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 32), createEnamelMaterial(textures));
       mesh.name = `supernumerary_${tooth.id}`;
       mesh.position.copy(position);
@@ -445,16 +480,16 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   }
 
   function applyStateToScene() {
-    const bg = state.background ?? THEME_SCENE_BG[state.theme ?? "default"];
+    const bg = getSceneBackground(state.theme, state.background);
     scene.background = new THREE.Color(bg);
 
     const selectedSet = new Set(state.selected ?? []);
     const missingSet = new Set(state.missing ?? []);
     const dentition = state.dentition ?? "permanent";
-    const selectedHex = THEME_SELECTED_COLOR[state.theme ?? "default"];
+    const selectedHex = getSelectedColor(state.theme);
 
     if (lowerJawGroup) {
-      const open = Math.max(0, Math.min(1, state.jawOpen ?? 0.25));
+      const open = Number.isFinite(state.jawOpen) ? Math.max(0, Math.min(1, state.jawOpen as number)) : 0.25;
       // Rotate lower jaw downward around TMJ pivot
       lowerJawGroup.rotation.x = open * 0.42;
     }
@@ -490,7 +525,10 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   loader.load(
     url,
     (gltf) => {
-      if (disposed) return;
+      if (disposed) {
+        disposeObjectResources(gltf.scene);
+        return;
+      }
       root = gltf.scene;
       scene.add(root);
 
@@ -507,7 +545,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
           const maps = hasUV ? textures : undefined;
           const tooth = parseToothFromName(obj.name);
           if (tooth !== undefined) {
-            if (obj.material instanceof THREE.Material) obj.material.dispose();
+            disposeMaterial(obj.material);
             obj.material = createEnamelMaterial(maps, hasVColor);
             obj.userData.tooth = tooth;
             toothMeshes.set(tooth, obj);
@@ -532,7 +570,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
               ior: 1.38,
               envMapIntensity: 0.62,
             });
-            if (obj.material instanceof THREE.Material) obj.material.dispose();
+            disposeMaterial(obj.material);
             obj.material = mat;
           }
           modelGeometries.add(obj.geometry);
@@ -612,15 +650,18 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   renderer.domElement.addEventListener("pointerleave", handlePointerLeave);
   renderer.domElement.addEventListener("pointerup", handlePointerUp);
 
-  const resizeObserver = new ResizeObserver(() => {
-    if (disposed) return;
-    const w = Math.max(container.clientWidth, 1);
-    const h = Math.max(container.clientHeight, 1);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  });
-  resizeObserver.observe(container);
+  const resizeObserver =
+    typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          if (disposed) return;
+          const w = Math.max(container.clientWidth, 1);
+          const h = Math.max(container.clientHeight, 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        })
+      : undefined;
+  resizeObserver?.observe(container);
 
   function animate() {
     if (disposed) return;
@@ -644,6 +685,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       }
     },
     resetCamera() {
+      if (disposed) return;
       camera.position.set(0, 0.42, 3.35);
       controls.target.set(0, 0.0, 0.05);
       controls.update();
@@ -652,7 +694,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
       renderer.domElement.removeEventListener("pointerdown", handlePointerDown);
       renderer.domElement.removeEventListener("pointermove", handlePointerMove);
       renderer.domElement.removeEventListener("pointerleave", handlePointerLeave);

@@ -30,6 +30,7 @@ describe("React TeethGraph", () => {
     expect(svg?.getAttribute("class")).toBe("tg extra");
     expect(svg?.getAttribute("role")).toBe("img");
     expect(container.querySelectorAll("text")).toHaveLength(3);
+    expect(container.querySelectorAll('text[aria-hidden="true"]')).toHaveLength(3);
     expect((await axe.run(container)).violations).toEqual([]);
   });
 

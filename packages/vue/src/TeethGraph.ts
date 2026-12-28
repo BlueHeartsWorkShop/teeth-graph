@@ -7,10 +7,12 @@ import {
   CHART_VIEW_BOX,
   type ChartOptions,
   type ChartRenderer,
+  type ChartTheme,
   chartCells,
   chartPresentation,
   type DentalNotation,
   type FdiTooth,
+  getThemeClassName,
   observeFdiCanvas,
   type SupernumeraryTooth,
   universalChartText,
@@ -47,6 +49,8 @@ export const chartProps = {
   foreground: String,
   /** 기본 CSS 변수 대신 사용할 배경색. */
   background: String,
+  /** 적용할 프리셋 테마 식별자. */
+  theme: String as PropType<ChartTheme>,
   /** 기본 표기법·선택·결손 요약을 대체할 접근성 이름. */
   ariaLabel: String,
 };
@@ -100,7 +104,8 @@ export const TeethGraph = defineComponent({
         ...(width === undefined ? {} : { width: `${width}px` }),
         ...(height === undefined ? {} : { height: `${height}px` }),
       };
-      const common = { class: "tg", "aria-label": label };
+      const themeClass = getThemeClassName(props.theme);
+      const common = { class: ["tg", themeClass].filter(Boolean).join(" "), "aria-label": label };
 
       const withStrip = (chart: VNode) => {
         if (!props.supernumerary?.length) return chart;
@@ -123,7 +128,12 @@ export const TeethGraph = defineComponent({
             tooth.label ?? tooth.id,
           ),
         );
-        const strip = { class: "tg__supernumerary", role: "group", "aria-label": "Supernumerary teeth", style };
+        const strip = {
+          class: ["tg", "tg__supernumerary", themeClass].filter(Boolean).join(" "),
+          role: "group",
+          "aria-label": "Supernumerary teeth",
+          style,
+        };
         return [chart, h("span", strip, badges)];
       };
 

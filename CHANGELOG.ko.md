@@ -1,8 +1,15 @@
 # 변경 이력
 
-[English](./CHANGELOG.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.md)
 
 여섯 패키지는 같은 버전 번호를 사용합니다.
+
+## 0.1.2 - 2026-12-28
+
+- **3D (`@blueheartsworkshop/teeth-graph-3d`)**: GLB 로드 완료 전 `dispose()` 호출 시 파싱된 geometry 및 단일/배열 material 즉시 해제, `resetCamera()` `disposed` 가드, `jawOpen` `Number.isFinite` 가드, 맵 `Object.hasOwn` 폴백, 과잉치 참조 `isFdiTooth` 검증 및 `ResizeObserver` 존재 가드 추가.
+- **Core (`@blueheartsworkshop/teeth-graph`)**: `getThemeClassName()` 화이트리스트 검증, `resolveStatus()` 및 과잉치 `kind`/`status` `Object.hasOwn` 폴백(`healthy`/`conical`) 적용, `styles.css`의 `.tg-anatomical__supernumerary + .tg-anatomical__label` 형제 결합자 보정.
+- **어댑터 (`react`, `vue`, `svelte`, `wc`)**: Vue·Svelte·Web Component에 `theme` 프리셋 지원(과잉치 스트립 포함) 통일, Svelte 인라인 스타일을 CSSOM `style:*` 디렉티브로 전환해 CSS 인젝션 차단, Web Component 포커스 복구 데이터 비교 및 setter `Array.isArray` 방어 추가, React 격자 글리프에 `aria-hidden="true"` 추가.
+- **문서·스크립트**: 변경 이력 언어 링크를 절대 GitHub URL로 전환, `docs/theming*.md` 및 `docs/ACCESSIBILITY*.md` 동기화, `scripts/smoke-dist.mjs`에 `@blueheartsworkshop/teeth-graph-3d` 및 `/react` Node SSR 스모크 추가.
 
 ## 0.1.1 - 2026-12-28
 

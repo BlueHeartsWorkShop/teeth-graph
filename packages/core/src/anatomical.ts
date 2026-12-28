@@ -1,5 +1,6 @@
 import { DENTAL_ARCHES } from "./constants.js";
 import { fdiToUniversal, isPrimaryTooth } from "./numbering.js";
+import { TOOTH_STATUS_COLORS } from "./themes.js";
 import type {
   AnatomicalLayout,
   DentalNotation,
@@ -203,7 +204,8 @@ function resolveStatus(
   statuses: ToothStatusMap | undefined,
 ): ToothStatus {
   if (missingSet.has(tooth)) return "missing";
-  return statuses?.[tooth] ?? "healthy";
+  const candidate = statuses && Object.hasOwn(statuses, tooth) ? statuses[tooth] : undefined;
+  return candidate && Object.hasOwn(TOOTH_STATUS_COLORS, candidate) ? candidate : "healthy";
 }
 
 function buildArchLayout(
@@ -369,7 +371,18 @@ function buildSupernumeraryCells(
   const midline = model.width / 2;
 
   return supernumerary.map((source) => {
-    const { id, label = id, arch, between, near, kind = "conical", selected = false, status = "healthy" } = source;
+    const {
+      id,
+      label = id,
+      arch,
+      between,
+      near,
+      kind = "conical",
+      selected = false,
+      status: rawStatus = "healthy",
+    } = source;
+    const status: ToothStatus = Object.hasOwn(TOOTH_STATUS_COLORS, rawStatus) ? rawStatus : "healthy";
+    const safeKind: SupernumeraryKind = Object.hasOwn(SUPERNUMERARY_PATHS, kind) ? kind : "conical";
     const inwardY = arch === "upper" ? 1 : -1;
     const firstCode = between?.[0] ?? near;
     const first = firstCode === undefined ? undefined : byTooth.get(firstCode);
@@ -409,12 +422,12 @@ function buildSupernumeraryCells(
     }
 
     const length = Math.hypot(dx, dy);
-    const paths = SUPERNUMERARY_PATHS[kind];
+    const paths = SUPERNUMERARY_PATHS[safeKind];
     return {
       id,
       label,
       arch,
-      kind,
+      kind: safeKind,
       side,
       x: x + dx,
       y: y + dy,

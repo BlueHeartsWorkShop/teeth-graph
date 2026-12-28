@@ -58,6 +58,21 @@ describe("Svelte TeethGraph", () => {
     expect((await axe.run(container)).violations).toEqual([]);
   });
 
+  it("applies preset theme classes and prevents CSS injection via foreground/background", async () => {
+    const { container } = await render(TeethGraph, {
+      theme: "radiology",
+      supernumerary,
+      foreground: "red; opacity: 0.1",
+      background: "blue; display: none",
+    });
+    const svg = container.querySelector("svg");
+    const strip = container.querySelector(".tg__supernumerary");
+    expect(svg?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(strip?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(svg?.style.opacity).toBe("");
+    expect(svg?.style.display).toBe("");
+  });
+
   it("reports teeth by click, Enter and Space", async () => {
     const onToothClick = vi.fn();
     const { container } = await render(TeethGraph, { selected: [11], onToothClick });
