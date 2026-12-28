@@ -1,6 +1,7 @@
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { createElement } from "react";
 import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import { getLocale } from "../src/i18n.js";
 import "./preview.css";
 
 const withLocaleAndScheme: Decorator = (Story, { globals }) => {
@@ -9,7 +10,7 @@ const withLocaleAndScheme: Decorator = (Story, { globals }) => {
   return createElement(
     "div",
     // Remount on a scheme change, because a canvas reads its color only when it is painted.
-    { key: scheme, className, lang: String(globals.locale ?? "en") },
+    { key: scheme, className, lang: getLocale(globals.locale) },
     createElement(Story),
   );
 };
@@ -23,8 +24,8 @@ const preview: Preview = {
         title: "Language",
         icon: "globe",
         items: [
-          { value: "en", title: "English" },
-          { value: "ko", title: "한국어" },
+          { value: "en", title: "English (EN)" },
+          { value: "ko", title: "한국어 (KO)" },
         ],
         dynamicTitle: true,
       },

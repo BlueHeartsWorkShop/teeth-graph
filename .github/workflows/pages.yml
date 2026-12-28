@@ -26,13 +26,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm --filter site build
       - run: pnpm --filter storybook build-storybook
       - run: pnpm --filter demo build
+      - run: pnpm --filter demo-vue build
+      - run: pnpm --filter demo-svelte build
+      - run: pnpm --filter demo-wc build
       - name: Assemble the site
         run: |
-          mkdir -p site/demo
-          cp -R apps/storybook/storybook-static/. site/
+          mkdir -p site/storybook site/demo site/demo-vue site/demo-svelte site/demo-wc
+          cp -R apps/site/dist/. site/
+          cp -R apps/storybook/storybook-static/. site/storybook/
           cp -R apps/demo/dist/. site/demo/
+          cp -R apps/demo-vue/dist/. site/demo-vue/
+          cp -R apps/demo-svelte/dist/. site/demo-svelte/
+          cp -R apps/demo-wc/dist/. site/demo-wc/
           cp docs/media/demo-light.png site/og-image.png
           cat > site/robots.txt <<'EOF'
           User-agent: *
@@ -44,7 +52,11 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url><loc>https://blueheartsworkshop.github.io/teeth-graph/</loc></url>
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/storybook/</loc></url>
             <url><loc>https://blueheartsworkshop.github.io/teeth-graph/demo/</loc></url>
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/demo-vue/</loc></url>
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/</loc></url>
+            <url><loc>https://blueheartsworkshop.github.io/teeth-graph/demo-wc/</loc></url>
           </urlset>
           EOF
       - uses: actions/configure-pages@v5

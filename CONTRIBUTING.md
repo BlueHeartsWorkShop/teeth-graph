@@ -12,18 +12,22 @@ From the repository root, install the workspace dependencies with `pnpm install`
 
 The workspace contains `packages/*`, `apps/*`, and `scripts/*`:
 
-| Path              | Package / name                           | Contents                                                                                                                                             |
-| ----------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/core`   | `@blueheartsworkshop/teeth-graph`        | Tooth numbering, ranges, 2D chart models, Canvas rendering, and shared CSS. Zero runtime dependencies                                                |
-| `packages/react`  | `@blueheartsworkshop/teeth-graph-react`  | React grid and anatomical SVG charts; peer React and React DOM `>=18`                                                                                |
-| `packages/vue`    | `@blueheartsworkshop/teeth-graph-vue`    | Vue grid chart; peer Vue `^3.5.0`                                                                                                                    |
-| `packages/svelte` | `@blueheartsworkshop/teeth-graph-svelte` | Svelte grid chart and server entry; peer Svelte `^5.20.0`                                                                                            |
-| `packages/wc`     | `@blueheartsworkshop/teeth-graph-wc`     | `<teeth-graph>` custom element in light DOM; no external framework peers                                                                             |
-| `packages/3d`     | `@blueheartsworkshop/teeth-graph-3d`     | Three.js controller, `/react` wrapper, bundled `dental-arch.glb`, and Blender generator; peer Three.js `>=0.160.0` and optional React `^18 \|\| ^19` |
-| `apps/demo`       | `demo` (private)                         | Vite integration demo for the 2D and 3D views                                                                                                        |
-| `apps/storybook`  | `storybook` (private)                    | Component, theme, and utility stories                                                                                                                |
-| `scripts/*`       | Node scripts                             | `check-packages.mjs`, `check-release.mjs`, `copy-styles.mjs`, `smoke-dist.mjs`, and `coverage-summary.mjs`                                           |
-| `docs`            | Korean manuals                           | [Architecture](docs/ARCHITECTURE.md), [accessibility](docs/ACCESSIBILITY.md), and [troubleshooting](docs/TROUBLESHOOTING.md)                         |
+| Path               | Package / name                           | Contents                                                                                                                                             |
+| ------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`    | `@blueheartsworkshop/teeth-graph`        | Tooth numbering, ranges, 2D chart models, Canvas rendering, and shared CSS. Zero runtime dependencies                                                |
+| `packages/react`   | `@blueheartsworkshop/teeth-graph-react`  | React grid and anatomical SVG charts; peer React and React DOM `>=18`                                                                                |
+| `packages/vue`     | `@blueheartsworkshop/teeth-graph-vue`    | Vue grid chart; peer Vue `^3.5.0`                                                                                                                    |
+| `packages/svelte`  | `@blueheartsworkshop/teeth-graph-svelte` | Svelte grid chart and server entry; peer Svelte `^5.20.0`                                                                                            |
+| `packages/wc`      | `@blueheartsworkshop/teeth-graph-wc`     | `<teeth-graph>` custom element in light DOM; no external framework peers                                                                             |
+| `packages/3d`      | `@blueheartsworkshop/teeth-graph-3d`     | Three.js controller, `/react` wrapper, bundled `dental-arch.glb`, and Blender generator; peer Three.js `>=0.160.0` and optional React `^18 \|\| ^19` |
+| `apps/demo`        | `demo` (private)                         | Vite integration demo for the 2D and 3D views                                                                                                        |
+| `apps/storybook`   | `storybook` (private)                    | Component, theme, and utility stories                                                                                                                |
+| `apps/site`        | `site` (private)                         | Documentation site                                                                                                                                   |
+| `apps/demo-vue`    | `demo-vue` (private)                     | Vue integration demo                                                                                                                                 |
+| `apps/demo-svelte` | `demo-svelte` (private)                  | Svelte integration demo                                                                                                                              |
+| `apps/demo-wc`     | `demo-wc` (private)                      | Web Component integration demo                                                                                                                       |
+| `scripts/*`        | Node scripts                             | `check-packages.mjs`, `check-release.mjs`, `copy-styles.mjs`, `smoke-dist.mjs`, and `coverage-summary.mjs`                                           |
+| `docs`             | Korean manuals                           | [Architecture](docs/ARCHITECTURE.md), [accessibility](docs/ACCESSIBILITY.md), and [troubleshooting](docs/TROUBLESHOOTING.md)                         |
 
 ## 3. Root scripts
 
@@ -43,6 +47,11 @@ Run these commands from the repository root. The definitions below match [packag
 | `pnpm check:packages`     | `node scripts/check-packages.mjs`       |
 | `pnpm check:release`      | `node scripts/check-release.mjs`        |
 | `pnpm dev`                | `pnpm --filter demo dev`                |
+| `pnpm dev:site`           | `pnpm --filter site dev`                |
+| `pnpm build:site`         | `pnpm --filter site build`              |
+| `pnpm dev:demo-vue`       | `pnpm --filter demo-vue dev`            |
+| `pnpm dev:demo-svelte`    | `pnpm --filter demo-svelte dev`         |
+| `pnpm dev:demo-wc`        | `pnpm --filter demo-wc dev`             |
 | `pnpm storybook`          | `pnpm --filter storybook storybook`     |
 
 Run `pnpm install` once after checkout. Run `pnpm build` before `pnpm check:packages` so the tarballs contain the current build. `pnpm check:release` verifies that all six packages share a version and both changelogs contain its heading. On a tag build, it also checks the tag against that version. `pnpm test` runs all Vitest projects (both `unit` and `browser`) once; `pnpm test:unit` and `pnpm test:browser` run one project each. [Package check](scripts/check-packages.mjs) · [Release check](scripts/check-release.mjs) · [Vitest configuration](vitest.config.ts)

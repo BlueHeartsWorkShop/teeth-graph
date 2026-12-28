@@ -43,5 +43,9 @@ jobs:
       - name: Smoke test built packages in plain Node
         run: node scripts/smoke-dist.mjs
       - run: pnpm check:packages
+      - run: pnpm --filter site build
       - run: pnpm --filter demo build
+      - run: pnpm --filter demo-vue build
+      - run: pnpm --filter demo-svelte build
+      - run: pnpm --filter demo-wc build
       - run: pnpm --filter storybook build-storybook

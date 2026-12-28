@@ -1,0 +1,134 @@
+.clinical-story {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+}
+
+.clinical-story h2,
+.clinical-story h3,
+.clinical-story p,
+.clinical-story dl,
+.clinical-story figure {
+  margin: 0;
+}
+
+.clinical-story__heading,
+.clinical-story__panel {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.clinical-story__panel {
+  border: 1px solid light-dark(#cbd5e1, #526174);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  min-inline-size: 0;
+}
+
+.clinical-story__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--story-card-width, 24rem)), 1fr));
+  gap: 1rem;
+}
+
+.clinical-story__controls,
+.clinical-story__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+.clinical-story__controls label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.clinical-story :is(select, button) {
+  font: inherit;
+}
+
+.clinical-story svg.tg-anatomical {
+  display: block;
+  border-radius: 0.5rem;
+}
+
+.clinical-story__legend {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.clinical-story__legend li {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.clinical-story__swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentcolor;
+  border-radius: 0.25rem;
+  background: currentcolor;
+  line-height: 1;
+}
+
+.clinical-story__swatch[data-status="missing"] {
+  color: inherit;
+  background: transparent;
+}
+
+.clinical-story__swatch[data-status="impacted"] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.clinical-story__swatch[data-status="pontic"] {
+  background: transparent;
+}
+
+.clinical-story__readout {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+}
+
+.clinical-story__readout dt {
+  font-weight: 600;
+}
+
+.clinical-story__readout dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.clinical-story--dark {
+  color-scheme: dark;
+  background: #111827;
+  color: #f3f4f6;
+}
+
+.clinical-story--dark .tg.clinical-story__chart {
+  color-scheme: dark;
+}
+
+.clinical-story--dark .tg.clinical-story__chart:is(.tg--theme-clinical, .tg--theme-pediatric, .tg--theme-paper) {
+  --tg-fg: #e2e8f0;
+  --tg-bg: #182332;
+  --tg-tooth-fill: #27374a;
+  --tg-gum-stroke: #475569;
+  --tg-hover-bg: #334155;
+  --tg-focus-ring: #bae6fd;
+  --tg-missing: #fda4af;
+  --tg-primary: #67e8f9;
+}
+
+.clinical-story__token {
+  display: contents;
+}

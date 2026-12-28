@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="t">teeth-graph package architecture</title>
+  <desc id="d">React, Vue, Svelte, Web Component and 3D packages depend on the zero-dependency Core package. Demo and Storybook are private apps that use Core, React and 3D.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <text x="32" y="38" font-size="20" font-weight="700" fill="#0f172a">Package architecture</text>
+  <text x="32" y="60" font-size="13" fill="#475569">Arrows point from a consumer to its dependency. Six published packages, one version.</text>
+
+  <g fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="5 4"><rect x="300" y="80" width="360" height="56" rx="10"/></g>
+  <text x="480" y="104" font-size="14" font-weight="600" fill="#334155" text-anchor="middle">apps/demo · apps/storybook (private)</text>
+  <text x="480" y="124" font-size="12" fill="#64748b" text-anchor="middle">use Core, React and 3D</text>
+
+  <g stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M110 262L380 376"/><path d="M290 262L430 376"/><path d="M480 262V376"/><path d="M670 262L530 376"/><path d="M850 262L580 376"/>
+    <path d="M480 136V170" stroke-dasharray="5 4"/>
+  </g>
+
+  <g fill="#eff6ff" stroke="#2563eb" stroke-width="1.5">
+    <rect x="28" y="176" width="164" height="86" rx="10"/><rect x="208" y="176" width="164" height="86" rx="10"/><rect x="398" y="176" width="164" height="86" rx="10"/><rect x="588" y="176" width="164" height="86" rx="10"/>
+  </g>
+  <rect x="768" y="176" width="164" height="86" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <g text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">
+    <text x="110" y="204">-react</text><text x="290" y="204">-vue</text><text x="480" y="204">-svelte</text><text x="670" y="204">-wc</text><text x="850" y="204">-3d</text>
+  </g>
+  <g text-anchor="middle" font-size="12" fill="#334155">
+    <text x="110" y="226">Grid + anatomical SVG</text><text x="290" y="226">Grid charts</text><text x="480" y="226">Grid charts + SSR</text><text x="670" y="226">&lt;teeth-graph&gt;</text><text x="850" y="226">Three.js, /react, GLB</text>
+  </g>
+  <g text-anchor="middle" font-size="11" fill="#64748b">
+    <text x="110" y="246">React ≥18</text><text x="290" y="246">Vue ^3.5</text><text x="480" y="246">Svelte ^5.20</text><text x="670" y="246">no peers</text><text x="850" y="246">three ≥0.160</text>
+  </g>
+
+  <rect x="200" y="380" width="560" height="112" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="480" y="410" font-size="16" font-weight="700" fill="#064e3b" text-anchor="middle">@blueheartsworkshop/teeth-graph (Core)</text>
+  <g text-anchor="middle" font-size="13" fill="#065f46">
+    <text x="480" y="434">FDI ↔ Universal · ranges · grid · anatomical model</text>
+    <text x="480" y="454">Canvas renderer · themes · styles.css</text>
+    <text x="480" y="476" font-weight="600">zero runtime dependencies</text>
+  </g>
+</svg>

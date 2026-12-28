@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="t">FDI and Universal tooth numbering map</title>
+  <desc id="d">Permanent and primary teeth with the FDI code on top and the Universal code below. The patient's right is on the viewer's left.</desc>
+  <rect width="960" height="440" rx="12" fill="#ffffff"/>
+  <text x="32" y="36" font-size="20" font-weight="700" fill="#0f172a">FDI ↔ Universal map</text>
+  <text x="32" y="58" font-size="13" fill="#475569">Large: FDI (ISO 3950). Small: Universal (ADA).</text>
+  <g font-size="13" font-weight="600" fill="#334155"><text x="64" y="82">Patient's RIGHT</text><text x="896" y="82" text-anchor="end">Patient's LEFT</text></g>
+
+  <g stroke="#2563eb" fill="#eff6ff">
+    <path d="M64 92h832v56H64zM64 332h832v56H64z"/>
+    <path d="M116 92v56M168 92v56M220 92v56M272 92v56M324 92v56M376 92v56M428 92v56M532 92v56M584 92v56M636 92v56M688 92v56M740 92v56M792 92v56M844 92v56"/>
+    <path d="M116 332v56M168 332v56M220 332v56M272 332v56M324 332v56M376 332v56M428 332v56M532 332v56M584 332v56M636 332v56M688 332v56M740 332v56M792 332v56M844 332v56"/>
+  </g>
+  <g stroke="#d97706" fill="#fffbeb">
+    <path d="M220 160h520v56H220zM220 264h520v56H220z"/>
+    <path d="M272 160v56M324 160v56M376 160v56M428 160v56M532 160v56M584 160v56M636 160v56M688 160v56M272 264v56M324 264v56M376 264v56M428 264v56M532 264v56M584 264v56M636 264v56M688 264v56"/>
+  </g>
+  <path d="M480 88V392M56 240H904" stroke="#0f172a" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+
+  <g text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">
+    <text y="118"><tspan x="90">18</tspan><tspan x="142">17</tspan><tspan x="194">16</tspan><tspan x="246">15</tspan><tspan x="298">14</tspan><tspan x="350">13</tspan><tspan x="402">12</tspan><tspan x="454">11</tspan><tspan x="506">21</tspan><tspan x="558">22</tspan><tspan x="610">23</tspan><tspan x="662">24</tspan><tspan x="714">25</tspan><tspan x="766">26</tspan><tspan x="818">27</tspan><tspan x="870">28</tspan></text>
+    <text y="186"><tspan x="246">55</tspan><tspan x="298">54</tspan><tspan x="350">53</tspan><tspan x="402">52</tspan><tspan x="454">51</tspan><tspan x="506">61</tspan><tspan x="558">62</tspan><tspan x="610">63</tspan><tspan x="662">64</tspan><tspan x="714">65</tspan></text>
+    <text y="290"><tspan x="246">85</tspan><tspan x="298">84</tspan><tspan x="350">83</tspan><tspan x="402">82</tspan><tspan x="454">81</tspan><tspan x="506">71</tspan><tspan x="558">72</tspan><tspan x="610">73</tspan><tspan x="662">74</tspan><tspan x="714">75</tspan></text>
+    <text y="358"><tspan x="90">48</tspan><tspan x="142">47</tspan><tspan x="194">46</tspan><tspan x="246">45</tspan><tspan x="298">44</tspan><tspan x="350">43</tspan><tspan x="402">42</tspan><tspan x="454">41</tspan><tspan x="506">31</tspan><tspan x="558">32</tspan><tspan x="610">33</tspan><tspan x="662">34</tspan><tspan x="714">35</tspan><tspan x="766">36</tspan><tspan x="818">37</tspan><tspan x="870">38</tspan></text>
+  </g>
+  <g text-anchor="middle" font-size="12" fill="#475569">
+    <text y="139"><tspan x="90">1</tspan><tspan x="142">2</tspan><tspan x="194">3</tspan><tspan x="246">4</tspan><tspan x="298">5</tspan><tspan x="350">6</tspan><tspan x="402">7</tspan><tspan x="454">8</tspan><tspan x="506">9</tspan><tspan x="558">10</tspan><tspan x="610">11</tspan><tspan x="662">12</tspan><tspan x="714">13</tspan><tspan x="766">14</tspan><tspan x="818">15</tspan><tspan x="870">16</tspan></text>
+    <text y="207"><tspan x="246">A</tspan><tspan x="298">B</tspan><tspan x="350">C</tspan><tspan x="402">D</tspan><tspan x="454">E</tspan><tspan x="506">F</tspan><tspan x="558">G</tspan><tspan x="610">H</tspan><tspan x="662">I</tspan><tspan x="714">J</tspan></text>
+    <text y="311"><tspan x="246">T</tspan><tspan x="298">S</tspan><tspan x="350">R</tspan><tspan x="402">Q</tspan><tspan x="454">P</tspan><tspan x="506">O</tspan><tspan x="558">N</tspan><tspan x="610">M</tspan><tspan x="662">L</tspan><tspan x="714">K</tspan></text>
+    <text y="379"><tspan x="90">32</tspan><tspan x="142">31</tspan><tspan x="194">30</tspan><tspan x="246">29</tspan><tspan x="298">28</tspan><tspan x="350">27</tspan><tspan x="402">26</tspan><tspan x="454">25</tspan><tspan x="506">24</tspan><tspan x="558">23</tspan><tspan x="610">22</tspan><tspan x="662">21</tspan><tspan x="714">20</tspan><tspan x="766">19</tspan><tspan x="818">18</tspan><tspan x="870">17</tspan></text>
+  </g>
+  <g font-size="12" fill="#334155">
+    <rect x="64" y="408" width="14" height="14" fill="#eff6ff" stroke="#2563eb"/><text x="86" y="420">Permanent (quadrants 1–4)</text>
+    <rect x="300" y="408" width="14" height="14" fill="#fffbeb" stroke="#d97706"/><text x="322" y="420">Primary (quadrants 5–8)</text>
+    <text x="896" y="420" text-anchor="end">Upper arch above the dashed line, lower arch below</text>
+  </g>
+</svg>

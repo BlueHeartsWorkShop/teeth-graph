@@ -6,6 +6,11 @@
   "scripts": {
     "build": "pnpm -r --filter \"./packages/*\" build",
     "dev": "pnpm --filter demo dev",
+    "dev:site": "pnpm --filter site dev",
+    "build:site": "pnpm --filter site build",
+    "dev:demo-vue": "pnpm --filter demo-vue dev",
+    "dev:demo-svelte": "pnpm --filter demo-svelte dev",
+    "dev:demo-wc": "pnpm --filter demo-wc dev",
     "storybook": "pnpm --filter storybook storybook",
     "build-storybook": "pnpm --filter storybook build-storybook",
     "test": "vitest run",

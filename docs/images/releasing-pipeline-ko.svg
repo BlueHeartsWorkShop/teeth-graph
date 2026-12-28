@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+  <title id="t">릴리스 파이프라인</title>
+  <desc id="d">버전을 올리고 CI 통과 후 병합한 다음 v 태그를 푸시한다. 릴리스 job이 설치, 검사, 빌드 후 OIDC와 provenance로 npm에 게시한다.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="32" y="36" font-size="20" font-weight="700" fill="#0f172a">릴리스 파이프라인</text>
+  <text x="32" y="68" font-size="13" font-weight="600" fill="#334155">메인테이너</text>
+  <g fill="#eff6ff" stroke="#2563eb"><rect x="32" y="80" width="264" height="68" rx="10"/><rect x="348" y="80" width="264" height="68" rx="10"/><rect x="664" y="80" width="264" height="68" rx="10"/></g>
+  <path d="M298 114H344M614 114H660" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <g text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a"><text x="164" y="108">버전 + changelog</text><text x="480" y="108">main에 병합</text><text x="796" y="108">태그 v&lt;version&gt; 푸시</text></g>
+  <g text-anchor="middle" font-size="12" fill="#334155"><text x="164" y="130">패키지 6개, EN·KO</text><text x="480" y="130">CI: lint, 타입, 테스트, 패키지</text><text x="796" y="130">release.yml 실행</text></g>
+  <path d="M796 150V182H104V210" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="20" y="192" width="920" height="96" rx="12" fill="none" stroke="#7c3aed" stroke-dasharray="6 4"/>
+  <text x="910" y="208" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="end">GitHub Actions · permissions: id-token: write</text>
+  <g fill="#f5f3ff" stroke="#7c3aed"><rect x="32" y="216" width="144" height="56" rx="8"/><rect x="216" y="216" width="144" height="56" rx="8"/><rect x="400" y="216" width="144" height="56" rx="8"/><rect x="584" y="216" width="144" height="56" rx="8"/><rect x="768" y="216" width="160" height="56" rx="8"/></g>
+  <path d="M178 244H212M362 244H396M546 244H580M730 244H764" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <g text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a"><text x="104" y="249">pnpm install</text><text x="288" y="249">check:release</text><text x="472" y="249">build</text><text x="656" y="249">check:packages</text><text x="848" y="241">publish</text><text x="848" y="260">--provenance</text></g>
+
+  <path d="M848 274V318" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="664" y="322" width="264" height="56" rx="10" fill="#ecfdf5" stroke="#059669"/>
+  <text x="796" y="346" font-size="14" font-weight="700" fill="#064e3b" text-anchor="middle">npm 레지스트리</text>
+  <text x="796" y="366" font-size="12" fill="#065f46" text-anchor="middle">패키지 6개 + provenance</text>
+  <rect x="32" y="322" width="512" height="56" rx="10" fill="#fffbeb" stroke="#d97706"/>
+  <text x="288" y="346" font-size="13" font-weight="600" fill="#78350f" text-anchor="middle">저장된 npm 토큰 없음</text>
+  <text x="288" y="366" font-size="12" fill="#92400e" text-anchor="middle">OIDC 토큰 → 단기 게시 자격 증명 (Trusted Publisher)</text>
+  <path d="M546 350H660" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+</svg>

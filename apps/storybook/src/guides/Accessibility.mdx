@@ -1,0 +1,82 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility · 접근성
+
+## Keyboard navigation · 키보드 탐색
+
+**EN** — Pass `onToothClick` to the React anatomical chart or SVG grid to make teeth focusable. Connect
+`onSupernumeraryClick` to enable extra-tooth targets. In Vue, use `@tooth-click` and `@supernumerary-click`. In Svelte,
+pass the callback props. In a Web Component, set `interactive` and listen for the corresponding DOM events.
+
+**KO** — React 해부학적 차트나 SVG 격자에서 `onToothClick`을 전달하면 치아에 포커스를 줄 수 있습니다.
+`onSupernumeraryClick`을 연결하면 과잉치도 조작할 수 있습니다. Vue에서는 `@tooth-click`과
+`@supernumerary-click`을, Svelte에서는 콜백 prop을 사용합니다. Web Component에서는 `interactive`를
+설정하고 해당 DOM 이벤트를 수신합니다.
+
+| Input · 입력 | Behavior · 동작 |
+| --- | --- |
+| Tab / Shift+Tab | Move between tooth controls in focus order · 포커스 순서에 따라 치아 컨트롤 이동 |
+| Enter / Space | Activate the focused tooth or extra tooth · 포커스된 치아 또는 과잉치 활성화 |
+| `aria-pressed` | Reflects the controlled tooth selection · 애플리케이션이 관리하는 치아 선택 상태 반영 |
+
+**EN** — Use a 2D chart for keyboard tooth selection alongside a Canvas or 3D view. Keep the chart mounted when
+updating selection so focus can stay on the activated target.
+
+**KO** — Canvas 또는 3D 뷰와 함께 키보드로 치아를 선택할 수 있는 2D 차트를 제공하세요. 선택 변경 시
+차트를 마운트 상태로 유지하면 활성화한 대상에 포커스를 유지할 수 있습니다.
+
+## Names and summaries · 이름과 요약
+
+**EN** — The chart uses `describeTeethGraph` for its default English accessible name. It includes the active notation,
+selected and missing ranges, and supernumerary labels. Interactive anatomical teeth have individual labels with their
+display code and any non-healthy status. Provide a localized chart name with `ariaLabel` (Web Component:
+`aria-label`) and use a visible live region for short updates after an action.
+
+**KO** — 차트는 기본 영문 접근성 이름에 `describeTeethGraph`를 사용합니다. 현재 표기법, 선택 및 결손 범위,
+과잉치 레이블을 포함합니다. 인터랙티브 해부학적 차트의 치아에는 표시 번호와 건전 이외의 상태가 개별
+레이블로 제공됩니다. `ariaLabel`(Web Component에서는 `aria-label`)로 차트 이름을 현지화하고, 조작 후
+변경 내용을 화면에 보이는 라이브 영역으로 전달할 수 있습니다.
+
+```tsx
+import { formatToothRange, type FdiTooth } from "@blueheartsworkshop/teeth-graph";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import { useState } from "react";
+
+export function AccessibleChart() {
+  const [selected, setSelected] = useState<FdiTooth[]>([]);
+  const toggle = (tooth: FdiTooth) =>
+    setSelected((current) =>
+      current.includes(tooth) ? current.filter((item) => item !== tooth) : [...current, tooth],
+    );
+
+  return (
+    <>
+      <AnatomicalTeethGraph
+        ariaLabel="치아 선택 차트 (FDI)"
+        theme="high-contrast"
+        selected={selected}
+        missing={[48]}
+        statuses={{ 16: "filled" }}
+        onToothClick={toggle}
+      />
+      <p>16번 충전 · 48번 결손</p>
+      <p role="status">선택 치아 {formatToothRange(selected) || "없음"}</p>
+    </>
+  );
+}
+```
+
+## High contrast and verification · 고대비 및 검증
+
+**EN** — Apply `theme="high-contrast"` for the built-in dark high-contrast preset. Include textual status names beside
+any color legend. Verify status colors and focus outlines against the backgrounds used in your application.
+
+**KO** — `theme="high-contrast"`로 내장 다크 고대비 프리셋을 적용합니다. 색상 범례에 상태 이름을 함께
+표시하고, 실제 애플리케이션의 배경에서 상태색과 포커스 윤곽선의 대비를 확인하세요.
+
+1. Open [Charting Workbench](?path=/story/clinical-playground--charting-workbench) and choose the selection brush. · 워크벤치에서 선택 도구를 고릅니다.
+2. Tab to a tooth and activate it with Enter or Space. Check the focus ring and the updated selection. · 치아에 포커스를 옮겨 활성화하고 포커스 링과 선택 상태를 확인합니다.
+3. With a screen reader, confirm that the tooth name, pressed state, and live update are announced. Repeat in Universal notation. · 스크린 리더로 치아 이름, 선택 상태, 변경 내용을 확인하고 Universal 표기에서도 반복합니다.

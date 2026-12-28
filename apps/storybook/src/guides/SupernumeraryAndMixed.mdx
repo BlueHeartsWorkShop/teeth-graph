@@ -1,0 +1,142 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Supernumerary and Mixed Dentition" />
+
+# Supernumerary and Mixed Dentition · 과잉치와 혼합 치열
+
+**EN** — The anatomical and 3D charts accept `dentition="mixed"`, which displays both permanent and primary
+positions. Keep both sets of records keyed by FDI, even when the 2D display uses Universal notation. Vue, Svelte
+and Web Component grid charts can list extras after the grid. For a mixed anatomical rendering in those apps,
+mount the framework-independent 3D controller or render the model returned by `buildAnatomicalChart`.
+
+**KO** — 해부학적 차트와 3D 차트는 `dentition="mixed"`로 영구치와 유치 위치를 함께 표시합니다. 2D에
+Universal 표기를 사용해도 데이터는 FDI를 키로 유지합니다. Vue, Svelte, Web Component 격자 차트는
+격자 뒤에 과잉치 목록을 표시할 수 있습니다. 해당 앱에서 혼합 치열을 시각화하려면 프레임워크와 독립적인
+3D 컨트롤러를 마운트하거나 `buildAnatomicalChart`가 반환한 모델을 렌더링합니다.
+
+## Shared data · 공통 데이터
+
+```ts
+// dentition-data.ts
+import type { FdiTooth, SupernumeraryTooth, ToothStatusMap } from "@blueheartsworkshop/teeth-graph";
+
+export const selected: readonly FdiTooth[] = [11, 65];
+export const missing: readonly FdiTooth[] = [51, 61];
+export const statuses: ToothStatusMap = { 54: "caries", 75: "filled" };
+export const extras: readonly SupernumeraryTooth[] = [
+  { id: "S1", label: "Mesiodens", arch: "upper", between: [11, 21], side: "palatal", kind: "conical" },
+  { id: "S2", arch: "upper", near: 26, side: "buccal", kind: "tuberculate" },
+  { id: "S3", arch: "lower", between: [32, 33], side: "lingual", kind: "supplemental" },
+  { id: "S4", arch: "lower", near: 85, side: "distal", kind: "odontoma" },
+];
+```
+
+| Field · 필드 | Usage · 사용법 |
+| --- | --- |
+| `id`, `label`, `arch` | Use a unique string ID, an optional label, and `upper` or `lower`. · 고유 문자열 ID, 선택 레이블, 상악 또는 하악을 지정합니다. |
+| `between`, `near` | Use a pair of anchors or one anchor in the same arch. `between` takes precedence. · 같은 악궁의 기준 치아 두 개 또는 한 개를 지정하며 `between`이 우선합니다. |
+| `side` | Choose `center`, `buccal`, `palatal`, `lingual`, `mesial`, or `distal`. · 중앙, 협측, 구개측, 설측, 근심 또는 원심을 지정합니다. |
+| `kind`, `status`, `selected` | Control shape, clinical status, and selection. · 형태, 임상 상태, 선택 여부를 지정합니다. |
+
+## React anatomical chart · React 해부학적 차트
+
+```tsx
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+import { useState } from "react";
+import { extras, missing, selected, statuses } from "./dentition-data.js";
+
+export function MixedChart() {
+  const [active, setActive] = useState<string>();
+  return (
+    <AnatomicalTeethGraph
+      layout="arch"
+      dentition="mixed"
+      selected={selected}
+      missing={missing}
+      statuses={statuses}
+      supernumerary={extras.map((tooth) => ({ ...tooth, selected: tooth.id === active }))}
+      onSupernumeraryClick={({ id }) => setActive(id)}
+    />
+  );
+}
+```
+
+## Vue and Svelte lists · Vue와 Svelte 목록
+
+```vue
+<script setup lang="ts">
+import { TeethGraph, type SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph-vue";
+import "@blueheartsworkshop/teeth-graph-vue/styles.css";
+import { extras } from "./dentition-data.js";
+
+function inspect(tooth: SupernumeraryTooth) {
+  console.log(tooth.id);
+}
+</script>
+
+<template>
+  <TeethGraph :supernumerary="extras" @supernumerary-click="inspect" />
+</template>
+```
+
+```svelte
+<script lang="ts">
+  import { TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
+  import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
+  import { extras } from "./dentition-data.js";
+</script>
+
+<TeethGraph supernumerary={extras} onSupernumeraryClick={(tooth) => console.log(tooth.id)} />
+```
+
+## Web Component list · Web Component 목록
+
+```html
+<teeth-graph interactive></teeth-graph>
+```
+
+```ts
+import { defineTeethGraph, type TeethGraphElement, type SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph-wc";
+import "@blueheartsworkshop/teeth-graph-wc/styles.css";
+import { extras } from "./dentition-data.js";
+
+defineTeethGraph();
+const chart = document.querySelector<TeethGraphElement>("teeth-graph[interactive]");
+if (chart) {
+  chart.supernumerary = extras;
+  chart.addEventListener("supernumerary-click", (event) => {
+    const { tooth } = (event as CustomEvent<{ tooth: SupernumeraryTooth }>).detail;
+    console.log(tooth.id);
+  });
+}
+```
+
+## 3D controller · 3D 컨트롤러
+
+```ts
+import { createTeethGraph3D } from "@blueheartsworkshop/teeth-graph-3d";
+import { extras, missing, selected, statuses } from "./dentition-data.js";
+
+export function mountMixedViewer(host: HTMLElement) {
+  const viewer = createTeethGraph3D(host, {
+    dentition: "mixed",
+    selected,
+    missing,
+    statuses,
+    supernumerary: extras,
+    onSupernumeraryClick: ({ id }) => console.log(id),
+  });
+
+  return () => viewer.dispose();
+}
+```
+
+**EN** — Keep the extra-tooth array stable between 3D updates. Supply a new array to change placement, status, or
+selection so the controller rebuilds those meshes.
+
+**KO** — 3D를 갱신할 때 과잉치 배열의 참조를 유지하세요. 위치, 상태, 선택을 바꿀 때는 새 배열을 전달하면
+컨트롤러가 과잉치 메시를 다시 만듭니다.
+
+[Mixed Arch and Linear](?path=/story/clinical-supernumerary-and-mixed-dentition--mixed-arch-and-linear) ·
+[Placement and Click Readout](?path=/story/clinical-supernumerary-and-mixed-dentition--placement-and-click-readout)

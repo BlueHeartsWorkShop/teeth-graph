@@ -12,8 +12,12 @@
 [![Coverage](https://img.shields.io/badge/coverage-99.4%25-16a34a?style=flat-square)](#%ED%92%88%EC%A7%88-%EA%B2%80%EC%A6%9D-%EB%B0%8F-%EA%B0%9C%EB%B0%9C)
 [![Mutation Score](https://img.shields.io/badge/mutation-86.5%25-7c3aed?style=flat-square)](#%ED%92%88%EC%A7%88-%EA%B2%80%EC%A6%9D-%EB%B0%8F-%EA%B0%9C%EB%B0%9C)
 
-[라이브 데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) ·
-[Storybook](https://blueheartsworkshop.github.io/teeth-graph/) ·
+[문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) ·
+[Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) ·
+[React 데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) ·
+[Vue 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-vue/) ·
+[Svelte 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/) ·
+[Web Component 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) ·
 [English / 한영 병기 (README.md)](./README.md) ·
 [변경 이력](./CHANGELOG.ko.md)
 
@@ -360,6 +364,11 @@ pnpm install
 pnpm exec playwright install chromium
 
 pnpm dev                  # 인터랙티브 데모 앱
+pnpm dev:site             # 문서 사이트
+pnpm build:site           # 문서 사이트 빌드
+pnpm dev:demo-vue         # Vue 데모
+pnpm dev:demo-svelte      # Svelte 데모
+pnpm dev:demo-wc          # Web Component 데모
 pnpm storybook            # Storybook 11 (6006 포트)
 pnpm lint                 # Biome 린트·포맷 검사
 pnpm typecheck            # 전 워크스페이스 TypeScript 검사
@@ -372,20 +381,26 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 
 ## 문서 색인
 
-| 문서          | English                                  | 한국어                                          |
-| ------------- | ---------------------------------------- | ----------------------------------------------- |
-| 아키텍처      | —                                        | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)       |
-| 장애 대응     | —                                        | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) |
-| 접근성        | —                                        | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md)     |
-| 기여          | [CONTRIBUTING.md](./CONTRIBUTING.md)     | —                                               |
-| 보안          | [SECURITY.md](./SECURITY.md)             | —                                               |
-| 변경 이력     | [CHANGELOG.md](./CHANGELOG.md)           | [CHANGELOG.ko.md](./CHANGELOG.ko.md)            |
-| Core          | [README.md](./packages/core/README.md)   | [README.ko.md](./packages/core/README.ko.md)    |
-| React         | [README.md](./packages/react/README.md)  | [README.ko.md](./packages/react/README.ko.md)   |
-| Vue           | [README.md](./packages/vue/README.md)    | [README.ko.md](./packages/vue/README.ko.md)     |
-| Svelte        | [README.md](./packages/svelte/README.md) | [README.ko.md](./packages/svelte/README.ko.md)  |
-| Web Component | [README.md](./packages/wc/README.md)     | [README.ko.md](./packages/wc/README.ko.md)      |
-| 3D            | [README.md](./packages/3d/README.md)     | [README.ko.md](./packages/3d/README.ko.md)      |
+| 문서          | English                                             | 한국어                                                    |
+| ------------- | --------------------------------------------------- | --------------------------------------------------------- |
+| API           | [api.md](./docs/api.md)                             | [api.ko.md](./docs/api.ko.md)                             |
+| 프레임워크    | [frameworks.md](./docs/frameworks.md)               | [frameworks.ko.md](./docs/frameworks.ko.md)               |
+| 테마          | [theming.md](./docs/theming.md)                     | [theming.ko.md](./docs/theming.ko.md)                     |
+| 임상 차팅     | [clinical-charting.md](./docs/clinical-charting.md) | [clinical-charting.ko.md](./docs/clinical-charting.ko.md) |
+| 3D            | [3d.md](./docs/3d.md)                               | [3d.ko.md](./docs/3d.ko.md)                               |
+| 아키텍처      | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)           | [ARCHITECTURE.ko.md](./docs/ARCHITECTURE.ko.md)           |
+| 접근성        | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md)         | [ACCESSIBILITY.ko.md](./docs/ACCESSIBILITY.ko.md)         |
+| 장애 대응     | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)     | [TROUBLESHOOTING.ko.md](./docs/TROUBLESHOOTING.ko.md)     |
+| 릴리스        | [releasing.md](./docs/releasing.md)                 | [releasing.ko.md](./docs/releasing.ko.md)                 |
+| 기여          | [CONTRIBUTING.md](./CONTRIBUTING.md)                | —                                                         |
+| 보안          | [SECURITY.md](./SECURITY.md)                        | —                                                         |
+| 변경 이력     | [CHANGELOG.md](./CHANGELOG.md)                      | [CHANGELOG.ko.md](./CHANGELOG.ko.md)                      |
+| Core          | [README.md](./packages/core/README.md)              | [README.ko.md](./packages/core/README.ko.md)              |
+| React         | [README.md](./packages/react/README.md)             | [README.ko.md](./packages/react/README.ko.md)             |
+| Vue           | [README.md](./packages/vue/README.md)               | [README.ko.md](./packages/vue/README.ko.md)               |
+| Svelte        | [README.md](./packages/svelte/README.md)            | [README.ko.md](./packages/svelte/README.ko.md)            |
+| Web Component | [README.md](./packages/wc/README.md)                | [README.ko.md](./packages/wc/README.ko.md)                |
+| 3D            | [README.md](./packages/3d/README.md)                | [README.ko.md](./packages/3d/README.ko.md)                |
 
 ---
 

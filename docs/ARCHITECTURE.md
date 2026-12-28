@@ -1,8 +1,14 @@
-# 아키텍처
+[한국어](./ARCHITECTURE.ko.md)
 
-## 1. 워크스페이스 의존성
+# Architecture
 
-화살표는 소비자에서 워크스페이스 의존 패키지를 향한다. 공개 배포 단위는 6개이며 앱 2개는 private이다.
+![Package architecture](./images/architecture-en.svg)
+
+<a id="1-워크스페이스-의존성"></a>
+
+## 1. Workspace dependencies
+
+Arrows point from a consumer to the workspace package it depends on. There are six published packages; the two apps in this table are private.
 
 ```mermaid
 flowchart LR
@@ -15,206 +21,208 @@ flowchart LR
   Storybook --> Core & React & ThreeD
 ```
 
-| 경로              | 패키지 이름                              | 역할 및 외부 런타임 피어                                                                                       |
-| ----------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `packages/core`   | `@blueheartsworkshop/teeth-graph`        | 번호 변환, 범위, 2D 모델, Canvas, CSS. 런타임 의존성 0개                                                       |
-| `packages/react`  | `@blueheartsworkshop/teeth-graph-react`  | 그리드 및 해부학적 SVG UI. React, React DOM `>=18`                                                             |
-| `packages/vue`    | `@blueheartsworkshop/teeth-graph-vue`    | Vue 그리드 UI. Vue `^3.5.0`                                                                                    |
-| `packages/svelte` | `@blueheartsworkshop/teeth-graph-svelte` | Svelte 그리드 UI와 서버용 엔트리. Svelte `^5.20.0`                                                             |
-| `packages/wc`     | `@blueheartsworkshop/teeth-graph-wc`     | Light DOM의 `<teeth-graph>`. 외부 피어 없음                                                                    |
-| `packages/3d`     | `@blueheartsworkshop/teeth-graph-3d`     | 3D 컨트롤러, `/react` 래퍼, `/dental-arch.glb` 에셋. Three.js `>=0.160.0`, 선택적 React `^18.0.0 \|\| ^19.0.0` |
-| `apps/demo`       | `demo`                                   | Vite 기반 2D/3D 통합 데모                                                                                      |
-| `apps/storybook`  | `storybook`                              | 컴포넌트, 테마, 유틸리티 시나리오                                                                              |
+| Path              | Package name                             | Role and external runtime peers                                                                                        |
+| ----------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `packages/core`   | `@blueheartsworkshop/teeth-graph`        | Numbering conversion, ranges, 2D models, Canvas, CSS. Zero runtime dependencies                                        |
+| `packages/react`  | `@blueheartsworkshop/teeth-graph-react`  | Grid and anatomical SVG UI. React, React DOM `>=18`                                                                    |
+| `packages/vue`    | `@blueheartsworkshop/teeth-graph-vue`    | Vue grid UI. Vue `^3.5.0`                                                                                              |
+| `packages/svelte` | `@blueheartsworkshop/teeth-graph-svelte` | Svelte grid UI and server entry. Svelte `^5.20.0`                                                                      |
+| `packages/wc`     | `@blueheartsworkshop/teeth-graph-wc`     | Light DOM `<teeth-graph>`. No external peers                                                                           |
+| `packages/3d`     | `@blueheartsworkshop/teeth-graph-3d`     | 3D controller, `/react` wrapper, `/dental-arch.glb` asset. Three.js `>=0.160.0`, optional React `^18.0.0 \|\| ^19.0.0` |
+| `apps/demo`       | `demo`                                   | Vite 2D/3D integration demo                                                                                            |
+| `apps/storybook`  | `storybook`                              | Component, theme and utility scenarios                                                                                 |
 
 ## 2. ISO 3950 FDI ↔ ADA Universal
 
-FDI는 숫자 두 자리다. 십의 자리는 환자 기준 사분면, 일의 자리는 정중선에서 바깥으로 세는 위치다. 영구치 사분면 1·2·3·4는 각각 상악 우측·상악 좌측·하악 좌측·하악 우측이며 위치는 1–8이다. 유치는 같은 순서의 사분면 5·6·7·8과 위치 1–5를 사용한다. `getToothQuadrant`는 유치 사분면에서 4를 빼고 `1 | 2 | 3 | 4`를 반환한다.
+![FDI and Universal tooth map](./images/fdi-universal-map-en.svg)
 
-| `DENTAL_ARCHES` 키 | FDI 배열 순서 (환자 우측 → 좌측) | 같은 순서의 Universal 코드       |
-| ------------------ | -------------------------------- | -------------------------------- |
-| `upperPermanent`   | 18 → 11, 21 → 28                 | `"1"` → `"8"`, `"9"` → `"16"`    |
-| `lowerPermanent`   | 48 → 41, 31 → 38                 | `"32"` → `"25"`, `"24"` → `"17"` |
-| `upperPrimary`     | 55 → 51, 61 → 65                 | `"A"` → `"E"`, `"F"` → `"J"`     |
-| `lowerPrimary`     | 85 → 81, 71 → 75                 | `"T"` → `"P"`, `"O"` → `"K"`     |
+FDI codes are two digits. The tens digit is the quadrant from the patient's point of view and the units digit is the position counted outward from the midline. Permanent quadrants 1, 2, 3 and 4 are upper right, upper left, lower left and lower right with positions 1–8. Primary teeth use quadrants 5, 6, 7 and 8 in the same order with positions 1–5. `getToothQuadrant` subtracts 4 from primary quadrants and returns `1 | 2 | 3 | 4`.
 
-32개 영구치와 20개 유치의 일대일 매핑이다. Universal은 상악을 환자 우측에서 시작하고 하악을 좌측에서 시작하므로 [constants.ts](../packages/core/src/constants.ts)는 하악 배열만 뒤집어서 `UNIVERSAL_CODES`와 결합한다. `FDI_TO_UNIVERSAL`과 `UNIVERSAL_TO_FDI`는 동결된 조회 테이블이다.
+| `DENTAL_ARCHES` key | FDI array order (patient right → left) | Universal codes in the same order |
+| ------------------- | -------------------------------------- | --------------------------------- |
+| `upperPermanent`    | 18 → 11, 21 → 28                       | `"1"` → `"8"`, `"9"` → `"16"`     |
+| `lowerPermanent`    | 48 → 41, 31 → 38                       | `"32"` → `"25"`, `"24"` → `"17"`  |
+| `upperPrimary`      | 55 → 51, 61 → 65                       | `"A"` → `"E"`, `"F"` → `"J"`      |
+| `lowerPrimary`      | 85 → 81, 71 → 75                       | `"T"` → `"P"`, `"O"` → `"K"`      |
 
-- `isFdiTooth`는 테이블에 포함된 숫자만, `isUniversalTooth`는 테이블에 포함된 문자열만 인정한다. FDI `19`, `50`, `86` 및 문자열 `"11"`은 FDI 유효값이 아니다. `isPrimaryTooth`는 FDI 검증 후 사분면을 검사한다.
-- `fdiToUniversal`은 타입이 검증된 `FdiTooth` 또는 배열을 변환한다. 외부 입력에는 먼저 가드를 적용한다. `universalToFdi`는 대문자로 정규화하며 공백을 제거하지 않는다. 단일 잘못된 코드는 `undefined`, 배열의 잘못된 코드는 결과에서 제외된다. 따라서 `isUniversalTooth("a")`는 `false`이고 `universalToFdi("a")`는 `55`다.
-- `groupContiguousTeeth`는 입력을 `Set`으로 중복 제거하고 네 아치를 각각 순회한다. 미선택 위치에서 연속 구간을 닫는다. `minLength`(기본 1), `maxLength`(기본 `Infinity`), 선택적 `exactLength` 조건을 완성된 구간에 모두 적용한다. 정중선을 건너는 그룹은 이 단계에서 유지된다.
-- `formatToothRange`는 각 구간을 첫 사분면 경계에서 분할한 후 표기법을 적용한다. `Intl.Collator("en", { numeric: true })`로 구간 내부와 구간의 시작 코드를 정렬한다. 단일 치아는 코드, 여러 치아는 양 끝 코드와 하이픈, 전체 결과는 하나의 `#`과 쉼표로 표기한다. 예를 들어 `[22, 11, 21, 12, 11]`은 FDI `#11-12,21-22`, Universal `#7-8,9-10`이다. `[11, 13]`은 `#11,13`이고 빈 배열은 빈 문자열이다. 악궁이나 치열이 달라질 때 구간이 연결되지 않는다. [ranges.ts](../packages/core/src/ranges.ts)
+This is a one-to-one mapping of 32 permanent and 20 primary teeth. Universal starts at the patient's right on the upper arch and at the left on the lower arch, so [constants.ts](../packages/core/src/constants.ts) reverses only the lower arrays when combining them with `UNIVERSAL_CODES`. `FDI_TO_UNIVERSAL` and `UNIVERSAL_TO_FDI` are frozen lookup tables.
 
-## 3. 2D 렌더링
+- `isFdiTooth` accepts only numbers in the table and `isUniversalTooth` only strings in the table. FDI `19`, `50`, `86` and the string `"11"` are not valid FDI values. `isPrimaryTooth` validates FDI first, then checks the quadrant.
+- `fdiToUniversal` converts type-checked `FdiTooth` values or arrays; guard external input first. `universalToFdi` upper-cases input and does not trim whitespace. A single invalid code yields `undefined`; invalid codes in an array are dropped. So `isUniversalTooth("a")` is `false` while `universalToFdi("a")` is `55`.
+- `groupContiguousTeeth` de-duplicates input with a `Set` and walks the four arches separately, closing a run at each unselected position. `minLength` (default 1), `maxLength` (default `Infinity`) and optional `exactLength` all apply to completed runs. Runs crossing the midline are kept at this stage.
+- `formatToothRange` splits each run at the first quadrant boundary, then applies the notation. Codes within a run and run start codes are sorted with `Intl.Collator("en", { numeric: true })`. A single tooth is its code, several are the two end codes joined by a hyphen, and the whole result has one `#` and commas. For example `[22, 11, 21, 12, 11]` is `#11-12,21-22` in FDI and `#7-8,9-10` in Universal. `[11, 13]` is `#11,13` and an empty array is an empty string. Runs never join across arches or dentitions. [ranges.ts](../packages/core/src/ranges.ts)
 
-### 그리드 및 히트 테스트
+## 3. 2D rendering
 
-[grid.ts](../packages/core/src/grid.ts)의 논리 좌표 원점은 왼쪽 위다. `CHART_WIDTH=320`, `CHART_HEIGHT=80`, 열 16개와 행 2개, `CELL_WIDTH=20`, `CELL_HEIGHT=40`이다. 세로축은 `x=160`, 가로축은 `y=40`, 선폭은 `AXIS_STROKE=1.5`다. 상악은 행 0, 하악은 행 1이다. 위치 `p`에 대해 환자 우측 열은 `8-p`, 좌측 열은 `7+p`다. 셀 중심은 `((col+0.5)*20, (row+0.5)*40)`이다.
+### Grid and hit testing
 
-- `buildFdiGridCells`는 유효한 선택을 먼저, 결손을 나중에 적용한다. 중첩 시 유치 선택이 영구치 선택보다 우선하며 같은 셀의 결손은 마지막 입력으로 덮어쓴다. 행·열 순으로 반환한다. FDI 글리프는 영구치 일의 자리, 유치 위치별 `A–E`, 결손 `×`다. 유치 글리프는 그리드 위치 기호이며 Universal 치아 코드는 위 표를 따른다.
-- `getToothAtPoint(x, y, dentition)`는 유한한 `0 ≤ x < 320`, `0 ≤ y < 80`만 취급한다. 열은 `floor(x/20)`, `y=40`부터 하악이다. 기본은 영구치이며 유치는 열 3–12에서만 반환한다. CSS 또는 포인터 좌표를 쓰는 소비자는 실제 표시 영역과 SVG 변환을 반영해 논리 좌표로 변환한다.
-- `chartCells`는 인터랙티브 SVG에 각 셀의 투명 버튼 영역을 제공한다. 표시 셀의 치아가 우선하며 빈 셀은 기본 영구치 히트 테스트로 채운다. `chartPresentation`의 기본 비텍스트 크기는 CSS 160×40이다. Universal은 인터랙티브 SVG일 때 셀에 전체 코드를 그리며 그 외에는 `universalChartText`가 선택 범위를 표시한다. [chart.ts](../packages/core/src/chart.ts)
+The logical origin in [grid.ts](../packages/core/src/grid.ts) is top left. `CHART_WIDTH=320`, `CHART_HEIGHT=80`, 16 columns and 2 rows, `CELL_WIDTH=20`, `CELL_HEIGHT=40`. The vertical axis is `x=160`, the horizontal axis `y=40`, stroke `AXIS_STROKE=1.5`. Upper is row 0, lower is row 1. For position `p`, the patient-right column is `8-p` and the left column `7+p`. The cell center is `((col+0.5)*20, (row+0.5)*40)`.
 
-### Canvas 수명 주기
+- `buildFdiGridCells` applies valid selections first and missing teeth second. On overlap a primary selection beats a permanent one, and a missing entry in the same cell is overwritten by the last input. Results are ordered by row, then column. FDI glyphs are the units digit for permanent teeth, `A–E` by position for primary teeth and `×` for missing. Primary glyphs are grid position symbols; Universal tooth codes follow the table above.
+- `getToothAtPoint(x, y, dentition)` handles only finite `0 ≤ x < 320`, `0 ≤ y < 80`. The column is `floor(x/20)` and the lower arch starts at `y=40`. The default is permanent; primary teeth are returned only for columns 3–12. Consumers using CSS or pointer coordinates must convert to logical coordinates with the actual display area and SVG transform.
+- `chartCells` provides a transparent button area per cell for interactive SVG. A displayed tooth takes precedence; empty cells are filled by the permanent hit test. The default non-text size of `chartPresentation` is CSS 160×40. Universal draws full codes in cells only for interactive SVG; otherwise `universalChartText` shows the selected ranges. [chart.ts](../packages/core/src/chart.ts)
 
-`renderFdiCanvas`는 CSS 픽셀 × DPR을 반올림해 backing store 크기를 정한다. DPR 기본값은 소유 document의 창에서 읽으며 유효하지 않은 DPR은 1이다. backing store를 초기화한 뒤 320×80 논리 좌표에서 실제 픽셀로 변환한다. 컨텍스트가 `null`이거나 크기가 0이면 그리기를 건너뛴다. Canvas의 축과 글리프는 전달된 `foreground`를 사용한다.
+### Canvas lifecycle
 
-`observeFdiCanvas`는 computed style의 `width`, `height`, `color`로 즉시 그리고, 지원되는 경우 `ResizeObserver`로 Canvas를 관찰한다. 소유 창의 `resize`에서도 다시 그린다. 반환된 정리 함수는 observer와 리스너를 해제한다. [canvas.ts](../packages/core/src/canvas.ts)
+`renderFdiCanvas` sizes the backing store as CSS pixels × DPR, rounded. The default DPR is read from the owner document's window and an invalid DPR becomes 1. After resetting the backing store it maps 320×80 logical coordinates to device pixels. Drawing is skipped when the context is `null` or a size is 0. Canvas axes and glyphs use the `foreground` passed in.
 
-### 해부학적 SVG
+`observeFdiCanvas` draws immediately from computed `width`, `height` and `color`, observes the canvas with `ResizeObserver` when available, and also redraws on the owner window's `resize`. The returned function removes the observer and listener. [canvas.ts](../packages/core/src/canvas.ts)
 
-`buildAnatomicalChart`의 기본은 `arch`, `permanent`, `FDI`다. 두 악궁에서 선택한 치열 전체(`permanent` 32개, `primary` 20개, `mixed` 52개)를 반환한다. 혼합치열 배치는 [7.1절](#71-혼합치열-배치)을 따른다. 각 셀의 `crownPath`, `detailPath`는 치아 종류별 SVG 템플릿이다. 영구치 위치 1–2는 절치, 3은 견치, 4–5는 소구치, 6–8은 대구치다. 유치 위치 4–5는 대구치다.
+### Anatomical SVG
 
-| 레이아웃 | 좌표 및 SVG 경로                                                                                                                                                                                                                                                                                                                                     |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `arch`   | `0 0 640 460`. 중심 X=320, 상·하 중심 Y=210/250. 영구치 반경 X/Y=225/162, 유치=175/132. `theta = ((idx+0.5-half)/half)*PI*0.47`, `x=320+rx*sin(theta)`, `y=cy+dir*ry*cos(theta)`, 상악 `dir=-1`, 하악 `dir=1`. `ARCH_CROWN_PATHS`의 교합면 치관과 세부 경로를 회전·스케일한다. 잇몸은 X=`320±(rx+14)`, Y=212/248, 반경 `rx+14` / `ry+16`의 타원호다. |
-| `linear` | `0 0 640 240`. 치아 Y=64/176, 라벨 Y=106/134. 좌우 여백 영구치 28, 유치 110. X는 각 등분 칸의 중앙이다. `LINEAR_CROWN_PATHS`는 정면 치관·치근 윤곽과 세부 경로를 제공한다. 회전 0, 하악 Y 스케일 음수. 잇몸은 `marginX-10`에서 `640-marginX+10`까지 Y=54/186의 수평선이다.                                                                           |
+`buildAnatomicalChart` defaults to `arch`, `permanent`, `FDI`. It returns every tooth of the selected dentition in both arches (32 `permanent`, 20 `primary`, 52 `mixed`). Mixed placement is described in [section 7.1](#71-mixed-dentition-placement). Each cell's `crownPath` and `detailPath` are SVG templates per tooth kind. Permanent positions 1–2 are incisors, 3 canine, 4–5 premolars, 6–8 molars. Primary positions 4–5 are molars.
 
-`AnatomicalTeethGraph`는 모델의 `upperGumPath`, `lowerGumPath`와 치아 경로를 렌더링한다. `missing` 배열이 상태 맵보다 우선하며 `statuses[tooth]="missing"`도 이 모델에서 결손이다. 결손 윤곽은 점선이고 `M -6,-6 L 6,6 M 6,-6 L -6,6` 교차 경로가 추가된다. [anatomical.ts](../packages/core/src/anatomical.ts) · [AnatomicalTeethGraph.tsx](../packages/react/src/AnatomicalTeethGraph.tsx)
+| Layout   | Coordinates and SVG paths                                                                                                                                                                                                                                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arch`   | `0 0 640 460`. Center X=320, upper/lower center Y=210/250. Permanent radii X/Y=225/162, primary 175/132. `theta = ((idx+0.5-half)/half)*PI*0.47`, `x=320+rx*sin(theta)`, `y=cy+dir*ry*cos(theta)`, upper `dir=-1`, lower `dir=1`. The occlusal crown and detail paths in `ARCH_CROWN_PATHS` are rotated and scaled. Gums are elliptical arcs at X=`320±(rx+14)`, Y=212/248 with radii `rx+14` / `ry+16`. |
+| `linear` | `0 0 640 240`. Tooth Y=64/176, label Y=106/134. Side margins 28 permanent, 110 primary. X is the center of each equal slot. `LINEAR_CROWN_PATHS` provides front-facing crown and root outlines and details. Rotation 0, negative Y scale for the lower arch. Gums are horizontal lines at Y=54/186 from `marginX-10` to `640-marginX+10`.                                                                |
 
-## 4. 3D 치열과 PBR 파이프라인
+`AnatomicalTeethGraph` renders the model's `upperGumPath`, `lowerGumPath` and tooth paths. The `missing` array takes precedence over the status map, and `statuses[tooth]="missing"` is also missing in this model. A missing outline is dashed with an added cross path `M -6,-6 L 6,6 M 6,-6 L -6,6`. [anatomical.ts](../packages/core/src/anatomical.ts) · [AnatomicalTeethGraph.tsx](../packages/react/src/AnatomicalTeethGraph.tsx)
 
-[generate-dental-arch.py](../packages/3d/scripts/generate-dental-arch.py)는 Blender 5.x에서 치아와 잇몸을 만드는 MIT 라이선스의 클린룸 절차적 생성기다. BMesh로 치관과 짧은 치근 경부를 조형하고 아크 길이로 치아를 배치한다. `Col` 정점 색과 `UVMap`을 GLB의 `COLOR_0`과 `TEXCOORD_0`으로 내보낸다. GLB는 Y-up이다.
+## 4. 3D dentition and PBR pipeline
 
-| 노드               | 부모               | 계약                                                                                                                             |
-| ------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `dental_arch_root` | GLB 장면           | 루트 Empty                                                                                                                       |
-| `upper_jaw`        | `dental_arch_root` | 상악 Empty                                                                                                                       |
-| `lower_jaw`        | `dental_arch_root` | 하악 TMJ 피벗. Blender 위치 `(0, 1.15, 0.32)`, GLB 위치 약 `(0, 0.32, -1.15)`                                                    |
-| `tooth_<FDI>`      | 해당 악궁          | 유효한 영구치 32개(`tooth_11`–`tooth_48`), 유치 20개(`tooth_51`–`tooth_85`). 식별자는 연속 정수 범위가 아닌 2절의 목록을 따른다. |
-| `gingiva_upper`    | `upper_jaw`        | 가리비형 잇몸, 경구개 볼트, 구개주름 및 절치유두                                                                                 |
-| `gingiva_lower`    | `lower_jaw`        | 가리비형 잇몸과 설측 치조 바닥                                                                                                   |
+[generate-dental-arch.py](../packages/3d/scripts/generate-dental-arch.py) is an MIT-licensed clean-room procedural generator that builds teeth and gums in Blender 5.x. It models crowns and short cervical roots with BMesh and places teeth by arc length. It exports the `Col` vertex colors and `UVMap` as GLB `COLOR_0` and `TEXCOORD_0`. The GLB is Y-up.
 
-총 57개 노드와 54개 메시다. 잇몸은 영구치 배치에서 생성되며 치열 모드를 바꿔도 같은 메시를 사용한다. `createTeethGraph3D`는 `lower_jaw`의 X 회전을 `clamp(jawOpen, 0, 1)*0.42` 라디안으로 설정한다. 팩토리의 기본 `jawOpen`은 0.25다. `parseToothFromName`은 `/^tooth_(\d{2})$/`와 `isFdiTooth`를 사용한다. 치아 이름과 일치하지 않는 메시에는 잇몸 재질을 적용한다. 커스텀 GLB를 출고하기 전에 전체 계층을 직접 검증한다. 로더는 계층 전체를 검증하지 않는다.
+| Node               | Parent             | Contract                                                                                                                                                     |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dental_arch_root` | GLB scene          | Root Empty                                                                                                                                                   |
+| `upper_jaw`        | `dental_arch_root` | Upper jaw Empty                                                                                                                                              |
+| `lower_jaw`        | `dental_arch_root` | Lower jaw TMJ pivot. Blender position `(0, 1.15, 0.32)`, about `(0, 0.32, -1.15)` in the GLB                                                                 |
+| `tooth_<FDI>`      | matching jaw       | 32 valid permanent (`tooth_11`–`tooth_48`) and 20 primary (`tooth_51`–`tooth_85`). Identifiers follow the list in section 2, not a contiguous integer range. |
+| `gingiva_upper`    | `upper_jaw`        | Scalloped gum, hard palate vault, palatal rugae and incisive papilla                                                                                         |
+| `gingiva_lower`    | `lower_jaw`        | Scalloped gum and lingual alveolar floor                                                                                                                     |
 
-### 해부학적 UV
+There are 57 nodes and 54 meshes in total. The gums are generated from the permanent layout and the same meshes are used in every dentition mode. `createTeethGraph3D` sets the X rotation of `lower_jaw` to `clamp(jawOpen, 0, 1)*0.42` radians. The factory default `jawOpen` is 0.25. `parseToothFromName` uses `/^tooth_(\d{2})$/` and `isFdiTooth`. Meshes whose names do not match get the gum material. Verify the whole hierarchy yourself before shipping a custom GLB; the loader does not.
 
-아래 V 값은 Blender `UVMap` 기준이다. glTF exporter는 V를 `1-v`로 변환하고 Canvas 텍스처는 `flipY=true`를 사용해 Canvas의 첫 행을 Blender V=0에 맞춘다.
+### Anatomical UVs
 
-| 표면 | U                                                                                            | V                                                                                                                                                     |
-| ---- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 치아 | 원통형 둘레 좌표 `atan2(x, -y)/(2π)+0.5`. 설측 이음매를 가로지르는 면의 `u<0.5` 루프는 `u+1` | 경부·치근 쪽 0에서 절단면·교합면 쪽 1까지. `clamp((z+0.62)/1.12, 0, 1)`                                                                               |
-| 잇몸 | 아치 길이를 따라 0–6. `6*i/128`                                                              | 0 치은열구, 0.14 유리치은 변연, 0.18–0.58 부착치은, 변이부 이후 약 0.62–0.92 치조점막(바깥쪽 프로파일의 첫 점막 샘플은 0.66), 0.94–1.0 구개·설측 바닥 |
+V values below are in the Blender `UVMap`. The glTF exporter writes `1-v`, and the canvas textures use `flipY=true` so the first canvas row is Blender V=0.
 
-### 런타임 재질과 조명
+| Surface | U                                                                                                               | V                                                                                                                                                                                                        |
+| ------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tooth   | Cylindrical coordinate `atan2(x, -y)/(2π)+0.5`. Loops with `u<0.5` on faces crossing the lingual seam use `u+1` | 0 at the cervical/root side to 1 at the incisal/occlusal surface. `clamp((z+0.62)/1.12, 0, 1)`                                                                                                           |
+| Gum     | 0–6 along the arch length. `6*i/128`                                                                            | 0 sulcus, 0.14 free gingival margin, 0.18–0.58 attached gingiva, about 0.62–0.92 alveolar mucosa after the transition (first mucosa sample of the outer profile is 0.66), 0.94–1.0 palatal/lingual floor |
 
-[textures.ts](../packages/3d/src/textures.ts)의 `createDentalPbrTextures`는 고정 시드로 512×512 `CanvasTexture` 다섯 개를 생성한다. `enamelNormalMap`, `enamelRoughnessMap`, `gingivaNormalMap`, `gingivaRoughnessMap`은 `NoColorSpace`, `gingivaAlbedoMap`은 `SRGBColorSpace`다. S/T 모두 `RepeatWrapping`, roughness는 녹색 채널이다. UV가 있는 메시에서 처음 생성해 컨트롤러 내에서 공유한다. `document`가 없거나 Canvas 2D 컨텍스트 획득이 실패하면 맵이 `null`이고 재질의 상수값을 사용한다.
+### Runtime materials and lighting
 
-| `MeshPhysicalMaterial` 속성                   | 법랑질                          | 잇몸                            |
-| --------------------------------------------- | ------------------------------- | ------------------------------- |
-| `color` 초기값 / `vertexColors` / `metalness` | 흰색 / color 속성이 있을 때 / 0 | 흰색 / color 속성이 있을 때 / 0 |
-| `map` / `normalScale` XY                      | 없음 / 0.28, 0.28               | gingiva albedo / 0.85, 0.85     |
-| `roughness` 맵 사용 / 상수 대체               | 1.0 / 0.18                      | 1.0 / 0.34                      |
-| `clearcoat` / `clearcoatRoughness` / `ior`    | 0.65 / 0.14 / 1.62              | 0.42 / 0.24 / 1.38              |
-| `sheen` / `sheenColor` / `sheenRoughness`     | 0.15 / `#fff8ee` / 0.5          | 0.35 / `#ffb8c2` / 0.55         |
-| `envMapIntensity`                             | 0.72                            | 0.62                            |
+`createDentalPbrTextures` in [textures.ts](../packages/3d/src/textures.ts) generates five 512×512 `CanvasTexture`s with fixed seeds. `enamelNormalMap`, `enamelRoughnessMap`, `gingivaNormalMap` and `gingivaRoughnessMap` use `NoColorSpace`; `gingivaAlbedoMap` uses `SRGBColorSpace`. Both S and T are `RepeatWrapping`, and roughness is the green channel. They are created on the first mesh with UVs and shared within the controller. If `document` is absent or a Canvas 2D context cannot be obtained, the maps are `null` and material constants are used.
 
-`RoomEnvironment`를 `PMREMGenerator.fromScene(room, 0.04)`로 변환해 환경 조명에 사용한다. `ACESFilmicToneMapping` 노출은 0.98이다. 반구광 강도는 0.42이며 키·필·림 방향광의 강도는 각각 1.45, 0.45, 0.55다. 키 조명만 2048×2048 `PCFSoftShadowMap`을 생성한다. 모든 모델 메시에는 그림자 투사·수신을 설정한다. [3D 컨트롤러](../packages/3d/src/index.ts)
+| `MeshPhysicalMaterial` property                | Enamel                                    | Gingiva                                   |
+| ---------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
+| initial `color` / `vertexColors` / `metalness` | white / when a color attribute exists / 0 | white / when a color attribute exists / 0 |
+| `map` / `normalScale` XY                       | none / 0.28, 0.28                         | gingiva albedo / 0.85, 0.85               |
+| `roughness` with map / constant fallback       | 1.0 / 0.18                                | 1.0 / 0.34                                |
+| `clearcoat` / `clearcoatRoughness` / `ior`     | 0.65 / 0.14 / 1.62                        | 0.42 / 0.24 / 1.38                        |
+| `sheen` / `sheenColor` / `sheenRoughness`      | 0.15 / `#fff8ee` / 0.5                    | 0.35 / `#ffb8c2` / 0.55                   |
+| `envMapIntensity`                              | 0.72                                      | 0.62                                      |
 
-`missing` 배열의 치아와 현재 치열 범위 밖 치아는 숨긴다. 3D에서 상태 맵의 `"missing"`만 설정하면 치아는 숨겨지지 않는다. 표시 치아는 선택 색, 비기본 상태 색, 기본 정점 색 순으로 적용하며 호버 시 발광 강도를 조정한다. 레이캐스트는 표시 중인 치아만 대상으로 삼고 포인터 이동량이 5 CSS px를 넘으면 클릭을 건너뛴다.
+`RoomEnvironment` is converted with `PMREMGenerator.fromScene(room, 0.04)` for environment lighting. `ACESFilmicToneMapping` exposure is 0.98. The hemisphere light intensity is 0.42 and the key, fill and rim directional lights are 1.45, 0.45 and 0.55. Only the key light creates a 2048×2048 `PCFSoftShadowMap`. All model meshes cast and receive shadows. [3D controller](../packages/3d/src/index.ts)
 
-컨트롤러 소유자는 언마운트에서 `dispose()`를 호출한다. 프레임 루프, 리사이즈·포인터 감시, OrbitControls, 환경 렌더 타깃, PMREM, 그림자, 추적된 메시 재질·지오메트리, 공유 텍스처 5종과 렌더러를 해제하고 Canvas를 제거한다. React 래퍼는 언마운트 및 `modelUrl` 변경 시 이 정리를 수행한다. [react.tsx](../packages/3d/src/react.tsx)
+Teeth in the `missing` array and teeth outside the current dentition are hidden. Setting only `"missing"` in the 3D status map does not hide a tooth. A visible tooth is colored by selection color, then non-default status color, then the base vertex color, with emissive intensity adjusted on hover. Raycasting targets only visible teeth, and a click is ignored if the pointer moved more than 5 CSS px.
 
-## 5. 스타일 토큰과 상태 색
+The controller owner calls `dispose()` on unmount. It releases the frame loop, resize and pointer observers, OrbitControls, environment render target, PMREM, shadow, tracked mesh materials and geometries, the five shared textures and the renderer, and removes the canvas. The React wrapper does this on unmount and `modelUrl` change. [react.tsx](../packages/3d/src/react.tsx)
 
-[styles.css](../packages/core/src/styles.css)의 `.tg`가 기본값을 선언한다. `default`는 시스템 색 구성표를 따르며 별도 테마 클래스가 없다. `getThemeClassName`은 다섯 프리셋에서 `tg--theme-<id>`를 반환한다. 토큰을 재정의할 때는 스타일을 가져온 뒤 대상 `.tg`에 적용한다.
+## 5. Style tokens and status colors
 
-| 범주         | CSS custom properties                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------- |
-| 그리드       | `--tg-fg`, `--tg-bg`, `--tg-axis`, `--tg-primary`, `--tg-missing`, `--tg-font-family`                            |
-| 상호작용     | `--tg-hover-bg`, `--tg-focus-ring`, `--tg-selected-fill`, `--tg-selected-stroke`                                 |
-| 해부학적 SVG | `--tg-tooth-fill`, `--tg-tooth-stroke`, `--tg-gum-stroke`                                                        |
-| 상태 채우기  | `--tg-status-caries`, `--tg-status-filled`, `--tg-status-crown`, `--tg-status-implant`, `--tg-status-root-canal` |
-| 상태 외곽선  | `--tg-status-impacted`, `--tg-status-pontic`                                                                     |
-| 상태 채우기  | `--tg-status-retained-root`                                                                                      |
+`.tg` in [styles.css](../packages/core/src/styles.css) declares the defaults. `default` follows the system color scheme and has no theme class. `getThemeClassName` returns `tg--theme-<id>` for the five presets. To override tokens, apply them to the target `.tg` after importing the stylesheet. See [theming.md](./theming.md) for the full token values.
 
-| 테마            | 색 구성표 | SVG 전경 / 배경 / 선택 채우기     |
-| --------------- | --------- | --------------------------------- |
-| `clinical`      | light     | `#0f2942` / `#f0f7ff` / `#0284c7` |
-| `radiology`     | dark      | `#e2f1ff` / `#090f18` / `#0ea5e9` |
-| `pediatric`     | light     | `#3b2f2f` / `#fffaf2` / `#f97316` |
-| `high-contrast` | dark      | `#ffffff` / `#000000` / `#fde047` |
-| `paper`         | light     | `#1c1917` / `#faf8f3` / `#44403c` |
+| Category        | CSS custom properties                                                                                            |
+| --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Grid            | `--tg-fg`, `--tg-bg`, `--tg-axis`, `--tg-primary`, `--tg-missing`, `--tg-font-family`                            |
+| Interaction     | `--tg-hover-bg`, `--tg-focus-ring`, `--tg-selected-fill`, `--tg-selected-stroke`                                 |
+| Anatomical SVG  | `--tg-tooth-fill`, `--tg-tooth-stroke`, `--tg-gum-stroke`                                                        |
+| Status fills    | `--tg-status-caries`, `--tg-status-filled`, `--tg-status-crown`, `--tg-status-implant`, `--tg-status-root-canal` |
+| Status outlines | `--tg-status-impacted`, `--tg-status-pontic`                                                                     |
+| Status fill     | `--tg-status-retained-root`                                                                                      |
 
-`TOOTH_STATUS_COLORS`는 `healthy #f4f1ea`, `caries #dc2626`, `filled #2563eb`, `crown #d97706`, `implant #7c3aed`, `root-canal #db2777`, `missing #94a3b8`, `impacted #0891b2`, `pontic #4f46e5`, `retained-root #92400e`를 정의한다. 해부학적 SVG에서 정상은 치아 토큰, 결손은 결손 토큰을 사용한다. 색 상태는 CSS로, 3D 테마 배경과 선택 색은 `THEME_SCENE_BG`와 `THEME_SELECTED_COLOR`로 제어한다. [themes.ts](../packages/core/src/themes.ts)
+| Theme           | Color scheme | SVG foreground / background / selected fill |
+| --------------- | ------------ | ------------------------------------------- |
+| `clinical`      | light        | `#0f2942` / `#f0f7ff` / `#0284c7`           |
+| `radiology`     | dark         | `#e2f1ff` / `#090f18` / `#0ea5e9`           |
+| `pediatric`     | light        | `#3b2f2f` / `#fffaf2` / `#f97316`           |
+| `high-contrast` | dark         | `#ffffff` / `#000000` / `#fde047`           |
+| `paper`         | light        | `#1c1917` / `#faf8f3` / `#44403c`           |
 
-## 6. 성능 및 에셋 예산
+`TOOTH_STATUS_COLORS` defines `healthy #f4f1ea`, `caries #dc2626`, `filled #2563eb`, `crown #d97706`, `implant #7c3aed`, `root-canal #db2777`, `missing #94a3b8`, `impacted #0891b2`, `pontic #4f46e5`, `retained-root #92400e`. In the anatomical SVG, healthy uses the tooth token and missing uses the missing token. Status colors are controlled by CSS; 3D theme background and selection colors by `THEME_SCENE_BG` and `THEME_SELECTED_COLOR`. [themes.ts](../packages/core/src/themes.ts)
 
-- Core는 런타임 의존성 0개다. 번호 변환과 모델 계산은 DOM 없이 사용할 수 있다.
-- 번들 [dental-arch.glb](../packages/3d/assets/dental-arch.glb)는 2,037,784바이트(약 1.94 MiB, 2.04 MB)다. 텍스처 이미지는 GLB에 내장하지 않는다. 재생성 시 이 크기를 기준으로 비교한다.
-- 초기 화면은 2D로 렌더링하고 3D 뷰가 필요할 때 뷰어를 동적 import하고 마운트한다. 3D는 DPR을 최대 2로 제한하며 마운트 중 매 프레임 렌더링한다. 뷰를 닫을 때 컨트롤러를 해제한다.
+## 6. Performance and asset budget
 
-## 7. 비표준 치열
+- Core has zero runtime dependencies. Numbering conversion and model calculation work without a DOM.
+- The bundled [dental-arch.glb](../packages/3d/assets/dental-arch.glb) is 2,037,784 bytes (about 1.94 MiB, 2.04 MB). No texture images are embedded. Compare against this size when regenerating.
+- Render 2D first and dynamically import and mount the 3D viewer when needed. 3D caps DPR at 2 and renders every frame while mounted. Dispose the controller when closing the view.
 
-### 7.1 혼합치열 배치
+## 7. Non-standard dentition
 
-`Dentition`은 `"permanent" | "primary" | "mixed"`다. 치아 데이터는 FDI 코드로 색인하므로 혼합치열 전용 데이터 구조는 없다. `buildAnatomicalChart`의 `teeth`는 상악 영구치(16), 상악 유치(10), 하악 영구치(16), 하악 유치(10) 순의 52개다.
+### 7.1 Mixed dentition placement
 
-| 항목      | `arch` 영구치 행 | `arch` 유치 내측 행 | `linear` 영구치 행 | `linear` 유치 내측 행 |
-| --------- | ---------------- | ------------------- | ------------------ | --------------------- |
-| 위치      | 반경 225 / 162   | 반경 165 / 100      | Y=50 / 270         | Y=121 / 199           |
-| 라벨      | 안쪽 30          | 안쪽 26             | Y=84 / 236         | Y=151 / 169           |
-| 좌우 여백 | 해당 없음        | 해당 없음           | 28                 | 122                   |
-| 기본 배율 | 1                | 0.78                | 1                  | 0.78                  |
+`Dentition` is `"permanent" | "primary" | "mixed"`. Tooth data is indexed by FDI code, so there is no separate structure for mixed dentition. The `teeth` of `buildAnatomicalChart` are 52 items: upper permanent (16), upper primary (10), lower permanent (16), lower primary (10).
 
-표의 `a / b`에서 `arch` 반경은 X / Y, `linear`의 Y는 상악 / 하악이다. `arch`의 두 행은 같은 악궁 중심(Y=210/250)과 같은 `theta` 식을 사용하며 view box는 `0 0 640 460`이다. `arch`의 `scaleX`·`scaleY`에는 치아 종류 보정(대구치 1.08, 절치 0.92)이 곱해진다. `linear` 혼합치열의 view box는 `0 0 640 320`이고 잇몸선은 Y=40/280이다.
+| Item        | `arch` permanent row | `arch` inner primary row | `linear` permanent row | `linear` inner primary row |
+| ----------- | -------------------- | ------------------------ | ---------------------- | -------------------------- |
+| Position    | radii 225 / 162      | radii 165 / 100          | Y=50 / 270             | Y=121 / 199                |
+| Label       | 30 inward            | 26 inward                | Y=84 / 236             | Y=151 / 169                |
+| Side margin | n/a                  | n/a                      | 28                     | 122                        |
+| Base scale  | 1                    | 0.78                     | 1                      | 0.78                       |
 
-3D는 같은 GLB의 52개 치아를 모두 표시한다(`missing` 제외). 모델 로드 시 `captureArchPositions`가 유치마다 악궁 중심 방향 0.1, 상악 Y -0.06 / 하악 Y +0.06의 오프셋을 계산한다. 이 오프셋은 `dentition="mixed"`이고 계승 영구치(`유치 코드 - 40`, 예: 55 → 15)가 모델에 있으며 `missing`에 없을 때만 적용한다. 계승치가 `missing`이면 유치는 원래 자리에 남는다. 잇몸 메시는 치열에 따라 바뀌지 않는다. 2D는 계승치 결손 여부와 관계없이 유치를 내측 행에 둔다.
+In `a / b`, `arch` radii are X / Y and `linear` Y is upper / lower. Both `arch` rows share the arch center (Y=210/250) and `theta` formula with view box `0 0 640 460`. `arch` `scaleX` / `scaleY` are multiplied by a tooth kind correction (molar 1.08, incisor 0.92). The `linear` mixed view box is `0 0 640 320` with gum lines at Y=40/280.
 
-그리드 차트(`TeethGraph`, `<teeth-graph>`)에는 `dentition` 옵션이 없다. 영구치와 유치의 같은 위치(예: 11과 51)는 한 셀을 공유한다.
+3D shows all 52 teeth of the same GLB (except `missing`). On load, `captureArchPositions` computes for each primary tooth an offset of 0.1 toward the arch center and Y -0.06 (upper) / +0.06 (lower). The offset applies only when `dentition="mixed"` and the permanent successor (`primary code - 40`, e.g. 55 → 15) exists in the model and is not in `missing`. If the successor is `missing`, the primary tooth stays in place. Gum meshes do not change with dentition. 2D keeps primary teeth in the inner row regardless of missing successors.
 
-### 7.2 과잉치 데이터 모델과 렌더링
+Grid charts (`TeethGraph`, `<teeth-graph>`) have no `dentition` option. Permanent and primary teeth at the same position (e.g. 11 and 51) share a cell.
 
-`SupernumeraryTooth`는 `FdiTooth`와 분리된 데이터다. 차트의 `selected`, `missing`, `statuses`는 과잉치에 적용되지 않으며 선택과 상태는 각 객체가 가진다.
+### 7.2 Supernumerary data model and rendering
 
-| 필드       | 타입                                                                     | 기본값 및 규칙                            |
-| ---------- | ------------------------------------------------------------------------ | ----------------------------------------- |
-| `id`       | `string` (필수)                                                          | 목록 안에서 고유해야 한다                 |
-| `arch`     | `"upper" \| "lower"` (필수)                                              |                                           |
-| `label`    | `string`                                                                 | `id`                                      |
-| `between`  | `[FdiTooth, FdiTooth]`                                                   | 같은 악궁 두 치아의 중점. `near`보다 우선 |
-| `near`     | `FdiTooth`                                                               | 같은 악궁의 기준 치아                     |
-| `side`     | `"center" \| "buccal" \| "palatal" \| "lingual" \| "mesial" \| "distal"` | 아래 규칙                                 |
-| `kind`     | `"conical" \| "tuberculate" \| "supplemental" \| "odontoma"`             | `"conical"`                               |
-| `status`   | `ToothStatus`                                                            | `"healthy"`                               |
-| `selected` | `boolean`                                                                | `false`                                   |
+`SupernumeraryTooth` is data separate from `FdiTooth`. Chart `selected`, `missing` and `statuses` do not apply to it; each object carries its own selection and status.
 
-`side`를 생략하면 `between`은 설측 방향(상악 `palatal`, 하악 `lingual`), 마지막 치아인 `near`(영구치 위치 8, 유치 위치 5)는 `distal`, 그 밖의 `near`는 설측 방향, 기준이 없으면 `center`다. 3D는 설측 기본값을 상·하악 모두 `lingual`로 처리하며 이동 방향은 같은 안쪽이다.
+| Field      | Type                                                                     | Default and rule                                     |
+| ---------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `id`       | `string` (required)                                                      | Unique within the list                               |
+| `arch`     | `"upper" \| "lower"` (required)                                          |                                                      |
+| `label`    | `string`                                                                 | `id`                                                 |
+| `between`  | `[FdiTooth, FdiTooth]`                                                   | Midpoint of two teeth of the same arch. Beats `near` |
+| `near`     | `FdiTooth`                                                               | Reference tooth of the same arch                     |
+| `side`     | `"center" \| "buccal" \| "palatal" \| "lingual" \| "mesial" \| "distal"` | See below                                            |
+| `kind`     | `"conical" \| "tuberculate" \| "supplemental" \| "odontoma"`             | `"conical"`                                          |
+| `status`   | `ToothStatus`                                                            | `"healthy"`                                          |
+| `selected` | `boolean`                                                                | `false`                                              |
 
-**그리드 배지 목록.** `supernumerary`가 비어 있지 않으면 SVG·Canvas·텍스트 차트 뒤에 형제 요소를 추가한다. 배치 필드, `kind`, 상태 색은 반영하지 않는다.
+Without `side`: `between` goes lingually (upper `palatal`, lower `lingual`), a terminal `near` (permanent position 8, primary position 5) goes `distal`, any other `near` goes lingually, and no reference means `center`. 3D treats the lingual default as `lingual` on both arches; the direction is the same inward one.
 
-| 패키지        | 컨테이너                                               | 버튼 조건과 알림                                      | `selected` 표시            |
-| ------------- | ------------------------------------------------------ | ----------------------------------------------------- | -------------------------- |
-| React         | `<section class="tg tg__supernumerary">` + 테마 클래스 | `onSupernumeraryClick`                                | 버튼의 `aria-pressed` 배경 |
-| Vue           | `<span class="tg__supernumerary">`                     | `@supernumerary-click` 리스너                         | 밑줄                       |
-| Svelte        | `<span class="tg__supernumerary">`                     | `onSupernumeraryClick`                                | 밑줄                       |
-| Web Component | `<span class="tg__supernumerary">`                     | `interactive` → `supernumerary-click`(`detail.tooth`) | 밑줄                       |
+**Grid badge list.** When `supernumerary` is not empty, a sibling element is added after the SVG, Canvas or text chart. Placement fields, `kind` and status colors are not applied.
 
-**2D 해부학 SVG.** `model.supernumerary`는 입력 순서의 `AnatomicalSupernumeraryCell[]`이며 `source`에 원본 객체를 둔다. React는 `g.tg-anatomical__tooth.tg-anatomical__supernumerary`에 `data-supernumerary-id`, `data-supernumerary-kind`, `data-status`를 지정한다.
+| Package       | Container                                              | Button condition and notification                      | `selected` display                      |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------ | --------------------------------------- |
+| React         | `<section class="tg tg__supernumerary">` + theme class | `onSupernumeraryClick`                                 | `aria-pressed` background on the button |
+| Vue           | `<span class="tg__supernumerary">`                     | `@supernumerary-click` listener                        | underline                               |
+| Svelte        | `<span class="tg__supernumerary">`                     | `onSupernumeraryClick`                                 | underline                               |
+| Web Component | `<span class="tg__supernumerary">`                     | `interactive` → `supernumerary-click` (`detail.tooth`) | underline                               |
 
-- 기준 치아는 현재 `dentition`의 셀에서 찾는다. `between` 중점 배치는 좌표와 회전을 평균한다.
-- 기준을 찾지 못하면 X=320, `arch`는 상악 Y=115 / 하악 Y=345, `linear`는 해당 악궁 첫 행의 Y를 사용한다. `between`의 한쪽만 찾지 못해도 같다.
-- `side` 이동량은 28 SVG 단위다. `mesial`은 정중선을 넘지 않고, X=320에서는 `mesial`·`distal` 이동이 없다. `buccal`은 바깥쪽, `palatal`·`lingual`은 안쪽이다.
-- 배율은 0.72이며 하악은 `scaleY`가 음수다. `status="missing"`은 결손 윤곽과 ×로 표시한다.
+**2D anatomical SVG.** `model.supernumerary` is an `AnatomicalSupernumeraryCell[]` in input order with the original object in `source`. React sets `data-supernumerary-id`, `data-supernumerary-kind` and `data-status` on `g.tg-anatomical__tooth.tg-anatomical__supernumerary`.
 
-**3D 메시.** `syncSupernumeraryMeshes`는 `kind`별 `SUPERNUMERARY_PROFILES`를 `LatheGeometry`(32 분할)로 회전하고 법랑질 재질을 만든다. 메시 이름은 `supernumerary_<id>`다.
+- Reference teeth are looked up in the cells of the current `dentition`. `between` averages coordinates and rotation.
+- If no reference is found, X=320 and Y is 115 (upper) / 345 (lower) in `arch`, or the Y of the first row of that arch in `linear`. The same applies when only one side of `between` is missing.
+- `side` moves by 28 SVG units. `mesial` does not cross the midline, and at X=320 there is no `mesial` / `distal` movement. `buccal` goes outward, `palatal` / `lingual` inward.
+- Scale is 0.72 with negative `scaleY` on the lower arch. `status="missing"` shows the missing outline and ×.
 
-- 기준 위치는 치열 모드와 무관하게 GLB의 전체 치아에서 찾는다. 기준이 없으면 악궁 중심의 X·Y와 악궁 전방 경계의 Z를 사용한다.
-- `mesial`·`distal`은 접선 방향 0.19, `buccal`은 바깥쪽 0.15, `palatal`·`lingual`은 안쪽 0.15만큼 이동한다.
-- 상악은 Z축으로 180° 회전한다. 하악은 `lower_jaw`에 추가해 턱과 함께 움직인다.
-- `status="missing"`은 메시를 만들지 않는다. `impacted`와 `retained-root`의 변형은 7.3절을 따른다.
-- `setState`에서 `supernumerary` 배열 참조가 바뀐 경우에만 기존 메시·지오메트리·재질을 해제하고 다시 만든다. `dispose()`도 함께 해제한다.
-- 레이캐스트 대상에 포함되며 `onSupernumeraryClick`, `onSupernumeraryHover`에 원본 객체를 전달한다.
+**3D mesh.** `syncSupernumeraryMeshes` revolves the `SUPERNUMERARY_PROFILES` of each `kind` with `LatheGeometry` (32 segments) and creates an enamel material. The mesh name is `supernumerary_<id>`.
 
-**접근성.** `describeTeethGraph`는 요약 끝에 ` Supernumerary: <레이블 목록>.`을 덧붙인다.
+- References are found among all GLB teeth regardless of dentition mode. Without a reference, the arch center X/Y and the front of the arch bounds in Z are used.
+- `mesial` / `distal` move 0.19 tangentially, `buccal` 0.15 outward, `palatal` / `lingual` 0.15 inward.
+- Upper meshes are rotated 180° about Z. Lower meshes are added to `lower_jaw` and move with the jaw.
+- `status="missing"` creates no mesh. See 7.3 for `impacted` and `retained-root` deformation.
+- Existing meshes, geometries and materials are released and rebuilt only when the `supernumerary` array reference changes in `setState`. `dispose()` releases them too.
+- They are raycast targets, and `onSupernumeraryClick` / `onSupernumeraryHover` receive the original object.
 
-### 7.3 확장 치아 상태
+**Accessibility.** `describeTeethGraph` appends ` Supernumerary: <labels>.` to the summary.
 
-`impacted`(매복치), `pontic`(가공치), `retained-root`(잔존치근)는 `ToothStatus` 값이며 FDI 치아는 `statuses`, 과잉치는 `status` 필드로 지정한다. 그리드 차트는 상태 색을 그리지 않는다.
+### 7.3 Extended tooth statuses
 
-| 상태            | 2D 해부학 SVG (`.tg-anatomical__crown`)                                             | 3D 색     | 3D 형태                    |
-| --------------- | ----------------------------------------------------------------------------------- | --------- | -------------------------- |
-| `impacted`      | `--tg-status-impacted` 외곽선, `stroke-dasharray: 3 2`, `opacity: 0.8`. 채우기 유지 | `#0891b2` | 상악 Y +0.18, 하악 Y -0.18 |
-| `pontic`        | `--tg-status-pontic` 외곽선, `stroke-width: 2.5`. 채우기 유지                       | `#4f46e5` | 변형 없음                  |
-| `retained-root` | `--tg-status-retained-root` 채우기, 외곽선 `light-dark(#451a03, #fbbf24)`           | `#92400e` | Y 배율 0.55                |
+`impacted`, `pontic` and `retained-root` are `ToothStatus` values, set with `statuses` for FDI teeth and the `status` field for supernumerary teeth. Grid charts draw no status colors.
 
-2D는 상태에 따라 위치와 크기를 바꾸지 않는다. 3D는 CSS 변수를 읽지 않고 `TOOTH_STATUS_COLORS`를 사용한다. 3D에서 선택 색은 상태 색보다 우선하지만 상태에 따른 형태 변형은 유지된다. 세 상태의 CSS 토큰은 `.tg`에서만 선언하며 다섯 프리셋은 재정의하지 않는다.
+| Status          | 2D anatomical SVG (`.tg-anatomical__crown`)                                        | 3D color  | 3D shape                     |
+| --------------- | ---------------------------------------------------------------------------------- | --------- | ---------------------------- |
+| `impacted`      | `--tg-status-impacted` outline, `stroke-dasharray: 3 2`, `opacity: 0.8`. Fill kept | `#0891b2` | upper Y +0.18, lower Y -0.18 |
+| `pontic`        | `--tg-status-pontic` outline, `stroke-width: 2.5`. Fill kept                       | `#4f46e5` | none                         |
+| `retained-root` | `--tg-status-retained-root` fill, outline `light-dark(#451a03, #fbbf24)`           | `#92400e` | Y scale 0.55                 |
+
+2D does not change position or size by status. 3D does not read CSS variables; it uses `TOOTH_STATUS_COLORS`. In 3D the selection color beats the status color but the status deformation stays. The CSS tokens for these three statuses are declared only on `.tg`; the five presets do not override them.
