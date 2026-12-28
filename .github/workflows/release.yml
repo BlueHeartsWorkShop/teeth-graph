@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+      - name: Upgrade npm for OIDC trusted publishing
+        run: npm install -g npm@latest
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:release
       - run: pnpm build
