@@ -18,8 +18,8 @@
 [Vue 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-vue/) ·
 [Svelte 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/) ·
 [Web Component 데모](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) ·
-[English / 한영 병기 (README.md)](./README.md) ·
-[변경 이력](./CHANGELOG.ko.md)
+[English / 한영 병기 (README.md)](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.md) ·
+[변경 이력](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.ko.md)
 
 <br />
 
@@ -95,12 +95,12 @@ pnpm add @blueheartsworkshop/teeth-graph
 
 | 패키지                                                        | 대상                   | 주요 내용                                                                                                                 |
 | ------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [`@blueheartsworkshop/teeth-graph`](./packages/core)          | Vanilla JS / TS        | 의존성 제로 번호 변환, 연속 치아 그룹화·범위 포맷팅, 320×80 그리드, 2D 해부학적 레이아웃, 5종 테마 프리셋 및 HiDPI Canvas |
-| [`@blueheartsworkshop/teeth-graph-react`](./packages/react)   | React 18+              | `TeethGraph`, `AnatomicalTeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` + 코어 재내보내기                            |
-| [`@blueheartsworkshop/teeth-graph-vue`](./packages/vue)       | Vue 3.5+               | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` (`@tooth-click`) + 코어 재내보내기                                   |
-| [`@blueheartsworkshop/teeth-graph-svelte`](./packages/svelte) | Svelte 5.20+           | Runes 네이티브 `TeethGraph` + 코어 재내보내기                                                                             |
-| [`@blueheartsworkshop/teeth-graph-wc`](./packages/wc)         | Web Platform           | `<teeth-graph>` 커스텀 엘리먼트 (`defineTeethGraph`, `tooth-click` 이벤트) + 코어 재내보내기                              |
-| [`@blueheartsworkshop/teeth-graph-3d`](./packages/3d)         | Three.js / React 18–19 | 인터랙티브 3D 치아 아치 뷰어 (`createTeethGraph3D`, `TeethGraph3D`) + MIT 절차적 52개 치아 Blender GLB                    |
+| [`@blueheartsworkshop/teeth-graph`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/core)          | Vanilla JS / TS        | 의존성 제로 번호 변환, 연속 치아 그룹화·범위 포맷팅, 320×80 그리드, 2D 해부학적 레이아웃, 5종 테마 프리셋 및 HiDPI Canvas |
+| [`@blueheartsworkshop/teeth-graph-react`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/react)   | React 18+              | `TeethGraph`, `AnatomicalTeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` + 코어 재내보내기                            |
+| [`@blueheartsworkshop/teeth-graph-vue`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/vue)       | Vue 3.5+               | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` (`@tooth-click`) + 코어 재내보내기                                   |
+| [`@blueheartsworkshop/teeth-graph-svelte`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/svelte) | Svelte 5.20+           | Runes 네이티브 `TeethGraph` + 코어 재내보내기                                                                             |
+| [`@blueheartsworkshop/teeth-graph-wc`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/wc)         | Web Platform           | `<teeth-graph>` 커스텀 엘리먼트 (`defineTeethGraph`, `tooth-click` 이벤트) + 코어 재내보내기                              |
+| [`@blueheartsworkshop/teeth-graph-3d`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/3d)         | Three.js / React 18–19 | 인터랙티브 3D 치아 아치 뷰어 (`createTeethGraph3D`, `TeethGraph3D`) + MIT 절차적 52개 치아 Blender GLB                    |
 
 ---
 
@@ -192,7 +192,7 @@ export function Odontogram() {
 
 ### 3D 치아 아치 (`@blueheartsworkshop/teeth-graph-3d`)
 
-Blender `bpy` 스크립트([`packages/3d/scripts/generate-dental-arch.py`](./packages/3d/scripts/generate-dental-arch.py))로 절차적 생성한 클린룸 MIT 52개 치아·상하악 잇몸·턱 개폐 피벗 GLB(`dental-arch.glb`)와 Three.js 뷰어를 포함합니다. FDI 선택·임상 상태 컬러·턱 개폐(`jawOpen`)·마우스 회전/확대/클릭 피킹·테마를 2D 차트와 실시간 동기화합니다.
+Blender `bpy` 스크립트([`packages/3d/scripts/generate-dental-arch.py`](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/scripts/generate-dental-arch.py))로 절차적 생성한 클린룸 MIT 52개 치아·상하악 잇몸·턱 개폐 피벗 GLB(`dental-arch.glb`)와 Three.js 뷰어를 포함합니다. FDI 선택·임상 상태 컬러·턱 개폐(`jawOpen`)·마우스 회전/확대/클릭 피킹·테마를 2D 차트와 실시간 동기화합니다.
 
 ```tsx
 // React 래퍼 (@blueheartsworkshop/teeth-graph-3d/react)
@@ -351,7 +351,7 @@ React `TeethGraph`, `AnatomicalTeethGraph`, `TeethGraph3D`에 `theme` prop(`"cli
 }
 ```
 
-사용 가능한 토큰: `--tg-fg`, `--tg-bg`, `--tg-axis`, `--tg-missing`, `--tg-primary`, `--tg-hover-bg`, `--tg-focus-ring`, `--tg-font-family`, `--tg-tooth-fill`, `--tg-tooth-stroke`, `--tg-gum-stroke`, `--tg-selected-fill`, `--tg-selected-stroke`, `--tg-status-caries`, `--tg-status-filled`, `--tg-status-crown`, `--tg-status-implant`, `--tg-status-root-canal`, `--tg-status-impacted`, `--tg-status-pontic`, `--tg-status-retained-root`. 기본값과 테마 클래스는 [코어 CSS custom properties](./packages/core/README.ko.md#css-custom-properties)를 참조하세요.
+사용 가능한 토큰: `--tg-fg`, `--tg-bg`, `--tg-axis`, `--tg-missing`, `--tg-primary`, `--tg-hover-bg`, `--tg-focus-ring`, `--tg-font-family`, `--tg-tooth-fill`, `--tg-tooth-stroke`, `--tg-gum-stroke`, `--tg-selected-fill`, `--tg-selected-stroke`, `--tg-status-caries`, `--tg-status-filled`, `--tg-status-crown`, `--tg-status-implant`, `--tg-status-root-canal`, `--tg-status-impacted`, `--tg-status-pontic`, `--tg-status-retained-root`. 기본값과 테마 클래스는 [코어 CSS custom properties](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.ko.md#css-custom-properties)를 참조하세요.
 
 ---
 
@@ -383,28 +383,34 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 
 | 문서          | English                                             | 한국어                                                    |
 | ------------- | --------------------------------------------------- | --------------------------------------------------------- |
-| API           | [api.md](./docs/api.md)                             | [api.ko.md](./docs/api.ko.md)                             |
-| 프레임워크    | [frameworks.md](./docs/frameworks.md)               | [frameworks.ko.md](./docs/frameworks.ko.md)               |
-| 테마          | [theming.md](./docs/theming.md)                     | [theming.ko.md](./docs/theming.ko.md)                     |
-| 임상 차팅     | [clinical-charting.md](./docs/clinical-charting.md) | [clinical-charting.ko.md](./docs/clinical-charting.ko.md) |
-| 3D            | [3d.md](./docs/3d.md)                               | [3d.ko.md](./docs/3d.ko.md)                               |
-| Storybook     | [storybook.md](./docs/storybook.md)                 | [storybook.ko.md](./docs/storybook.ko.md)                 |
-| 아키텍처      | [ARCHITECTURE.md](./docs/ARCHITECTURE.md)           | [ARCHITECTURE.ko.md](./docs/ARCHITECTURE.ko.md)           |
-| 접근성        | [ACCESSIBILITY.md](./docs/ACCESSIBILITY.md)         | [ACCESSIBILITY.ko.md](./docs/ACCESSIBILITY.ko.md)         |
-| 장애 대응     | [TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md)     | [TROUBLESHOOTING.ko.md](./docs/TROUBLESHOOTING.ko.md)     |
-| 릴리스        | [releasing.md](./docs/releasing.md)                 | [releasing.ko.md](./docs/releasing.ko.md)                 |
-| 기여          | [CONTRIBUTING.md](./CONTRIBUTING.md)                | —                                                         |
-| 보안          | [SECURITY.md](./SECURITY.md)                        | —                                                         |
-| 변경 이력     | [CHANGELOG.md](./CHANGELOG.md)                      | [CHANGELOG.ko.md](./CHANGELOG.ko.md)                      |
-| Core          | [README.md](./packages/core/README.md)              | [README.ko.md](./packages/core/README.ko.md)              |
-| React         | [README.md](./packages/react/README.md)             | [README.ko.md](./packages/react/README.ko.md)             |
-| Vue           | [README.md](./packages/vue/README.md)               | [README.ko.md](./packages/vue/README.ko.md)               |
-| Svelte        | [README.md](./packages/svelte/README.md)            | [README.ko.md](./packages/svelte/README.ko.md)            |
-| Web Component | [README.md](./packages/wc/README.md)                | [README.ko.md](./packages/wc/README.ko.md)                |
-| 3D            | [README.md](./packages/3d/README.md)                | [README.ko.md](./packages/3d/README.ko.md)                |
+| API           | [api.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.md)                             | [api.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md)                             |
+| 프레임워크    | [frameworks.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.md)               | [frameworks.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md)               |
+| 테마          | [theming.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.md)                     | [theming.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md)                     |
+| 임상 차팅     | [clinical-charting.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.md) | [clinical-charting.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) |
+| 3D            | [3d.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.md)                               | [3d.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)                               |
+| 아키텍처      | [ARCHITECTURE.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.md)           | [ARCHITECTURE.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md)           |
+| 접근성        | [ACCESSIBILITY.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.md)         | [ACCESSIBILITY.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md)         |
+| 장애 대응     | [TROUBLESHOOTING.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.md)     | [TROUBLESHOOTING.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md)     |
+| 릴리스        | [releasing.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/releasing.md)                 | [releasing.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/releasing.ko.md)                 |
+| 기여          | [CONTRIBUTING.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CONTRIBUTING.md)                | —                                                         |
+| 보안          | [SECURITY.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/SECURITY.md)                        | —                                                         |
+| 변경 이력     | [CHANGELOG.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.md)                      | [CHANGELOG.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.ko.md)                      |
+| Core          | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.md)              | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.ko.md)              |
+| React         | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/react/README.md)             | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/react/README.ko.md)             |
+| Vue           | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/vue/README.md)               | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/vue/README.ko.md)               |
+| Svelte        | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/svelte/README.md)            | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/svelte/README.ko.md)            |
+| Web Component | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/README.md)                | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/README.ko.md)                |
+| 3D            | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.md)                | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.ko.md)                |
 
 ---
 
+
+## 엔지니어링 노트
+
+설계 배경과 핵심 아키텍처 트레이드오프는 기술 블로그에서 자세히 다룹니다:
+
+- [인터랙티브 SVG 치아 차트 — FDI·Universal 표기와 멀티 프레임워크 설계](https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html)
+
 ## 라이선스
 
-[MIT](./LICENSE) © BlueHeartsWorkShop
+[MIT](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/LICENSE) © BlueHeartsWorkShop
