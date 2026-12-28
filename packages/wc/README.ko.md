@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-wc
 
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/README.md)
 
 `<teeth-graph>`는 FDI 또는 ADA Universal 치아 격자를 HTML에 렌더링합니다. 외부 프레임워크 피어 의존성이 없는 ESM 패키지입니다. 런타임 의존성은 `@blueheartsworkshop/teeth-graph`입니다.
 
@@ -124,11 +124,11 @@ Node에서도 모듈을 가져올 수 있습니다. 커스텀 엘리먼트 레�
 
 ## 관련 문서
 
-- [프로젝트 README](../../README.ko.md)
-- [아키텍처](../../docs/ARCHITECTURE.ko.md)
-- [접근성](../../docs/ACCESSIBILITY.ko.md)
-- [문제 해결](../../docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
+- [프로젝트 README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md)
+- [아키텍처](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md)
+- [접근성](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md)
+- [문제 해결](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md) · [프레임워크](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md) · [테마](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md) · [임상 차트](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)
 
 ## 라이선스
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/LICENSE)

@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-svelte
 
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/svelte/README.md)
 
 Svelte 5에서 FDI 또는 ADA Universal 치아 격자를 렌더링합니다. 선택과 결손 데이터는 애플리케이션이 관리합니다. 표시 표기법과 관계없이 숫자 FDI 코드를 전달합니다.
 
@@ -112,11 +112,11 @@ import "@blueheartsworkshop/teeth-graph-svelte/styles.css";
 
 ## 관련 문서
 
-- [프로젝트 README](../../README.ko.md)
-- [아키텍처](../../docs/ARCHITECTURE.ko.md)
-- [접근성](../../docs/ACCESSIBILITY.ko.md)
-- [문제 해결](../../docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
+- [프로젝트 README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md)
+- [아키텍처](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md)
+- [접근성](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md)
+- [문제 해결](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo-svelte/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md) · [프레임워크](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md) · [테마](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md) · [임상 차트](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)
 
 ## 라이선스
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/svelte/LICENSE)

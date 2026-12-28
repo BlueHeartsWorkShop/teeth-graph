@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-react
 
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/react/README.md)
 
 React용 치아 차트·번호 패키지입니다. 컴팩트한 격자 차트(SVG, Canvas, 텍스트)와 2D 해부학적 오돈토그램을 제공합니다.
 
@@ -144,11 +144,11 @@ Canvas 차트는 데이터, 크기, `foreground` 값이 바뀔 때 다시 그립
 
 ## 코어 재내보내기
 
-`@blueheartsworkshop/teeth-graph`의 모든 항목을 다시 내보냅니다. [코어 API 매뉴얼](../core/README.ko.md)을 참조하세요.
+`@blueheartsworkshop/teeth-graph`의 모든 항목을 다시 내보냅니다. [코어 API 매뉴얼](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.ko.md)을 참조하세요.
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.ko.md) · [접근성](../../docs/ACCESSIBILITY.ko.md) · [장애 대응](../../docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
+[프로젝트 README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md) · [아키텍처](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md) · [접근성](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md) · [장애 대응](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md) · [프레임워크](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md) · [테마](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md) · [임상 차트](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)
 
 ## 라이선스
 

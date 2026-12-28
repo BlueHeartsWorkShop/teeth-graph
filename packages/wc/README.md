@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-wc
 
-[한국어](./README.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/README.ko.md)
 
 Use `<teeth-graph>` to render an FDI or ADA Universal dental grid in HTML. This ESM package has zero external framework peers. Its runtime dependency is `@blueheartsworkshop/teeth-graph`.
 
@@ -124,11 +124,11 @@ Call `defineTeethGraph()` in a browser entry point or client mount hook. If a fr
 
 ## Related documentation
 
-- [Project README](../../README.md)
-- [Architecture](../../docs/ARCHITECTURE.md)
-- [Accessibility](../../docs/ACCESSIBILITY.md)
-- [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](../../docs/api.md) · [Frameworks](../../docs/frameworks.md) · [Theming](../../docs/theming.md) · [Clinical charting](../../docs/clinical-charting.md) · [3D](../../docs/3d.md)
+- [Project README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.md)
+- [Architecture](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.md)
+- [Accessibility](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.md)
+- [Troubleshooting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo-wc/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.md) · [Frameworks](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.md) · [Theming](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.md) · [Clinical charting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.md)
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/wc/LICENSE)

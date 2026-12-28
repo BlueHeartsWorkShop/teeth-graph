@@ -23,9 +23,9 @@
 
 <br />
 
-<img src="./docs/media/demo.gif" alt="teeth-graph 인터랙티브 치아 차트 시연" width="880" />
+<img src="https://raw.githubusercontent.com/BlueHeartsWorkShop/teeth-graph/main/docs/media/demo.gif" alt="teeth-graph 인터랙티브 치아 차트 시연" width="880" />
 
-<sub>인터랙티브 2D 해부학적 오돈토그램 + Blender 3D 치아 아치 시연: 아치·리니어 레이아웃 전환, 턱 개폐·회전·클릭 선택, 치아 임상 상태 컬러링 및 5종 빌트인 테마 전환. · <a href="./docs/media/demo.mp4">고화질 MP4 보기 (1280×720)</a></sub>
+<sub>인터랙티브 2D 해부학적 오돈토그램 + Blender 3D 치아 아치 시연: 아치·리니어 레이아웃 전환, 턱 개폐·회전·클릭 선택, 치아 임상 상태 컬러링 및 5종 빌트인 테마 전환. · <a href="https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/media/demo.mp4">고화질 MP4 보기 (1280×720)</a></sub>
 
 </div>
 
@@ -50,12 +50,12 @@
 
 ## 스크린샷
 
-|                               Clinical 라이트 — 2D 아치 + 3D (`clinical`)                               |                              Radiology 다크 — 2D 아치 + 3D (`radiology`)                              |
-| :-----------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------: |
-| <img src="./docs/media/demo-light.png" alt="Clinical 라이트 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> | <img src="./docs/media/demo-dark.png" alt="Radiology 다크 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> |
+|                                                                 Clinical 라이트 — 2D 아치 + 3D (`clinical`)                                                                 |                                                                Radiology 다크 — 2D 아치 + 3D (`radiology`)                                                                |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="https://raw.githubusercontent.com/BlueHeartsWorkShop/teeth-graph/main/docs/media/demo-light.png" alt="Clinical 라이트 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> | <img src="https://raw.githubusercontent.com/BlueHeartsWorkShop/teeth-graph/main/docs/media/demo-dark.png" alt="Radiology 다크 테마: 2D 아치 오돈토그램과 3D 치아 아치" /> |
 
 <div align="center">
-<img src="./docs/media/demo-linear-theme.png" alt="Pediatric 테마: 2D 리니어 해부학적 레이아웃과 3D 치아 아치" width="760" />
+<img src="https://raw.githubusercontent.com/BlueHeartsWorkShop/teeth-graph/main/docs/media/demo-linear-theme.png" alt="Pediatric 테마: 2D 리니어 해부학적 레이아웃과 3D 치아 아치" width="760" />
 <br />
 <sub><b>소아 파스텔 테마 (<code>pediatric</code>)</b> — 치관·치근이 표현된 2D 리니어 해부학적 레이아웃과 3D 치아 아치 실시간 동기화.</sub>
 </div>
@@ -93,8 +93,8 @@ pnpm add @blueheartsworkshop/teeth-graph
 
 ## 패키지 구성
 
-| 패키지                                                        | 대상                   | 주요 내용                                                                                                                 |
-| ------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 패키지                                                                                                                  | 대상                   | 주요 내용                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | [`@blueheartsworkshop/teeth-graph`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/core)          | Vanilla JS / TS        | 의존성 제로 번호 변환, 연속 치아 그룹화·범위 포맷팅, 320×80 그리드, 2D 해부학적 레이아웃, 5종 테마 프리셋 및 HiDPI Canvas |
 | [`@blueheartsworkshop/teeth-graph-react`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/react)   | React 18+              | `TeethGraph`, `AnatomicalTeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` + 코어 재내보내기                            |
 | [`@blueheartsworkshop/teeth-graph-vue`](https://github.com/BlueHeartsWorkShop/teeth-graph/tree/main/packages/vue)       | Vue 3.5+               | `TeethGraph`, `FdiTeethGraph`, `UniversalTeethGraph` (`@tooth-click`) + 코어 재내보내기                                   |
@@ -381,8 +381,8 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 
 ## 문서 색인
 
-| 문서          | English                                             | 한국어                                                    |
-| ------------- | --------------------------------------------------- | --------------------------------------------------------- |
+| 문서          | English                                                                                                       | 한국어                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | API           | [api.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.md)                             | [api.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md)                             |
 | 프레임워크    | [frameworks.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.md)               | [frameworks.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md)               |
 | 테마          | [theming.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.md)                     | [theming.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md)                     |
@@ -392,8 +392,8 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 | 접근성        | [ACCESSIBILITY.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.md)         | [ACCESSIBILITY.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md)         |
 | 장애 대응     | [TROUBLESHOOTING.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.md)     | [TROUBLESHOOTING.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md)     |
 | 릴리스        | [releasing.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/releasing.md)                 | [releasing.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/releasing.ko.md)                 |
-| 기여          | [CONTRIBUTING.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CONTRIBUTING.md)                | —                                                         |
-| 보안          | [SECURITY.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/SECURITY.md)                        | —                                                         |
+| 기여          | [CONTRIBUTING.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CONTRIBUTING.md)                | —                                                                                                                   |
+| 보안          | [SECURITY.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/SECURITY.md)                        | —                                                                                                                   |
 | 변경 이력     | [CHANGELOG.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.md)                      | [CHANGELOG.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.ko.md)                      |
 | Core          | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.md)              | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.ko.md)              |
 | React         | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/react/README.md)             | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/react/README.ko.md)             |
@@ -403,7 +403,6 @@ pnpm check:release        # 버전 및 변경 이력 일관성 검증
 | 3D            | [README.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.md)                | [README.ko.md](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.ko.md)                |
 
 ---
-
 
 ## 엔지니어링 노트
 

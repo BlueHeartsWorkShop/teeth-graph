@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph
 
-[한국어](./README.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.ko.md)
 
 Framework-free dental charts and tooth numbering: ISO 3950 (FDI) ↔ ADA Universal conversion, contiguous grouping, range formatting, 320×80 grid layout, 2D anatomical odontogram geometry, theme presets and HiDPI Canvas rendering.
 
@@ -307,7 +307,7 @@ Importing the package touches no DOM. Numbering, range, grid, anatomical and cha
 
 ## See also
 
-[Project README](../../README.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Accessibility](../../docs/ACCESSIBILITY.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Changelog](../../CHANGELOG.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](../../docs/api.md) · [Frameworks](../../docs/frameworks.md) · [Theming](../../docs/theming.md) · [Clinical charting](../../docs/clinical-charting.md) · [3D](../../docs/3d.md)
+[Project README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.md) · [Architecture](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.md) · [Accessibility](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.md) · [Troubleshooting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.md) · [Changelog](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.md) · [Frameworks](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.md) · [Theming](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.md) · [Clinical charting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.md)
 
 ## License
 

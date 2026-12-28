@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-3d
 
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.md)
 
 클린룸 Blender 스크립트로 생성한 52개 치아 GLB를 사용하는 인터랙티브 3D 치열 뷰어(Three.js)입니다. 2D 차트와 같은 FDI 상태로 제어합니다.
 
@@ -140,7 +140,7 @@ WebGL 초기화 오류는 동기 예외로 발생하고, GLB 로드 오류는 `o
 | 출력        | ACES filmic 톤 매핑, PCF 소프트 섀도, DPR 최대 2                                                                                                                                                                                           |
 | 카메라·피킹 | 원근 카메라(`30°` FOV), 감쇠 `OrbitControls`(거리 `1.5`–`6.5`). 보이는 치아·과잉치 메시만 피킹하며 포인터 이동 ≤ 5 CSS px를 클릭으로 처리합니다.                                                                                           |
 
-정확한 값은 [아키텍처 4절](../../docs/ARCHITECTURE.ko.md)을 참조하세요.
+정확한 값은 [아키텍처 4절](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md)을 참조하세요.
 
 ## GLB 호스팅
 
@@ -201,7 +201,7 @@ blender --background --python scripts/generate-dental-arch.py -- assets/dental-a
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [장애 대응](../../docs/TROUBLESHOOTING.ko.md) · [아키텍처](../../docs/ARCHITECTURE.ko.md) · [접근성](../../docs/ACCESSIBILITY.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
+[프로젝트 README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md) · [장애 대응](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md) · [아키텍처](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md) · [접근성](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md) · [프레임워크](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md) · [테마](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md) · [임상 차트](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)
 
 ## 라이선스
 

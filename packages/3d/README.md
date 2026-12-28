@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph-3d
 
-[한국어](./README.ko.md)
+[한국어](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/3d/README.ko.md)
 
 Interactive 3D dental arch viewer (Three.js) with a clean-room, Blender-generated 52-tooth GLB, driven by the same FDI state as the 2D charts.
 
@@ -140,7 +140,7 @@ The controller exposes exactly these methods:
 | Output           | ACES filmic tone mapping, PCF soft shadows, device pixel ratio capped at 2                                                                                                                                                                                            |
 | Camera & picking | Perspective camera (`30°` FOV) with damped `OrbitControls` (distance `1.5`–`6.5`); picking uses visible tooth and supernumerary meshes only and treats pointer travel ≤ 5 CSS px as a click.                                                                          |
 
-See [Architecture §4](../../docs/ARCHITECTURE.md) for exact values.
+See [Architecture §4](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.md) for exact values.
 
 ## Hosting the GLB
 
@@ -201,7 +201,7 @@ blender --background --python scripts/generate-dental-arch.py -- assets/dental-a
 
 ## See also
 
-[Project README](../../README.md) · [Troubleshooting](../../docs/TROUBLESHOOTING.md) · [Architecture](../../docs/ARCHITECTURE.md) · [Accessibility](../../docs/ACCESSIBILITY.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](../../docs/api.md) · [Frameworks](../../docs/frameworks.md) · [Theming](../../docs/theming.md) · [Clinical charting](../../docs/clinical-charting.md) · [3D](../../docs/3d.md)
+[Project README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.md) · [Troubleshooting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.md) · [Architecture](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.md) · [Accessibility](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.md) · [Docs Site](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [Demo](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.md) · [Frameworks](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.md) · [Theming](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.md) · [Clinical charting](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.md)
 
 ## License
 

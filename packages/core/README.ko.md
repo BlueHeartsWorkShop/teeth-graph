@@ -1,6 +1,6 @@
 # @blueheartsworkshop/teeth-graph
 
-[English](./README.md)
+[English](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/README.md)
 
 프레임워크 없이 쓰는 치아 차트·번호 라이브러리입니다. ISO 3950(FDI) ↔ ADA Universal 변환, 연속 치아 그룹화, 범위 서식, 320×80 격자 배치, 2D 해부학적 오돈토그램 좌표, 테마 프리셋, HiDPI Canvas 렌더링을 제공합니다.
 
@@ -307,7 +307,7 @@ import "@blueheartsworkshop/teeth-graph/styles.css";
 
 ## 관련 문서
 
-[프로젝트 README](../../README.ko.md) · [아키텍처](../../docs/ARCHITECTURE.ko.md) · [접근성](../../docs/ACCESSIBILITY.ko.md) · [장애 대응](../../docs/TROUBLESHOOTING.ko.md) · [변경 이력](../../CHANGELOG.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](../../docs/api.ko.md) · [프레임워크](../../docs/frameworks.ko.md) · [테마](../../docs/theming.ko.md) · [임상 차트](../../docs/clinical-charting.ko.md) · [3D](../../docs/3d.ko.md)
+[프로젝트 README](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/README.ko.md) · [아키텍처](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ARCHITECTURE.ko.md) · [접근성](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/ACCESSIBILITY.ko.md) · [장애 대응](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/TROUBLESHOOTING.ko.md) · [변경 이력](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/CHANGELOG.ko.md) · [문서 사이트](https://blueheartsworkshop.github.io/teeth-graph/) · [Storybook](https://blueheartsworkshop.github.io/teeth-graph/storybook/) · [데모](https://blueheartsworkshop.github.io/teeth-graph/demo/) · [API](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/api.ko.md) · [프레임워크](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/frameworks.ko.md) · [테마](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/theming.ko.md) · [임상 차트](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/clinical-charting.ko.md) · [3D](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/docs/3d.ko.md)
 
 ## 라이선스
 
