@@ -4,6 +4,10 @@
 
 All six packages share one version number.
 
+## 0.1.1 - 2026-12-28
+
+- Completed red-team & EGM verification across all 6 packages (`core`, `react`, `vue`, `svelte`, `wc`, `3d`), documentation site, and Storybook with zero actionable findings.
+
 ## 0.1.0
 
 Initial release.
