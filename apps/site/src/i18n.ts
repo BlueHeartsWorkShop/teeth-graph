@@ -69,12 +69,19 @@ export const strings = {
       manager: "Package manager",
       package: "Package",
       features: "Charting for your workflow",
+      yaml: {
+        title: "Declarative YAML spec",
+        description:
+          "Define dentition, notation, theme, tooth statuses, supernumeraries, and notes as validated YAML or JSON shared across every adapter.",
+        link: "Read the YAML spec guide",
+        note: "Zero-dependency core: parse YAML with your own parser (yaml / js-yaml) or JSON.parse, then validate with @blueheartsworkshop/teeth-graph/spec.",
+      },
       featureItems: [
         ["Anatomical SVG", "Chart permanent, primary, or mixed dentition in an arch or linear layout."],
+        ["Declarative YAML spec", "Validate and resolve portable chart configs with JSON Schema autocomplete."],
         ["Clinical statuses", "Mark restorations, missing teeth, and other clinical findings by FDI tooth code."],
         ["Interactive 3D", "Rotate and explore a dental arch with the same selection and status data."],
         ["Framework adapters", "Use React, Vue, Svelte, or Web Components with the shared charting core."],
-        ["Keyboard interaction", "Select teeth with the keyboard in the interactive 2D charts."],
         ["CSS theming", "Start with a built-in preset and tune the chart with CSS variables."],
       ],
       resources: "Explore demos and guides",
@@ -96,6 +103,7 @@ export const strings = {
       back: "Back to documentation",
       titles: {
         api: "API reference",
+        "yaml-spec": "YAML spec",
         "clinical-charting": "Clinical charting",
         theming: "Theming",
         frameworks: "Frameworks",
@@ -205,12 +213,19 @@ export const strings = {
       manager: "패키지 관리자",
       package: "패키지",
       features: "치과 차트 기능",
+      yaml: {
+        title: "선언형 YAML 스펙",
+        description:
+          "치열, 표기법, 테마, 치아 상태, 과잉치, 메모를 검증된 YAML 또는 JSON으로 정의하고 모든 어댑터에서 공유하세요.",
+        link: "YAML 스펙 가이드 보기",
+        note: "무의존성 코어: yaml / js-yaml 같은 별도 파서나 JSON.parse로 파싱한 뒤 @blueheartsworkshop/teeth-graph/spec으로 검증합니다.",
+      },
       featureItems: [
         ["해부학 SVG", "영구치, 유치, 혼합치열을 치열궁 또는 직선 배치로 기록하세요."],
+        ["선언형 YAML 스펙", "JSON Schema 자동완성이 포함된 이식 가능한 차트 설정을 검증하고 변환하세요."],
         ["임상 상태", "FDI 치아 코드로 수복, 결손 등 임상 소견을 표시하세요."],
         ["인터랙티브 3D", "같은 선택 및 상태 데이터를 사용해 치열궁을 회전하고 살펴보세요."],
         ["프레임워크 어댑터", "공통 차트 코어를 React, Vue, Svelte, Web Components에서 사용하세요."],
-        ["키보드 조작", "인터랙티브 2D 차트에서 키보드로 치아를 선택하세요."],
         ["CSS 테마", "기본 프리셋에서 시작해 CSS 변수로 차트 색상을 조정하세요."],
       ],
       resources: "데모와 가이드",
@@ -232,6 +247,7 @@ export const strings = {
       back: "문서로 돌아가기",
       titles: {
         api: "API 레퍼런스",
+        "yaml-spec": "YAML 스펙",
         "clinical-charting": "임상 차트",
         theming: "테마",
         frameworks: "프레임워크",

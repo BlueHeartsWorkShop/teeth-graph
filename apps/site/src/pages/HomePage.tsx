@@ -14,6 +14,23 @@ const installPackages = [
   ["3D", "teeth-graph-3d"],
 ] as const;
 
+const YAML_SPEC_EXAMPLE = `# yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
+version: 1
+name: Initial consultation
+dentition: permanent
+notation: FDI
+renderer: svg
+theme: clinical
+statuses:
+  "16": caries
+  "26": filled
+  "36": crown
+supernumeraries:
+  - id: mesiodens-1
+    arch: upper
+    between: [11, 21]
+    kind: conical`;
+
 function InstallBlock({ t }: { t: Copy }) {
   const [manager, setManager] = useState<keyof typeof managers>("pnpm");
   const [pkg, setPkg] = useState<(typeof installPackages)[number][1]>("teeth-graph");
@@ -64,6 +81,7 @@ export function HomePage({ t }: { t: Copy }) {
     [t.home.svelte, "./demo-svelte/"],
     [t.home.wc, "./demo-wc/"],
     [t.nav.docs, docHref("api")],
+    [t.docs.titles["yaml-spec"], docHref("yaml-spec")],
     [t.nav.builder, "#/theme-builder"],
   ];
 
@@ -93,6 +111,26 @@ export function HomePage({ t }: { t: Copy }) {
       </section>
       <div className="page-width home-sections">
         <InstallBlock t={t} />
+        <section className="install-section" aria-labelledby="yaml-spec-heading">
+          <div>
+            <h2 id="yaml-spec-heading">{t.home.yaml.title}</h2>
+            <p>{t.home.yaml.description}</p>
+            <p>{t.home.yaml.note}</p>
+            <div className="hero-actions">
+              <a className="button primary" href={docHref("yaml-spec")}>
+                {t.home.yaml.link} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+          <div className="install-card">
+            <div className="install-command">
+              <pre>
+                <code>{YAML_SPEC_EXAMPLE}</code>
+              </pre>
+              <CopyButton t={t} value={YAML_SPEC_EXAMPLE} />
+            </div>
+          </div>
+        </section>
         <section className="feature-section">
           <h2>{t.home.features}</h2>
           <div className="feature-grid">

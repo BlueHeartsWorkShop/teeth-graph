@@ -2,6 +2,7 @@ import type { Language } from "./i18n.js";
 
 export const docSlugs = [
   "api",
+  "yaml-spec",
   "clinical-charting",
   "theming",
   "frameworks",

@@ -172,3 +172,94 @@ pnpm add @blueheartsworkshop/teeth-graph-3d three
 ## HiDPI Canvas
 
 `renderFdiCanvas`는 backing store를 CSS 크기 × `devicePixelRatio`로 정하고 320 × 80 좌표계를 맞춥니다. `observeFdiCanvas`는 요소 크기 변경과 창 `resize`에서 다시 그리며 DPR 변경을 별도로 감시하지 않습니다. Canvas는 읽기 전용이고 접근성 노드가 하나이므로 치아를 선택해야 하면 SVG를 사용합니다.
+
+## YAML 스펙 통합
+
+`@blueheartsworkshop/teeth-graph/spec`으로 파싱된 YAML(`yaml`, `js-yaml` 등 별도 파서 사용) 또는 JSON 스펙을 한 번 검증한 뒤, 정규화된 `TeethChartState`를 모든 어댑터에 전달할 수 있습니다. 전체 스키마 레퍼런스는 [선언형 YAML / JSON 스펙](./yaml-spec.ko.md)을 참조하세요.
+
+```ts
+import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import { parse } from "yaml"; // 별도 설치한 YAML 파서
+
+const state = createTeethChartFromSpec(parse(yamlText));
+```
+
+### React
+
+```tsx
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import { parse } from "yaml";
+
+export function SpecChart({ yamlText }: { yamlText: string }) {
+  const state = createTeethChartFromSpec(parse(yamlText));
+  return (
+    <AnatomicalTeethGraph
+      dentition={state.dentition}
+      notation={state.notation}
+      theme={state.theme}
+      statuses={state.statuses}
+      supernumerary={state.supernumeraries}
+    />
+  );
+}
+```
+
+### Vue 3
+
+```vue
+<script setup lang="ts">
+import { TeethGraph } from "@blueheartsworkshop/teeth-graph-vue";
+import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import { parse } from "yaml";
+import { computed } from "vue";
+
+const props = defineProps<{ yamlText: string }>();
+const state = computed(() => createTeethChartFromSpec(parse(props.yamlText)));
+</script>
+
+<template>
+  <TeethGraph
+    :notation="state.notation"
+    :renderer="state.renderer"
+    :theme="state.theme"
+    :supernumerary="state.supernumeraries"
+  />
+</template>
+```
+
+### Svelte 5
+
+```svelte
+<script lang="ts">
+  import { TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
+  import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+  import { parse } from "yaml";
+
+  let { yamlText }: { yamlText: string } = $props();
+  const state = $derived(createTeethChartFromSpec(parse(yamlText)));
+</script>
+
+<TeethGraph
+  notation={state.notation}
+  renderer={state.renderer}
+  theme={state.theme}
+  supernumerary={state.supernumeraries}
+/>
+```
+
+### Web Component
+
+```js
+import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import { defineTeethGraph } from "@blueheartsworkshop/teeth-graph-wc";
+import { parse } from "yaml";
+
+defineTeethGraph();
+const state = createTeethChartFromSpec(parse(yamlText));
+const chart = document.querySelector("teeth-graph");
+chart.notation = state.notation;
+chart.renderer = state.renderer;
+chart.supernumerary = state.supernumeraries;
+chart.className = `tg--theme-${state.theme}`;
+```
