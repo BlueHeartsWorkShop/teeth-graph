@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph-svelte",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Accessible Svelte 5 dental chart & odontogram component (FDI / Universal, SVG & Canvas, SSR-ready) powered by @blueheartsworkshop/teeth-graph.",
   "author": {
     "name": "BlueHeartsWorkShop",

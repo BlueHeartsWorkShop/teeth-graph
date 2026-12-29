@@ -285,6 +285,48 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 </details>
 
+### 선언형 YAML 차트 스펙
+
+YAML 또는 JSON으로 차트 구성을 선언하고 런타임 의존성 없이 검증할 수 있습니다:
+
+```yaml
+version: 1
+name: "환자 A"
+dentition: mixed
+notation: FDI
+renderer: svg
+theme: clinical
+statuses:
+  16: caries
+  26: crown
+  51: missing
+supernumeraries:
+  - id: mesiodens
+    label: 정중과잉치
+    arch: upper
+    between: [11, 21]
+    side: palatal
+    kind: conical
+    status: healthy
+notes:
+  16: "교합면 우식"
+```
+
+```ts
+import {
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+  validateTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
+
+// YAML/JSON 파서로 읽은 객체를 전달합니다. (알 수 없는 키와 프로토타입 오염 키는 거부됩니다.)
+const spec = validateTeethChartSpec(parsedSpec);
+const state = createTeethChartFromSpec(spec); // 어댑터용 기본값이 채워진 상태
+const cleanSpec = serializeTeethChartSpec(state); // version: 1, 깨끗한 JSON/YAML 출력
+```
+
+에디터·CI 검증용 JSON Schema Draft 2020-12: [`packages/core/schema/teeth-chart-spec.schema.json`](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/schema/teeth-chart-spec.schema.json).
+
 ---
 
 ## API 및 테마

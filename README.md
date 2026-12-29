@@ -293,6 +293,48 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 </details>
 
+### Declarative YAML Chart Spec / 선언형 YAML 차트 스펙
+
+Define and validate chart configuration as YAML or JSON with zero runtime dependencies:
+
+```yaml
+version: 1
+name: "Patient A"
+dentition: mixed
+notation: FDI
+renderer: svg
+theme: clinical
+statuses:
+  16: caries
+  26: crown
+  51: missing
+supernumeraries:
+  - id: mesiodens
+    label: Mesiodens
+    arch: upper
+    between: [11, 21]
+    side: palatal
+    kind: conical
+    status: healthy
+notes:
+  16: "Occlusal caries"
+```
+
+```ts
+import {
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+  validateTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
+
+// Pass a parsed YAML/JSON object (validation rejects unknown keys and prototype pollution keys).
+const spec = validateTeethChartSpec(parsedSpec);
+const state = createTeethChartFromSpec(spec); // defaults filled for any adapter
+const cleanSpec = serializeTeethChartSpec(state); // version: 1, clean JSON/YAML output
+```
+
+JSON Schema Draft 2020-12 for editors and CI: [`packages/core/schema/teeth-chart-spec.schema.json`](https://github.com/BlueHeartsWorkShop/teeth-graph/blob/main/packages/core/schema/teeth-chart-spec.schema.json).
+
 ---
 
 ## API & Theming / API 및 테마

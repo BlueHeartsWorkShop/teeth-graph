@@ -4,6 +4,12 @@
 
 여섯 패키지는 같은 버전 번호를 사용합니다.
 
+## [0.2.0] - 2026-12-29
+
+- **Core (`@blueheartsworkshop/teeth-graph`)**: declarative YAML/JSON dental chart spec (`packages/core/src/spec/`), `validateTeethChartSpec`, `createTeethChartFromSpec`, `serializeTeethChartSpec`, `TeethChartSpecError`, JSON Schema Draft 2020-12 (`packages/core/schema/teeth-chart-spec.schema.json`), and `./spec` export + root re-exports.
+- **3D (`@blueheartsworkshop/teeth-graph-3d`)**: `dentition="mixed"`에서 계승 영구치가 `missing`이거나 부재해도 모든 유치를 일관되게 안쪽으로 이동하도록 수정(#1). 순수 3D 레이아웃 헬퍼(`layout.ts`)와 단위 테스트를 분리하고, 중첩 GLB 노드를 위한 `impacted` 오프셋의 부모 로컬 좌표계 변환, 과잉치의 유치 이동 오프셋 추적 및 `dentition` 변경 시 재빌드, 활성 렌더 메시 기준의 stale hover 정리를 추가.
+- **문서·예제**: Storybook에 `MixedMissingSuccessors3D` 예제를 추가하고 영/한 3D·API·아키텍처·패키지 README 문서를 갱신.
+
 ## 0.1.3 - 2026-12-29
 
 - **3D (`@blueheartsworkshop/teeth-graph-3d`)**: `dentition="mixed"`에서 계승 영구치가 `missing`이거나 부재해도 모든 유치를 일관되게 안쪽으로 이동하도록 수정(#1). 순수 3D 레이아웃 헬퍼(`layout.ts`)와 단위 테스트를 분리하고, 중첩 GLB 노드를 위한 `impacted` 오프셋의 부모 로컬 좌표계 변환, 과잉치의 유치 이동 오프셋 추적 및 `dentition` 변경 시 재빌드, 활성 렌더 메시 기준의 stale hover 정리를 추가.

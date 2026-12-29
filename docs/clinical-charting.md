@@ -124,3 +124,50 @@ groupContiguousTeeth([11, 12, 13, 16], { minLength: 3 }); // [[13, 12, 11]]
 ```
 
 `groupContiguousTeeth` orders each run from the patient's right to left.
+
+## YAML/JSON Dental Chart Spec and Round-trip Serialization
+
+This section documents the declarative chart specification and serialization helpers introduced in `0.2.0`.
+
+### Spec file structure
+
+The declarative chart spec is defined in `packages/core/src/spec/` and follows the JSON Schema Draft 2020-12 at `packages/core/schema/teeth-chart-spec.schema.json`. A minimal spec:
+
+```yaml
+notation: "FDI"
+dentition: "permanent"
+selected: [11, 21]
+missing: [48]
+statuses:
+  16: "caries"
+  26: "crown"
+supernumerary:
+  - id: "mesiodens"
+    arch: "upper"
+    between: [11, 21]
+    kind: "conical"
+```
+
+### Core functions
+
+- **`validateTeethChartSpec(spec: unknown):` validates the spec against the JSON Schema, returning a typed spec or throwing `TeethChartSpecError`.**
+- **`createTeethChartFromSpec(spec: ChartSpec):` builds an `AnatomicalChartModel` from a validated spec, applying `notation`, `dentition`, `selected`, `missing`, `statuses`, and `supernumerary`.**
+- **`serializeTeethChartSpec(model: AnatomicalChartModel):` converts a chart model back into a plain JS object for storage or transmission.**
+- **`TeethChartSpecError`: thrown on validation failure. Contains `path`, `message`, and `validation` properties.**
+
+### JSON Schema Draft 2020-12
+
+The schema defines valid fields: `notation` (`"FDI"` or `"UNIVERSAL"`), `dentition` (`"permanent"`, `"primary"`, `"mixed"`), `selected`, `missing`, `statuses` (partial FDI→`ToothStatus` map), and `supernumerary` array (requiring `id` and `arch`; `kind` must be `conical`\|`tuberculate`\|`supplemental`\|`odontoma`). At least one of `selected`/`missing` must be present.
+
+### `./spec` export and root re-exports
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
+```
+
+The root package re-exports for convenience:
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+```

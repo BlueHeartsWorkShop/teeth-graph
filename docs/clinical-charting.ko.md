@@ -124,3 +124,50 @@ groupContiguousTeeth([11, 12, 13, 16], { minLength: 3 }); // [[13, 12, 11]]
 ```
 
 `groupContiguousTeeth`는 각 구간을 환자의 오른쪽에서 왼쪽 순서로 정렬합니다.
+
+## YAML/JSON 치과 차트 사양 및 라운드-트립 직렬화
+
+이 섹션은 `0.2.0`에 도입된 선언적 차트 사양과 직렬화 헬퍼를 다룹니다.
+
+### 사양 파일 구조
+
+ 선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 `packages/core/schema/teeth-chart-spec.schema.json`에 있는 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
+
+```yaml
+notation: "FDI"
+dentition: "permanent"
+selected: [11, 21]
+missing: [48]
+statuses:
+  16: "caries"
+  26: "crown"
+supernumerary:
+  - id: "mesiodens"
+    arch: "upper"
+    between: [11, 21]
+    kind: "conical"
+```
+
+### 핵심 함수
+
+- **`validateTeethChartSpec(spec: unknown):` JSON 스키마에 맞게 검증하고, typed spec 객체를 반환하거나 `TeethChartSpecError`를 던집니다.**
+- **`createTeethChartFromSpec(spec: ChartSpec):` 검증된 스펙으로부터 `AnatomicalChartModel`을 빌드하며, `notation`, `dentition`, `selected`, `missing`, `statuses`, `supernumerary`를 적용합니다.**
+- **`serializeTeethChartSpec(model: AnatomicalChartModel):` 차트 모델을 평문 JS 객체로 변환하여 저장 또는 전송에 적합하게 합니다.**
+- **`TeethChartSpecError`: 검증 실패 시 던져지는 에러. `path`, `message`, `validation` 프로퍼티를 통해 어떤 스키마 키워드가 실패했는지 설명합니다.**
+
+### JSON Schema Draft 2020-12
+
+스키마는 다음과 같은 유효 필드를 정의합니다: `notation`(`"FDI"` 또는 `"UNIVERSAL"`), `dentition`(`"permanent"`, `"primary"`, `"mixed"`), `selected`, `missing`, `statuses`(FDI→`ToothStatus` 부분 매핑), 그리고 `supernumerary` 배열(`id`와 `arch` 필수; `kind`는 `conical`\|`tuberculate`\|`supplemental`\|`odontoma`). `selected` 또는 `missing` 중 최소 하나는 필수입니다.
+
+### `./spec` 내보내기 및 루트 재내보내기
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
+```
+
+루트 패키지는 편의성을 위해 재내보냅니다:
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+```

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json",
+  "title": "TeethChartSpec",
+  "description": "Declarative, YAML/JSON-serializable dental chart specification for @blueheartsworkshop/teeth-graph.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "dentition": {
+      "enum": ["permanent", "primary", "mixed"]
+    },
+    "notation": {
+      "enum": ["FDI", "UNIVERSAL"]
+    },
+    "renderer": {
+      "enum": ["svg", "canvas"]
+    },
+    "theme": {
+      "enum": ["default", "clinical", "radiology", "pediatric", "high-contrast", "paper"]
+    },
+    "statuses": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/fdiToothCode"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/toothStatus"
+      }
+    },
+    "supernumeraries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/supernumeraryTooth"
+      }
+    },
+    "notes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/fdiToothCode"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "fdiToothCode": {
+      "type": "string",
+      "enum": [
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "81",
+        "82",
+        "83",
+        "84",
+        "85"
+      ]
+    },
+    "toothStatus": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "caries",
+        "filled",
+        "crown",
+        "implant",
+        "root-canal",
+        "missing",
+        "impacted",
+        "pontic",
+        "retained-root"
+      ]
+    },
+    "supernumeraryTooth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "arch"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "arch": {
+          "enum": ["upper", "lower"]
+        },
+        "between": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/fdiToothCode"
+            },
+            {
+              "$ref": "#/$defs/fdiToothCode"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "near": {
+          "$ref": "#/$defs/fdiToothCode"
+        },
+        "side": {
+          "enum": ["center", "buccal", "palatal", "lingual", "mesial", "distal"]
+        },
+        "kind": {
+          "enum": ["conical", "tuberculate", "supplemental", "odontoma"]
+        },
+        "status": {
+          "$ref": "#/$defs/toothStatus"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

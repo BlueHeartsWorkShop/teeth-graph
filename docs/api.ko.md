@@ -181,6 +181,65 @@ TOOTH_STATUS_COLORS.caries; // "#dc2626"
 
 `ChartOptions` 기본값: `notation="FDI"`, `renderer="svg"`, SVG/Canvas `width=160`, `height=40`(텍스트는 미지정), `foreground`/`background`는 CSS 토큰, `ariaLabel`은 `describeTeethGraph` 생성값.
 
+## 1.9 YAML/JSON 치과 차트 사양 및 라운드-트립 직렬화
+
+이 섹션은 `0.2.0`에 도입된 선언적 YAML/JSON 차트 사양과 라운드-트립 직렬화/역직렬화 헬퍼를 다룹니다.
+
+### 사양 파일 구조
+
+ 선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
+
+```yaml
+notation: "FDI"
+dentition: "permanent"
+selected: [11, 21]
+missing: [48]
+statuses:
+  16: "caries"
+  26: "crown"
+supernumerary:
+  - id: "mesiodens"
+    arch: "upper"
+    between: [11, 21]
+    kind: "conical"
+```
+
+### 핵심 검증 및 생성
+
+- **`validateTeethChartSpec(spec: unknown):` 스펙이 JSON 스키마를 준수하는지 검증하고, typed spec 객체를 반환하거나 예외를 던집니다.**
+- **`createTeethChartFromSpec(spec: ChartSpec):` 검증된 스펙으로부터 `AnatomicalChartModel`을 빌드하며, `notation`, `dentition`, `selected`, `missing`, `statuses`, `supernumerary`를 적용합니다.**
+- **`serializeTeethChartSpec(model: AnatomicalChartModel):` 차트 모델을 평문 JS 객체로 변환하여 저장 또는 전송에 적합하게 합니다.**
+- **`TeethChartSpecError`: 스펙 검증에 실패할 때 던져집니다. `path`, `message`, `validation` 프로퍼티를 통해 어떤 스키마 키워드가 실패했는지 상세히 설명합니다.**
+
+### JSON Schema Draft 2020-12
+
+`packages/core/schema/teeth-chart-spec.schema.json`에 정의된 스키마는 다음과 같은 유효 필드를 정의합니다:
+
+- `notation`: `"FDI"` 또는 `"UNIVERSAL"`
+- `dentition`: `"permanent"`, `"primary"`, 또는 `"mixed"`
+- `selected`: 유효한 FDI 치아 코드 배열
+- `missing`: 유효한 FDI 치아 코드 배열
+- `statuses`: FDI 코드를 `ToothStatus`로 매핑하는 부분 맵
+- `supernumerary`: `id`, `label`, `arch`, `kind`, `between`, `near`, `side`, `status`를 포함한 `SupernumeraryTooth` 객체 배열
+- 추가 제약 조건: `selected` 또는 `missing` 중 최소 하나는 필수; `supernumerary` 항목은 `id`와 `arch`가 필요; `kind`는 `conical`, `tuberculate`, `supplemental`, `odontoma` 중 하나여야 함
+
+### `./spec` 내보내기 및 루트 재내보내기
+
+`./spec` 서브패스는 spec 관련 타입과 함수를 내보냅니다:
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
+```
+
+루트 `@blueheartsworkshop/teeth-graph`는 편의성을 위해 이들을 재내보냅니다:
+
+```ts
+import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+```
+
+[Core API 참조](#1-core-)에서 `ChartSpec` 전체 타입 정의를 확인합니다.
+
 ## 2. React — `@blueheartsworkshop/teeth-graph-react`
 
 ```sh

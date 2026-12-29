@@ -4,6 +4,12 @@
 
 All six packages share one version number.
 
+## [0.2.0] - 2026-12-29
+
+- **Core (`@blueheartsworkshop/teeth-graph`)**: declarative YAML/JSON dental chart spec (`packages/core/src/spec/`), `validateTeethChartSpec`, `createTeethChartFromSpec`, `serializeTeethChartSpec`, `TeethChartSpecError`, JSON Schema Draft 2020-12 (`packages/core/schema/teeth-chart-spec.schema.json`), and `./spec` export + root re-exports.
+- **3D (`@blueheartsworkshop/teeth-graph-3d`)**: Shift all primary teeth consistently inward in `dentition="mixed"` even when their permanent successor is `missing` or absent (fixes #1); extract pure 3D layout helpers (`layout.ts`) with unit tests; transform `impacted` offsets into parent-local space for nested GLB nodes; track shifted primary tooth references for supernumerary meshes and rebuild them when `dentition` changes; clear stale supernumerary hover state using active rendered meshes.
+- **Docs & examples**: Add `MixedMissingSuccessors3D` Storybook example and update EN/KO 3D, API, architecture, and package README guides.
+
 ## 0.1.3 - 2026-12-29
 
 - **3D (`@blueheartsworkshop/teeth-graph-3d`)**: Shift all primary teeth consistently inward in `dentition="mixed"` even when their permanent successor is `missing` or absent (fixes #1); extract pure 3D layout helpers (`layout.ts`) with unit tests; transform `impacted` offsets into parent-local space for nested GLB nodes; track shifted primary tooth references for supernumerary meshes and rebuild them when `dentition` changes; clear stale supernumerary hover state using active rendered meshes.
