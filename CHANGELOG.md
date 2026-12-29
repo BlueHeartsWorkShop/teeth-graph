@@ -4,6 +4,11 @@
 
 All six packages share one version number.
 
+## 0.1.3 - 2026-12-29
+
+- **3D (`@blueheartsworkshop/teeth-graph-3d`)**: Shift all primary teeth consistently inward in `dentition="mixed"` even when their permanent successor is `missing` or absent (fixes #1); extract pure 3D layout helpers (`layout.ts`) with unit tests; transform `impacted` offsets into parent-local space for nested GLB nodes; track shifted primary tooth references for supernumerary meshes and rebuild them when `dentition` changes; clear stale supernumerary hover state using active rendered meshes.
+- **Docs & examples**: Add `MixedMissingSuccessors3D` Storybook example and update EN/KO 3D, API, architecture, and package README guides.
+
 ## 0.1.2 - 2026-12-28
 
 - **3D (`@blueheartsworkshop/teeth-graph-3d`)**: Dispose parsed GLB geometries and single/array materials when `dispose()` is called before loading finishes; add `disposed` guard to `resetCamera()`, `Number.isFinite` guard for `jawOpen`, `Object.hasOwn` map fallbacks, `isFdiTooth` checks for supernumerary references, and `ResizeObserver` existence guard.

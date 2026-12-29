@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph-3d",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Interactive 3D dental arch & odontogram viewer (Three.js, WebGL, procedural PBR textures, Blender GLB) with optional React wrapper synced to FDI state.",
   "author": {
     "name": "BlueHeartsWorkShop",

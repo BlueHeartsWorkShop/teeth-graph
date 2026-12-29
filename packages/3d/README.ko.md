@@ -95,16 +95,16 @@ WebGL 초기화 오류는 동기 예외로 발생하고, GLB 로드 오류는 `o
 
 상태 필드 (`TeethGraph3DState`):
 
-| 필드            | 타입                            | 팩토리 기본값 | 비고                                                                         |
-| --------------- | ------------------------------- | ------------- | ---------------------------------------------------------------------------- |
-| `selected`      | `readonly FdiTooth[]`           | `[]`          | 선택색이 상태색보다 우선합니다.                                              |
-| `missing`       | `readonly FdiTooth[]`           | `[]`          | 메시를 숨기고 선택 대상에서 제외합니다.                                      |
-| `statuses`      | `ToothStatusMap`                | `{}`          | 보이는 치아에 색을 적용합니다. 여기의 `"missing"`은 치아를 숨기지 않습니다.  |
-| `dentition`     | `Dentition`                     | `"permanent"` | `"mixed"`는 두 치열을 표시하며, 후속 영구치가 있는 유치는 안쪽으로 옮깁니다. |
-| `supernumerary` | `readonly SupernumeraryTooth[]` | —             | 갱신하려면 새 배열을 전달합니다. `status: "missing"`인 항목은 숨깁니다.      |
-| `jawOpen`       | `number`                        | `0.25`        | 0–1로 제한합니다.                                                            |
-| `theme`         | `ChartTheme`                    | `"default"`   | 장면 배경과 선택색.                                                          |
-| `background`    | `string`                        | —             | Three.js 색상 문자열. 테마 배경보다 우선합니다.                              |
+| 필드            | 타입                            | 팩토리 기본값 | 비고                                                                                                         |
+| --------------- | ------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| `selected`      | `readonly FdiTooth[]`           | `[]`          | 선택색이 상태색보다 우선합니다.                                                                              |
+| `missing`       | `readonly FdiTooth[]`           | `[]`          | 메시를 숨기고 선택 대상에서 제외합니다.                                                                      |
+| `statuses`      | `ToothStatusMap`                | `{}`          | 보이는 치아에 색을 적용합니다. 여기의 `"missing"`은 치아를 숨기지 않습니다.                                  |
+| `dentition`     | `Dentition`                     | `"permanent"` | `"mixed"`는 두 치열을 함께 표시하며, 후속 영구치가 `missing`이어도 모든 유치를 일관되게 안쪽으로 이동합니다. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | —             | 갱신하려면 새 배열을 전달합니다. `status: "missing"`인 항목은 숨깁니다.                                      |
+| `jawOpen`       | `number`                        | `0.25`        | 0–1로 제한합니다.                                                                                            |
+| `theme`         | `ChartTheme`                    | `"default"`   | 장면 배경과 선택색.                                                                                          |
+| `background`    | `string`                        | —             | Three.js 색상 문자열. 테마 배경보다 우선합니다.                                                              |
 
 생성 시에만 쓰는 필드 (`TeethGraph3DOptions`):
 

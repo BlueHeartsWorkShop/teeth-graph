@@ -8,9 +8,7 @@ import {
   type ChartTheme,
   type Dentition,
   type FdiTooth,
-  getToothQuadrant,
   isFdiTooth,
-  isPrimaryTooth,
   type SupernumeraryKind,
   type SupernumeraryTooth,
   TOOTH_STATUS_COLORS,
@@ -21,6 +19,13 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import {
+  type ArchLayout,
+  applyToothTransform,
+  captureArchLayout,
+  computeSupernumeraryPosition,
+  isToothVisible,
+} from "./layout.js";
 import { createDentalPbrTextures } from "./textures.js";
 
 /**
@@ -174,17 +179,7 @@ const SUPERNUMERARY_PROFILES: Readonly<Record<SupernumeraryKind, readonly (reado
   ],
 };
 
-type Arch = SupernumeraryTooth["arch"];
 type ToothMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
-
-function getArch(tooth: FdiTooth): Arch {
-  return getToothQuadrant(tooth) <= 2 ? "upper" : "lower";
-}
-
-function archInward(position: THREE.Vector3, center: THREE.Vector3): THREE.Vector3 {
-  const inward = new THREE.Vector3(center.x - position.x, 0, center.z - position.z);
-  return inward.lengthSq() > 0 ? inward.normalize() : inward.set(0, 0, -1);
-}
 
 function createEnamelMaterial(maps: ReturnType<typeof createDentalPbrTextures> | undefined, vertexColors = false) {
   const roughnessMap = maps?.enamelRoughnessMap ?? null;
@@ -377,47 +372,17 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
   const toothMeshes = new Map<FdiTooth, ToothMesh>();
   const basePositions = new Map<FdiTooth, THREE.Vector3>();
   const baseScales = new Map<FdiTooth, THREE.Vector3>();
-  const archPositions = new Map<FdiTooth, THREE.Vector3>();
-  const mixedOffsets = new Map<FdiTooth, THREE.Vector3>();
-  const archBounds = { upper: new THREE.Box3(), lower: new THREE.Box3() };
-  const archCenters = { upper: new THREE.Vector3(), lower: new THREE.Vector3() };
   const supernumeraryMeshes = new Map<ToothMesh, SupernumeraryTooth>();
   const modelGeometries = new Set<THREE.BufferGeometry>();
   const modelMaterials = new Set<THREE.Material>();
   let textures: ReturnType<typeof createDentalPbrTextures> | undefined;
   let root: THREE.Object3D | undefined;
+  let archLayout: ArchLayout | undefined;
   let lowerJawGroup: THREE.Object3D | null = null;
   type PickedTooth = FdiTooth | SupernumeraryTooth | null;
   let hoveredTooth: PickedTooth = null;
   let disposed = false;
   let rafId = 0;
-
-  function captureArchPositions(model: THREE.Object3D) {
-    // Normalize nested GLB nodes into each arch's frame before the jaw rotates.
-    model.updateWorldMatrix(true, true);
-    for (const [tooth, mesh] of toothMeshes) {
-      const arch = getArch(tooth);
-      const group = arch === "lower" ? (lowerJawGroup ?? model) : model;
-      const position = group.worldToLocal(mesh.getWorldPosition(new THREE.Vector3()));
-      archPositions.set(tooth, position);
-      archBounds[arch].expandByPoint(position);
-    }
-    for (const arch of ["upper", "lower"] as const) archBounds[arch].getCenter(archCenters[arch]);
-
-    for (const [tooth, position] of archPositions) {
-      if (!isPrimaryTooth(tooth)) continue;
-      const arch = getArch(tooth);
-      const group = arch === "lower" ? (lowerJawGroup ?? model) : model;
-      const parent = toothMeshes.get(tooth)?.parent ?? model;
-      const offset = archInward(position, archCenters[arch]).multiplyScalar(0.1);
-      offset.y = arch === "upper" ? -0.06 : 0.06;
-      const toParent = new THREE.Matrix4().copy(parent.matrixWorld).invert().multiply(group.matrixWorld);
-      mixedOffsets.set(
-        tooth,
-        position.clone().add(offset).applyMatrix4(toParent).sub(position.clone().applyMatrix4(toParent)),
-      );
-    }
-  }
 
   function disposeSupernumeraryMeshes() {
     for (const mesh of supernumeraryMeshes.keys()) {
@@ -428,40 +393,21 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
     supernumeraryMeshes.clear();
   }
 
+  function hasActiveSupernumerary(target: SupernumeraryTooth): boolean {
+    for (const tooth of supernumeraryMeshes.values()) {
+      if (tooth === target) return true;
+    }
+    return false;
+  }
+
   function syncSupernumeraryMeshes() {
-    if (!root) return;
+    if (!root || !archLayout) return;
     disposeSupernumeraryMeshes();
 
     for (const tooth of state.supernumerary ?? []) {
-      const { arch, between, near, kind = "conical", status } = tooth;
+      const { arch, kind = "conical", status } = tooth;
       if (status === "missing") continue;
-      const reference = between?.[0] ?? near;
-      const first =
-        reference !== undefined && isFdiTooth(reference) && getArch(reference) === arch
-          ? archPositions.get(reference)
-          : undefined;
-      const second =
-        between && isFdiTooth(between[1]) && getArch(between[1]) === arch ? archPositions.get(between[1]) : undefined;
-      const center = archCenters[arch];
-      const position = center.clone();
-      const front = archBounds[arch].max.z;
-      position.z = Number.isFinite(front) ? front : 0.5;
-      if (first && !between) position.copy(first);
-      if (first && second) position.copy(first).lerp(second, 0.5);
-
-      const terminal = near !== undefined && isFdiTooth(near) && near % 10 === (isPrimaryTooth(near) ? 5 : 8);
-      const side =
-        tooth.side ?? (between ? "lingual" : terminal ? "distal" : near !== undefined ? "lingual" : "center");
-      const inward = archInward(position, center);
-      if (side === "mesial" || side === "distal") {
-        const flank = Math.sign(position.x - center.x) || (first ? Math.sign(first.x - center.x) : 0);
-        const tangent = new THREE.Vector3(-inward.z, 0, inward.x);
-        position.addScaledVector(tangent, flank * (side === "distal" ? 0.19 : -0.19));
-      } else if (side !== "center") {
-        position.addScaledVector(inward, side === "buccal" ? -0.15 : 0.15);
-      }
-
-      if (status === "impacted") position.y += arch === "upper" ? 0.18 : -0.18;
+      const position = computeSupernumeraryPosition(tooth, archLayout, state.dentition ?? "permanent");
       const profileDef = Object.hasOwn(SUPERNUMERARY_PROFILES, kind)
         ? SUPERNUMERARY_PROFILES[kind]
         : SUPERNUMERARY_PROFILES.conical;
@@ -495,22 +441,16 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
     }
 
     for (const [tooth, mesh] of toothMeshes) {
-      const isPrim = isPrimaryTooth(tooth);
-      mesh.visible = !missingSet.has(tooth) && (dentition === "mixed" || isPrim === (dentition === "primary"));
+      mesh.visible = isToothVisible(tooth, dentition, missingSet);
       const status = state.statuses?.[tooth];
-      const basePosition = basePositions.get(tooth);
-      const baseScale = baseScales.get(tooth);
-      if (basePosition) mesh.position.copy(basePosition);
-      if (baseScale) mesh.scale.copy(baseScale);
-      const mixedOffset = mixedOffsets.get(tooth);
-      if (dentition === "mixed" && mixedOffset) {
-        const successor = tooth - 40;
-        if (isFdiTooth(successor) && toothMeshes.has(successor) && !missingSet.has(successor)) {
-          mesh.position.add(mixedOffset);
-        }
-      }
-      if (status === "impacted") mesh.position.y += getArch(tooth) === "upper" ? 0.18 : -0.18;
-      if (status === "retained-root") mesh.scale.y *= 0.55;
+      applyToothTransform(mesh, {
+        dentition,
+        status,
+        basePosition: basePositions.get(tooth),
+        baseScale: baseScales.get(tooth),
+        mixedOffset: archLayout?.mixedOffsets.get(tooth),
+        impactedOffset: archLayout?.impactedOffsets.get(tooth),
+      });
       if (mesh.visible) tintEnamel(mesh, status, selectedSet.has(tooth), hoveredTooth === tooth, selectedHex);
     }
 
@@ -578,7 +518,7 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
         }
       });
 
-      captureArchPositions(root);
+      archLayout = captureArchLayout(root, lowerJawGroup, toothMeshes);
       syncSupernumeraryMeshes();
       applyStateToScene();
       initial.onLoad?.();
@@ -675,12 +615,19 @@ export function createTeethGraph3D(container: HTMLElement, initial: TeethGraph3D
     setState(next: TeethGraph3DState) {
       if (disposed) return;
       const previousSupernumerary = state.supernumerary;
+      const previousDentition = state.dentition ?? "permanent";
       Object.assign(state, next);
-      if (state.supernumerary !== previousSupernumerary) syncSupernumeraryMeshes();
+      const nextDentition = state.dentition ?? "permanent";
+      if (
+        state.supernumerary !== previousSupernumerary ||
+        (Boolean(state.supernumerary?.length) && nextDentition !== previousDentition)
+      ) {
+        syncSupernumeraryMeshes();
+      }
       applyStateToScene();
       if (typeof hoveredTooth === "number") {
         if (!toothMeshes.get(hoveredTooth)?.visible) setHoveredTooth(null);
-      } else if (hoveredTooth && !state.supernumerary?.includes(hoveredTooth)) {
+      } else if (hoveredTooth && !hasActiveSupernumerary(hoveredTooth)) {
         setHoveredTooth(null);
       }
     },

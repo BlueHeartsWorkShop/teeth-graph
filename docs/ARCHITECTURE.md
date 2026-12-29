@@ -166,7 +166,7 @@ The controller owner calls `dispose()` on unmount. It releases the frame loop, r
 
 In `a / b`, `arch` radii are X / Y and `linear` Y is upper / lower. Both `arch` rows share the arch center (Y=210/250) and `theta` formula with view box `0 0 640 460`. `arch` `scaleX` / `scaleY` are multiplied by a tooth kind correction (molar 1.08, incisor 0.92). The `linear` mixed view box is `0 0 640 320` with gum lines at Y=40/280.
 
-3D shows all 52 teeth of the same GLB (except `missing`). On load, `captureArchPositions` computes for each primary tooth an offset of 0.1 toward the arch center and Y -0.06 (upper) / +0.06 (lower). The offset applies only when `dentition="mixed"` and the permanent successor (`primary code - 40`, e.g. 55 → 15) exists in the model and is not in `missing`. If the successor is `missing`, the primary tooth stays in place. Gum meshes do not change with dentition. 2D keeps primary teeth in the inner row regardless of missing successors.
+3D shows all 52 teeth of the same GLB (except `missing`). On load, `captureArchLayout` computes for each primary tooth an offset of 0.1 toward the arch center and Y -0.06 (upper) / +0.06 (lower). In `dentition="mixed"`, this inward/vertical offset applies consistently to all primary teeth, regardless of whether their permanent successor (`primary code - 40`, e.g. 55 → 15) is present or in `missing`, matching 2D placement. `impacted` offsets are also transformed into parent-local space. Gum meshes do not change with dentition.
 
 Grid charts (`TeethGraph`, `<teeth-graph>`) have no `dentition` option. Permanent and primary teeth at the same position (e.g. 11 and 51) share a cell.
 
@@ -210,7 +210,7 @@ Without `side`: `between` goes lingually (upper `palatal`, lower `lingual`), a t
 - `mesial` / `distal` move 0.19 tangentially, `buccal` 0.15 outward, `palatal` / `lingual` 0.15 inward.
 - Upper meshes are rotated 180° about Z. Lower meshes are added to `lower_jaw` and move with the jaw.
 - `status="missing"` creates no mesh. See 7.3 for `impacted` and `retained-root` deformation.
-- Existing meshes, geometries and materials are released and rebuilt only when the `supernumerary` array reference changes in `setState`. `dispose()` releases them too.
+- Supernumerary teeth that reference primary teeth follow the mixed-dentition primary-tooth offset. Existing meshes, geometries and materials are released and rebuilt when the `supernumerary` array reference changes in `setState`, or when `dentition` changes while `supernumerary` is non-empty. `dispose()` releases them too.
 - They are raycast targets, and `onSupernumeraryClick` / `onSupernumeraryHover` receive the original object.
 
 **Accessibility.** `describeTeethGraph` appends ` Supernumerary: <labels>.` to the summary.

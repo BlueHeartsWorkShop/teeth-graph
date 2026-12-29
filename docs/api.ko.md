@@ -422,7 +422,7 @@ Peer: `three >=0.160.0`(필수), `react ^18.0.0 || ^19.0.0`(선택, `./react` �
 | `missing`              | `readonly FdiTooth[]`                         | `[]`          | 메시를 숨기고 레이캐스트에서 제외. `statuses[tooth] = "missing"`만으로는 3D에서 숨겨지지 않고 기본 법랑질 재질을 사용 |
 | `statuses`             | `ToothStatusMap`                              | `{}`          | `TOOTH_STATUS_COLORS`로 표시 치아 색상 적용                                                                           |
 | `supernumerary`        | `readonly SupernumeraryTooth[]`               | —             | 배열 참조가 바뀌면 메시 재생성. `status: "missing"`은 메시를 만들지 않음                                              |
-| `dentition`            | `Dentition`                                   | `"permanent"` | `"mixed"`는 영구치 32개+유치 20개. 유치는 계승 영구치가 존재하고 `missing`이 아닐 때 안쪽으로 이동                    |
+| `dentition`            | `Dentition`                                   | `"permanent"` | `"mixed"`는 영구치 32개와 유치 20개를 함께 표시하며, 계승치가 `missing`이어도 모든 유치를 일관되게 안쪽으로 이동      |
 | `jawOpen`              | `number`                                      | `0.25`        | 0–1로 제한, `lower_jaw.rotation.x = clamp * 0.42`라디안                                                               |
 | `theme`                | `ChartTheme`                                  | `"default"`   | 장면 배경(`THEME_SCENE_BG`)과 선택 색(`THEME_SELECTED_COLOR`) 결정                                                    |
 | `background`           | `string`                                      | —             | 테마 배경을 덮는 Three.js 색상 문자열                                                                                 |

@@ -95,16 +95,16 @@ WebGL initialization errors throw synchronously. GLB load errors go to `onError`
 
 State fields (`TeethGraph3DState`):
 
-| Field           | Type                            | Factory default | Notes                                                                               |
-| --------------- | ------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
-| `selected`      | `readonly FdiTooth[]`           | `[]`            | Selection color wins over status color.                                             |
-| `missing`       | `readonly FdiTooth[]`           | `[]`            | Hides the mesh and removes it from picking.                                         |
-| `statuses`      | `ToothStatusMap`                | `{}`            | Colors visible teeth. `"missing"` here does not hide a tooth.                       |
-| `dentition`     | `Dentition`                     | `"permanent"`   | `"mixed"` shows both; a primary tooth shifts inward while its successor is present. |
-| `supernumerary` | `readonly SupernumeraryTooth[]` | —               | Pass a new array to update. `status: "missing"` hides the entry.                    |
-| `jawOpen`       | `number`                        | `0.25`          | Clamped to 0–1.                                                                     |
-| `theme`         | `ChartTheme`                    | `"default"`     | Scene background and selection color.                                               |
-| `background`    | `string`                        | —               | Three.js color string; overrides the theme background.                              |
+| Field           | Type                            | Factory default | Notes                                                                                                      |
+| --------------- | ------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `selected`      | `readonly FdiTooth[]`           | `[]`            | Selection color wins over status color.                                                                    |
+| `missing`       | `readonly FdiTooth[]`           | `[]`            | Hides the mesh and removes it from picking.                                                                |
+| `statuses`      | `ToothStatusMap`                | `{}`            | Colors visible teeth. `"missing"` here does not hide a tooth.                                              |
+| `dentition`     | `Dentition`                     | `"permanent"`   | `"mixed"` shows both and shifts all primary teeth inward consistently, even when a successor is `missing`. |
+| `supernumerary` | `readonly SupernumeraryTooth[]` | —               | Pass a new array to update. `status: "missing"` hides the entry.                                           |
+| `jawOpen`       | `number`                        | `0.25`          | Clamped to 0–1.                                                                                            |
+| `theme`         | `ChartTheme`                    | `"default"`     | Scene background and selection color.                                                                      |
+| `background`    | `string`                        | —               | Three.js color string; overrides the theme background.                                                     |
 
 Construction-only fields (`TeethGraph3DOptions`):
 
