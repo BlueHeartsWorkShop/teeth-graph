@@ -8,16 +8,20 @@ import {
   type ChartOptions,
   chartCells,
   chartPresentation,
+  createTeethChartFromSpec,
   type FdiTooth,
   getThemeClassName,
   observeFdiCanvas,
   type SupernumeraryTooth,
+  type TeethChartSpec,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
-import { type CSSProperties, type ReactElement, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactElement, useEffect, useMemo, useRef } from "react";
 
 /** React 격자 차트의 공통 옵션, 루트 요소 스타일 및 치아 활성화 콜백. */
 export interface TeethGraphProps extends ChartOptions {
+  /** 선언형 YAML 문자열 또는 TeethChartSpec 객체. 명시적 prop이 있으면 spec 값보다 우선합니다. */
+  spec?: string | TeethChartSpec | undefined;
   /** 차트 루트의 기본 클래스에 덧붙일 CSS 클래스. */
   className?: string | undefined;
   /** 차트 루트의 기본 인라인 스타일을 덮어쓸 React 스타일 객체. */
@@ -44,11 +48,23 @@ export interface TeethGraphProps extends ChartOptions {
  * ```
  */
 export function TeethGraph(props: TeethGraphProps): ReactElement {
-  const { supernumerary, onSupernumeraryClick, theme } = props;
+  const { spec, onSupernumeraryClick } = props;
+  const resolved = useMemo(() => (spec !== undefined ? createTeethChartFromSpec(spec) : undefined), [spec]);
+  const notation = props.notation ?? resolved?.notation;
+  const renderer = props.renderer ?? resolved?.renderer;
+  const theme = props.theme ?? resolved?.theme;
+  const supernumerary = props.supernumerary ?? resolved?.supernumeraries;
+  const merged: TeethGraphProps = {
+    ...props,
+    notation,
+    renderer,
+    theme,
+    supernumerary,
+  };
 
   return (
     <>
-      <TeethGraphSurface {...props} />
+      <TeethGraphSurface {...merged} />
       {supernumerary && supernumerary.length > 0 && (
         <section
           className={["tg", "tg__supernumerary", getThemeClassName(theme)].filter(Boolean).join(" ")}

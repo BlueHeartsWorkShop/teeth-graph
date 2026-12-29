@@ -4,6 +4,12 @@
 
 여섯 패키지는 같은 버전 번호를 사용합니다.
 
+## [0.3.0] - 2026-12-29
+
+- **Core (`@blueheartsworkshop/teeth-graph`)**: `packages/core/src/spec/yaml.ts`에 내장 무의존성 YAML 파서(`parseTeethChartYaml`)를 추가하고, `validateTeethChartSpec` 및 `createTeethChartFromSpec`이 원시 YAML 문자열을 직접 받도록 확장했습니다.
+- **어댑터 (`react`, `vue`, `svelte`, `wc`)**: `AnatomicalTeethGraph`, `TeethGraph`(React, Vue, Svelte), `<teeth-graph>` 웹 컴포넌트(속성 및 프로퍼티 `spec`)에 1-prop `spec?: string | TeethChartSpec` 지원을 추가하고 메모이제이션 및 명시적 prop/속성 오버라이드를 적용했습니다.
+- **문서·사이트**: `docs/yaml-spec(.ko).md`, `docs/frameworks(.ko).md`, `README(.ko).md`, 홈페이지 예제를 외부 파서 설치 없는 YAML-first 사용법으로 전면 갱신했습니다.
+
 ## [0.2.0] - 2026-12-29
 
 - **Core (`@blueheartsworkshop/teeth-graph`)**: declarative YAML/JSON dental chart spec (`packages/core/src/spec/`), `validateTeethChartSpec`, `createTeethChartFromSpec`, `serializeTeethChartSpec`, `TeethChartSpecError`, JSON Schema Draft 2020-12 (`packages/core/schema/teeth-chart-spec.schema.json`), and `./spec` export + root re-exports.

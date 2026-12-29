@@ -135,4 +135,29 @@ describe("<teeth-graph>", () => {
     expect(element.selected).toEqual([11]);
     expect(element.querySelectorAll("rect")).toHaveLength(32);
   });
+
+  it("applies a YAML spec attribute or property and lets explicit attributes override it", () => {
+    const yaml = `
+notation: UNIVERSAL
+theme: clinical
+supernumeraries:
+  - id: s1
+    label: M1
+    arch: upper
+`;
+    const element = mount('<teeth-graph selected="18,17"></teeth-graph>');
+    element.setAttribute("spec", yaml);
+    expect(element.querySelector(".tg")?.classList.contains("tg--theme-clinical")).toBe(true);
+    expect(element.querySelector(".tg")?.textContent).toBe("#1-2");
+    expect(element.querySelectorAll(".tg__supernumerary > span")).toHaveLength(1);
+
+    element.setAttribute("notation", "FDI");
+    element.setAttribute("theme", "paper");
+    expect(element.querySelector("svg")?.classList.contains("tg--theme-paper")).toBe(true);
+    expect(element.querySelectorAll("text")).toHaveLength(2);
+
+    const objElement = mount('<teeth-graph selected="11"></teeth-graph>');
+    objElement.spec = { notation: "FDI", theme: "pediatric" };
+    expect(objElement.querySelector("svg")?.classList.contains("tg--theme-pediatric")).toBe(true);
+  });
 });

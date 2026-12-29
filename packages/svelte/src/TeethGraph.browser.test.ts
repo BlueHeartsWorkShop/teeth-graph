@@ -85,4 +85,23 @@ describe("Svelte TeethGraph", () => {
     expect(onToothClick.mock.calls).toEqual([[11], [11], [11]]);
     expect((await axe.run(container)).violations).toEqual([]);
   });
+
+  it("applies a YAML spec string and lets explicit props override it", async () => {
+    const yaml = `
+notation: UNIVERSAL
+theme: clinical
+supernumeraries:
+  - id: s1
+    label: M1
+    arch: upper
+`;
+    const { container, rerender } = await render(TeethGraph, { spec: yaml, selected: [18, 17] });
+    expect(container.querySelector(".tg")?.classList.contains("tg--theme-clinical")).toBe(true);
+    expect(container.querySelector(".tg")?.textContent?.trim()).toBe("#1-2");
+    expect(container.querySelectorAll(".tg__supernumerary > span")).toHaveLength(1);
+
+    await rerender({ spec: yaml, selected: [18, 17], notation: "FDI", theme: "paper" });
+    expect(container.querySelector("svg")?.classList.contains("tg--theme-paper")).toBe(true);
+    expect(container.querySelectorAll("text")).toHaveLength(2);
+  });
 });

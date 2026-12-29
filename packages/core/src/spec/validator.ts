@@ -9,6 +9,7 @@ import type {
   ToothStatusMap,
 } from "../types.js";
 import { type SpecValidationIssue, type TeethChartSpec, TeethChartSpecError } from "./types.js";
+import { parseTeethChartYamlValue } from "./yaml.js";
 
 type Lookup<Key extends string> = Readonly<Record<Key, true>>;
 
@@ -375,65 +376,67 @@ function normalizeEnumField<Key extends string>(
 }
 
 /**
- * 알 수 없는 입력을 검증하고 정규화된 선언형 차트 스펙을 반환합니다.
+ * 알 수 없는 입력 또는 YAML 문자열을 검증하고 정규화된 선언형 차트 스펙을 반환합니다.
  *
+ * 문자열 입력은 내장 무의존성 YAML 파서로 자동 파싱한 뒤 검증합니다.
  * 프로토타입 오염 키, 알 수 없는 키, 유효하지 않은 열거형 값과 FDI 치아 코드,
  * 치아 상태, 중복 과잉치 ID 및 비유한 숫자를 거부합니다.
  *
- * @param input - YAML/JSON에서 역직렬화한 차트 스펙.
+ * @param input - YAML 문자열 또는 YAML/JSON에서 역직렬화한 차트 스펙.
  * @returns 검증을 통과한 차트 스펙의 안전한 복사본.
  * @throws {TeethChartSpecError} 스펙이 유효하지 않은 경우 모든 문제를 담아 발생합니다.
  */
 export function validateTeethChartSpec(input: unknown): TeethChartSpec {
+  const resolved = typeof input === "string" ? parseTeethChartYamlValue(input) : input;
   const issues: SpecValidationIssue[] = [];
-  if (!isPlainRecord(input)) {
+  if (!isPlainRecord(resolved)) {
     issues.push({ path: "$", code: "invalid-type", message: "Teeth chart spec must be a plain object." });
     throw new TeethChartSpecError(issues);
   }
 
-  checkKeys(input, TOP_LEVEL_KEYS, "$", issues);
+  checkKeys(resolved, TOP_LEVEL_KEYS, "$", issues);
   const spec: TeethChartSpec = {};
 
-  if (Object.hasOwn(input, "version")) {
-    if (input.version === 1) {
+  if (Object.hasOwn(resolved, "version")) {
+    if (resolved.version === 1) {
       spec.version = 1;
     } else {
       issues.push({ path: "$.version", code: "invalid-version", message: "version must be 1." });
     }
   }
 
-  if (Object.hasOwn(input, "name")) {
-    if (typeof input.name !== "string") {
+  if (Object.hasOwn(resolved, "name")) {
+    if (typeof resolved.name !== "string") {
       issues.push({ path: "$.name", code: "invalid-name", message: "name must be a string." });
     } else {
-      spec.name = input.name;
+      spec.name = resolved.name;
     }
   }
 
-  const dentition = normalizeEnumField(input, "dentition", DENTITIONS, "invalid-dentition", issues);
+  const dentition = normalizeEnumField(resolved, "dentition", DENTITIONS, "invalid-dentition", issues);
   if (dentition !== undefined) spec.dentition = dentition;
 
-  const notation = normalizeEnumField(input, "notation", NOTATIONS, "invalid-notation", issues);
+  const notation = normalizeEnumField(resolved, "notation", NOTATIONS, "invalid-notation", issues);
   if (notation !== undefined) spec.notation = notation;
 
-  const renderer = normalizeEnumField(input, "renderer", RENDERERS, "invalid-renderer", issues);
+  const renderer = normalizeEnumField(resolved, "renderer", RENDERERS, "invalid-renderer", issues);
   if (renderer !== undefined) spec.renderer = renderer;
 
-  const theme = normalizeEnumField(input, "theme", THEMES, "invalid-theme", issues);
+  const theme = normalizeEnumField(resolved, "theme", THEMES, "invalid-theme", issues);
   if (theme !== undefined) spec.theme = theme;
 
-  if (Object.hasOwn(input, "statuses")) {
-    const statuses = normalizeStatuses(input.statuses, "$.statuses", issues);
+  if (Object.hasOwn(resolved, "statuses")) {
+    const statuses = normalizeStatuses(resolved.statuses, "$.statuses", issues);
     if (statuses !== undefined) spec.statuses = statuses;
   }
 
-  if (Object.hasOwn(input, "supernumeraries")) {
-    const supernumeraries = normalizeSupernumeraries(input.supernumeraries, "$.supernumeraries", issues);
+  if (Object.hasOwn(resolved, "supernumeraries")) {
+    const supernumeraries = normalizeSupernumeraries(resolved.supernumeraries, "$.supernumeraries", issues);
     if (supernumeraries !== undefined) spec.supernumeraries = supernumeraries;
   }
 
-  if (Object.hasOwn(input, "notes")) {
-    const notes = normalizeNotes(input.notes, "$.notes", issues);
+  if (Object.hasOwn(resolved, "notes")) {
+    const notes = normalizeNotes(resolved.notes, "$.notes", issues);
     if (notes !== undefined) spec.notes = notes;
   }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createTeethChartFromSpec,
+  parseTeethChartYaml,
   type SpecValidationIssue,
   serializeTeethChartSpec,
   type TeethChartSpec,
@@ -125,9 +126,10 @@ describe("teeth chart spec validation", () => {
   });
 
   it("rejects invalid root types and unknown or invalid top-level fields", () => {
-    for (const input of [null, undefined, "spec", 42, [], new Date(), new Map()]) {
+    for (const input of [null, undefined, 42, [], new Date(), new Map()]) {
       expect(issuesOf(input)[0]).toMatchObject({ path: "$", code: "invalid-type" });
     }
+    expect(issuesOf("spec")[0]).toMatchObject({ path: "$", code: "invalid_syntax" });
 
     const issues = issuesOf({
       version: 2,
@@ -347,5 +349,124 @@ describe("teeth chart spec serialization", () => {
     const invalidVersion = { version: 2 } as unknown as Omit<TeethChartSpec, "version"> & { version?: 1 };
     expect(() => serializeTeethChartSpec(invalidVersion)).toThrow(TeethChartSpecError);
     expect(() => serializeTeethChartSpec(null as unknown as TeethChartSpec)).toThrow(TeethChartSpecError);
+  });
+});
+
+describe("parseTeethChartYaml", () => {
+  it("parses a full YAML chart spec with comments, quoted keys, flow arrays, and block sequences", () => {
+    const yaml = `
+# yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
+---
+version: 1
+name: "Initial consultation"
+dentition: mixed
+notation: UNIVERSAL
+renderer: canvas
+theme: clinical # theme comment
+statuses:
+  "16": caries
+  26: filled
+  "51": missing
+supernumeraries:
+  - id: mesiodens-1
+    label: M1
+    arch: upper
+    between: [11, 21]
+    side: palatal
+    kind: conical
+    status: impacted
+    selected: true
+  - id: disto-2
+    arch: lower
+    near: 38
+    side: distal
+    kind: supplemental
+notes:
+  "16": 'Occlusal restoration'
+  26: "Composite #1"
+...
+`;
+    const parsed = parseTeethChartYaml(yaml);
+    expect(parsed).toEqual({
+      version: 1,
+      name: "Initial consultation",
+      dentition: "mixed",
+      notation: "UNIVERSAL",
+      renderer: "canvas",
+      theme: "clinical",
+      statuses: { 16: "caries", 26: "filled", 51: "missing" },
+      supernumeraries: [
+        {
+          id: "mesiodens-1",
+          label: "M1",
+          arch: "upper",
+          between: [11, 21],
+          side: "palatal",
+          kind: "conical",
+          status: "impacted",
+          selected: true,
+        },
+        {
+          id: "disto-2",
+          arch: "lower",
+          near: 38,
+          side: "distal",
+          kind: "supplemental",
+        },
+      ],
+      notes: { 16: "Occlusal restoration", 26: "Composite #1" },
+    });
+  });
+
+  it("supports inline flow mappings and passes raw YAML strings to validateTeethChartSpec and createTeethChartFromSpec", () => {
+    const yaml = `theme: pediatric\nstatuses: { 55: caries, 16: crown }`;
+    expect(validateTeethChartSpec(yaml)).toEqual({
+      theme: "pediatric",
+      statuses: { 55: "caries", 16: "crown" },
+    });
+    expect(createTeethChartFromSpec(yaml)).toEqual({
+      dentition: "permanent",
+      notation: "FDI",
+      renderer: "svg",
+      theme: "pediatric",
+      statuses: { 55: "caries", 16: "crown" },
+      supernumeraries: [],
+      notes: {},
+    });
+  });
+
+  it("rejects prototype pollution keys in YAML", () => {
+    for (const key of ["__proto__", "constructor", "prototype"]) {
+      expect(() => parseTeethChartYaml(`${key}: bad`)).toThrow(TeethChartSpecError);
+      try {
+        parseTeethChartYaml(`statuses:\n  ${key}: caries`);
+        throw new Error("Expected prototype pollution rejection");
+      } catch (error) {
+        expect(error).toBeInstanceOf(TeethChartSpecError);
+        expect((error as TeethChartSpecError).issues[0]?.code).toBe("prototype-pollution");
+      }
+    }
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("rejects empty documents, tabs, duplicate keys, and invalid syntax", () => {
+    const cases: Array<[string, string]> = [
+      ["   \n# comment only\n", "empty_document"],
+      ["theme: clinical\n\tnotation: FDI", "invalid_indentation"],
+      ["theme: clinical\ntheme: paper", "duplicate_key"],
+      ["statuses: [11, 21", "invalid_syntax"],
+      ['name: "unterminated', "invalid_scalar"],
+      ["not-a-mapping", "invalid_syntax"],
+    ];
+    for (const [input, code] of cases) {
+      try {
+        parseTeethChartYaml(input);
+        throw new Error(`Expected failure for ${input}`);
+      } catch (error) {
+        expect(error).toBeInstanceOf(TeethChartSpecError);
+        expect((error as TeethChartSpecError).issues[0]?.code).toBe(code);
+      }
+    }
+    expect(() => parseTeethChartYaml(123 as unknown as string)).toThrow(TeethChartSpecError);
   });
 });

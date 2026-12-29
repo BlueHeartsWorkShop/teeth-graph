@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph-react",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Accessible React dental chart & odontogram components (FDI / Universal, SVG, Canvas, anatomical 32-tooth chart) for React 18 & 19.",
   "author": {
     "name": "BlueHeartsWorkShop",

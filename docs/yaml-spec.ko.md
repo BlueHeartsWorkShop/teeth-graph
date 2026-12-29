@@ -2,9 +2,20 @@
 
 # 선언형 YAML / JSON 스펙
 
-`@blueheartsworkshop/teeth-graph/spec`을 사용하면 치아 차트를 YAML 또는 JSON 문서로 선언하고, 런타임에 검증하고, 모든 프레임워크 어댑터가 바로 쓸 수 있도록 기본값을 채운 상태로 변환한 뒤, 다시 깨끗한 `version: 1` 스펙으로 직렬화할 수 있습니다.
+**1. 컴포넌트 옆에 `src/chart.yaml` 저장 → 2. `<AnatomicalTeethGraph spec={chartYaml} />` (추가 의존성 없음).**
 
-> **내장 YAML 파서 없음.** `@blueheartsworkshop/teeth-graph`는 무의존성을 유지합니다. YAML은 `yaml`이나 `js-yaml` 같은 애플리케이션 파서로, JSON은 `JSON.parse`로 먼저 파싱한 뒤 `/spec` 함수에 전달하세요.
+```tsx
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}
+```
+
+> **내장 무의존성 YAML 파서.** `@blueheartsworkshop/teeth-graph`는 외부 YAML 파서 설치 없이 YAML 문자열을 직접 파싱하고 검증합니다.
+
+`@blueheartsworkshop/teeth-graph/spec`을 사용하면 치아 차트를 YAML 또는 JSON 문서로 선언하고, 런타임에 검증하고, 모든 프레임워크 어댑터가 바로 쓸 수 있도록 기본값을 채운 상태로 변환한 뒤, 다시 깨끗한 `version: 1` 스펙으로 직렬화할 수 있습니다.
 
 ## 내보내기 (Exports)
 
@@ -13,6 +24,7 @@
 ```ts
 import {
   createTeethChartFromSpec,
+  parseTeethChartYaml,
   serializeTeethChartSpec,
   type SpecValidationIssue,
   type TeethChartSpec,
@@ -22,15 +34,16 @@ import {
 } from "@blueheartsworkshop/teeth-graph/spec";
 ```
 
-| 내보내기                   | 시그니처                                                                       | 설명                                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `validateTeethChartSpec`   | `(input: unknown) => TeethChartSpec`                                           | 알 수 없는 입력을 검증해 안전한 복사본을 반환하고, 실패 시 `TeethChartSpecError`를 던집니다. |
-| `createTeethChartFromSpec` | `(spec: TeethChartSpec \| unknown) => TeethChartState`                         | 스펙을 검증하고 기본값(`permanent`, `FDI`, `svg`, `default`, `{}`, `[]`, `{}`)을 채웁니다.   |
-| `serializeTeethChartSpec`  | `(state: Omit<TeethChartSpec, "version"> & { version?: 1 }) => TeethChartSpec` | `undefined` 선택 필드를 제거하고 검증한 뒤 `version: 1`이 포함된 객체를 반환합니다.          |
-| `TeethChartSpecError`      | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`      | 검증 실패 시 발견된 모든 문제를 `issues`에 담아 던지는 오류 클래스입니다.                    |
-| `TeethChartSpec`           | `interface`                                                                    | 직렬화 가능한 차트 스펙 타입.                                                                |
-| `TeethChartState`          | `interface`                                                                    | 프레임워크 어댑터용으로 기본값이 채워진 정규화 차트 상태 타입.                               |
-| `SpecValidationIssue`      | `{ readonly path: string; readonly code: string; readonly message: string }`   | 개별 검증 오류 항목.                                                                         |
+| 내보내기                   | 시그니처                                                                       | 설명                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `parseTeethChartYaml`      | `(yaml: string) => TeethChartSpec`                                             | 내장 무의존성 파서로 YAML 문자열을 파싱·검증하고, 실패 시 `TeethChartSpecError`를 던집니다.        |
+| `validateTeethChartSpec`   | `(input: unknown) => TeethChartSpec`                                           | YAML 문자열 또는 객체를 검증해 안전한 복사본을 반환하고, 실패 시 `TeethChartSpecError`를 던집니다. |
+| `createTeethChartFromSpec` | `(spec: TeethChartSpec \| string \| unknown) => TeethChartState`               | 스펙을 파싱·검증하고 기본값(`permanent`, `FDI`, `svg`, `default`, `{}`, `[]`, `{}`)을 채웁니다.    |
+| `serializeTeethChartSpec`  | `(state: Omit<TeethChartSpec, "version"> & { version?: 1 }) => TeethChartSpec` | `undefined` 선택 필드를 제거하고 검증한 뒤 `version: 1`이 포함된 객체를 반환합니다.                |
+| `TeethChartSpecError`      | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`      | 검증 실패 시 발견된 모든 문제를 `issues`에 담아 던지는 오류 클래스입니다.                          |
+| `TeethChartSpec`           | `interface`                                                                    | 직렬화 가능한 차트 스펙 타입.                                                                      |
+| `TeethChartState`          | `interface`                                                                    | 프레임워크 어댑터용으로 기본값이 채워진 정규화 차트 상태 타입.                                     |
+| `SpecValidationIssue`      | `{ readonly path: string; readonly code: string; readonly message: string }`   | 개별 검증 오류 항목.                                                                               |
 
 ## YAML 예시
 
@@ -63,13 +76,13 @@ YAML에서 FDI 치아 코드 키(`"16"`, `"26"`)는 문자열 객체 키로 유�
 
 ## 로드 및 검증
 
+원시 YAML 문자열을 `parseTeethChartYaml`, `validateTeethChartSpec`, `createTeethChartFromSpec`에 바로 전달하세요:
+
 ```ts
 import { createTeethChartFromSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
-import { parse } from "yaml"; // 별도 설치한 YAML 파서
 
 try {
-  const raw = parse(yamlText);
-  const state = createTeethChartFromSpec(raw);
+  const state = createTeethChartFromSpec(yamlText);
   // state: { dentition, notation, renderer, theme, statuses, supernumeraries, notes }
   console.log(state.dentition, state.statuses);
 } catch (error) {

@@ -175,33 +175,16 @@ See [3d.md](./3d.md). Share the same `selected`, `missing`, `statuses` and `dent
 
 ## YAML spec integration
 
-Use `@blueheartsworkshop/teeth-graph/spec` to validate a parsed YAML (via your own parser such as `yaml` or `js-yaml`) or JSON spec once and feed the normalized `TeethChartState` into any adapter. See [Declarative YAML / JSON Spec](./yaml-spec.md) for the full schema reference.
-
-```ts
-import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
-import { parse } from "yaml"; // BYO YAML parser
-
-const state = createTeethChartFromSpec(parse(yamlText));
-```
+All four framework adapters accept a `spec` prop/attribute containing a raw YAML string or `TeethChartSpec` object—parsed and validated by the built-in zero-dependency YAML parser. Explicit props override spec defaults. See [Declarative YAML / JSON Spec](./yaml-spec.md) for the full schema reference.
 
 ### React
 
 ```tsx
+import chartYaml from "./chart.yaml?raw";
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
-import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
-import { parse } from "yaml";
 
-export function SpecChart({ yamlText }: { yamlText: string }) {
-  const state = createTeethChartFromSpec(parse(yamlText));
-  return (
-    <AnatomicalTeethGraph
-      dentition={state.dentition}
-      notation={state.notation}
-      theme={state.theme}
-      statuses={state.statuses}
-      supernumerary={state.supernumeraries}
-    />
-  );
+export function SpecChart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
 }
 ```
 
@@ -209,22 +192,12 @@ export function SpecChart({ yamlText }: { yamlText: string }) {
 
 ```vue
 <script setup lang="ts">
+import chartYaml from "./chart.yaml?raw";
 import { TeethGraph } from "@blueheartsworkshop/teeth-graph-vue";
-import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
-import { parse } from "yaml";
-import { computed } from "vue";
-
-const props = defineProps<{ yamlText: string }>();
-const state = computed(() => createTeethChartFromSpec(parse(props.yamlText)));
 </script>
 
 <template>
-  <TeethGraph
-    :notation="state.notation"
-    :renderer="state.renderer"
-    :theme="state.theme"
-    :supernumerary="state.supernumeraries"
-  />
+  <TeethGraph :spec="chartYaml" />
 </template>
 ```
 
@@ -232,34 +205,20 @@ const state = computed(() => createTeethChartFromSpec(parse(props.yamlText)));
 
 ```svelte
 <script lang="ts">
+  import chartYaml from "./chart.yaml?raw";
   import { TeethGraph } from "@blueheartsworkshop/teeth-graph-svelte";
-  import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
-  import { parse } from "yaml";
-
-  let { yamlText }: { yamlText: string } = $props();
-  const state = $derived(createTeethChartFromSpec(parse(yamlText)));
 </script>
 
-<TeethGraph
-  notation={state.notation}
-  renderer={state.renderer}
-  theme={state.theme}
-  supernumerary={state.supernumeraries}
-/>
+<TeethGraph spec={chartYaml} />
 ```
 
 ### Web Component
 
 ```js
-import { createTeethChartFromSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import chartYaml from "./chart.yaml?raw";
 import { defineTeethGraph } from "@blueheartsworkshop/teeth-graph-wc";
-import { parse } from "yaml";
 
 defineTeethGraph();
-const state = createTeethChartFromSpec(parse(yamlText));
 const chart = document.querySelector("teeth-graph");
-chart.notation = state.notation;
-chart.renderer = state.renderer;
-chart.supernumerary = state.supernumeraries;
-chart.className = `tg--theme-${state.theme}`;
+chart.spec = chartYaml;
 ```

@@ -2,9 +2,20 @@
 
 # Declarative YAML / JSON Spec
 
-`@blueheartsworkshop/teeth-graph/spec` lets you describe a dental chart as a plain, serializable YAML or JSON document, validate it at runtime, resolve defaults for any framework adapter, and serialize chart state back to a clean `version: 1` spec.
+**1. Save `src/chart.yaml` next to your component → 2. `<AnatomicalTeethGraph spec={chartYaml} />` (zero extra deps).**
 
-> **No bundled YAML parser.** `@blueheartsworkshop/teeth-graph` stays zero-dependency. Parse YAML with your own parser (for example `yaml` or `js-yaml`), or use `JSON.parse` for JSON, then pass the resulting value to the `/spec` functions.
+```tsx
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}
+```
+
+> **Built-in zero-dependency YAML parser.** `@blueheartsworkshop/teeth-graph` parses YAML directly with zero runtime dependencies. You do not need to install any external YAML parser package.
+
+`@blueheartsworkshop/teeth-graph/spec` lets you describe a dental chart as a plain, serializable YAML or JSON document, validate it at runtime, resolve defaults for any framework adapter, and serialize chart state back to a clean `version: 1` spec.
 
 ## Exports
 
@@ -13,6 +24,7 @@ Import from the `@blueheartsworkshop/teeth-graph/spec` subpath:
 ```ts
 import {
   createTeethChartFromSpec,
+  parseTeethChartYaml,
   serializeTeethChartSpec,
   type SpecValidationIssue,
   type TeethChartSpec,
@@ -24,8 +36,9 @@ import {
 
 | Export                     | Signature                                                                      | Purpose                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `validateTeethChartSpec`   | `(input: unknown) => TeethChartSpec`                                           | Validates untrusted input and returns a safe normalized copy, or throws `TeethChartSpecError`.         |
-| `createTeethChartFromSpec` | `(spec: TeethChartSpec \| unknown) => TeethChartState`                         | Validates the spec and fills defaults (`permanent`, `FDI`, `svg`, `default`, `{}`, `[]`, `{}`).        |
+| `parseTeethChartYaml`      | `(yaml: string) => TeethChartSpec`                                             | Parses raw YAML with the built-in zero-dep parser and validates it, or throws `TeethChartSpecError`.   |
+| `validateTeethChartSpec`   | `(input: unknown) => TeethChartSpec`                                           | Validates a raw YAML string or parsed object and returns a safe normalized copy.                       |
+| `createTeethChartFromSpec` | `(spec: TeethChartSpec \| string \| unknown) => TeethChartState`               | Parses/validates the spec and fills defaults (`permanent`, `FDI`, `svg`, `default`, `{}`, `[]`, `{}`). |
 | `serializeTeethChartSpec`  | `(state: Omit<TeethChartSpec, "version"> & { version?: 1 }) => TeethChartSpec` | Strips `undefined` optional fields, validates the input, and returns a clean object with `version: 1`. |
 | `TeethChartSpecError`      | `class extends Error { readonly issues: readonly SpecValidationIssue[] }`      | Thrown on validation failure with every detected problem listed in `issues`.                           |
 | `TeethChartSpec`           | `interface`                                                                    | Serializable chart specification type.                                                                 |
@@ -63,13 +76,13 @@ Quote FDI tooth code keys (`"16"`, `"26"`) in YAML so parsers keep them as strin
 
 ## Loading and Validating
 
+Pass a raw YAML string directly to `parseTeethChartYaml`, `validateTeethChartSpec`, or `createTeethChartFromSpec`:
+
 ```ts
 import { createTeethChartFromSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
-import { parse } from "yaml"; // BYO YAML parser
 
 try {
-  const raw = parse(yamlText);
-  const state = createTeethChartFromSpec(raw);
+  const state = createTeethChartFromSpec(yamlText);
   // state: { dentition, notation, renderer, theme, statuses, supernumeraries, notes }
   console.log(state.dentition, state.statuses);
 } catch (error) {

@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph-wc",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework-agnostic <teeth-graph> Web Component for accessible dental charts & odontograms (FDI / Universal, SVG & Canvas).",
   "author": {
     "name": "BlueHeartsWorkShop",

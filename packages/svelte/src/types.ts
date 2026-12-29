@@ -1,7 +1,9 @@
-import type { ChartOptions, FdiTooth, SupernumeraryTooth } from "@blueheartsworkshop/teeth-graph";
+import type { ChartOptions, FdiTooth, SupernumeraryTooth, TeethChartSpec } from "@blueheartsworkshop/teeth-graph";
 
 /** Svelte 격자 차트의 공통 옵션, 루트 요소 스타일 및 치아 활성화 콜백. */
 export interface TeethGraphProps extends ChartOptions {
+  /** 선언형 YAML 문자열 또는 TeethChartSpec 객체. 명시적 prop이 있으면 spec 값보다 우선합니다. */
+  spec?: string | TeethChartSpec | undefined;
   /** 차트 루트의 기본 클래스에 덧붙일 CSS 클래스. */
   class?: string | undefined;
   /** 기본 인라인 CSS 뒤에 추가할 CSS 선언 문자열. */

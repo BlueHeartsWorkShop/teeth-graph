@@ -287,7 +287,16 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 ### 선언형 YAML 차트 스펙
 
-YAML 또는 JSON으로 차트 구성을 선언하고 런타임 의존성 없이 검증할 수 있습니다:
+**1. 컴포넌트 옆에 `src/chart.yaml` 저장 → 2. `<AnatomicalTeethGraph spec={chartYaml} />` (외부 파서 설치 없음, 내장 YAML 파서):**
+
+```tsx
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}
+```
 
 ```yaml
 version: 1
@@ -315,13 +324,15 @@ notes:
 ```ts
 import {
   createTeethChartFromSpec,
+  parseTeethChartYaml,
   serializeTeethChartSpec,
   validateTeethChartSpec,
 } from "@blueheartsworkshop/teeth-graph/spec";
 
-// YAML/JSON 파서로 읽은 객체를 전달합니다. (알 수 없는 키와 프로토타입 오염 키는 거부됩니다.)
-const spec = validateTeethChartSpec(parsedSpec);
-const state = createTeethChartFromSpec(spec); // 어댑터용 기본값이 채워진 상태
+// 원시 YAML 문자열을 바로 전달하세요 — 별도 yaml/js-yaml 패키지 설치가 필요 없습니다.
+const spec = parseTeethChartYaml(chartYaml);
+const validated = validateTeethChartSpec(chartYaml);
+const state = createTeethChartFromSpec(chartYaml); // 어댑터용 기본값이 채워진 상태
 const cleanSpec = serializeTeethChartSpec(state); // version: 1, 깨끗한 JSON/YAML 출력
 ```
 

@@ -3,18 +3,22 @@ import {
   activateTooth,
   buildAnatomicalChart,
   type ChartTheme,
+  createTeethChartFromSpec,
   type DentalNotation,
   type Dentition,
   describeTeethGraph,
   type FdiTooth,
   getThemeClassName,
   type SupernumeraryTooth,
+  type TeethChartSpec,
   type ToothStatusMap,
 } from "@blueheartsworkshop/teeth-graph";
-import type { CSSProperties, KeyboardEvent, ReactElement } from "react";
+import { type CSSProperties, type KeyboardEvent, type ReactElement, useMemo } from "react";
 
 /** React 해부학 차트의 배치, 치열, 표시 상태, SVG 크기 및 상호작용 설정. */
 export interface AnatomicalTeethGraphProps {
+  /** 선언형 YAML 문자열 또는 TeethChartSpec 객체. 명시적 prop이 있으면 spec 값보다 우선합니다. */
+  spec?: string | TeethChartSpec | undefined;
   /** 치열궁 또는 직선 행 배치. 기본값은 "arch"입니다. */
   layout?: AnatomicalLayout | undefined;
   /** 표시할 치열. 기본값은 "permanent"입니다. */
@@ -63,14 +67,10 @@ export interface AnatomicalTeethGraphProps {
  */
 export function AnatomicalTeethGraph(props: AnatomicalTeethGraphProps): ReactElement {
   const {
+    spec,
     layout = "arch",
-    dentition = "permanent",
-    notation = "FDI",
-    theme,
     selected,
     missing,
-    statuses,
-    supernumerary,
     width,
     height,
     ariaLabel,
@@ -79,6 +79,13 @@ export function AnatomicalTeethGraph(props: AnatomicalTeethGraphProps): ReactEle
     onToothClick,
     onSupernumeraryClick,
   } = props;
+
+  const resolved = useMemo(() => (spec !== undefined ? createTeethChartFromSpec(spec) : undefined), [spec]);
+  const dentition = props.dentition ?? resolved?.dentition ?? "permanent";
+  const notation = props.notation ?? resolved?.notation ?? "FDI";
+  const theme = props.theme ?? resolved?.theme;
+  const statuses = props.statuses ?? resolved?.statuses;
+  const supernumerary = props.supernumerary ?? resolved?.supernumeraries;
 
   const model = buildAnatomicalChart({ layout, dentition, notation, selected, missing, statuses, supernumerary });
   const interactive = onToothClick !== undefined;

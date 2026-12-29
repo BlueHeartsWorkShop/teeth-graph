@@ -14,22 +14,23 @@ const installPackages = [
   ["3D", "teeth-graph-3d"],
 ] as const;
 
-const YAML_SPEC_EXAMPLE = `# yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
-version: 1
-name: Initial consultation
-dentition: permanent
-notation: FDI
-renderer: svg
-theme: clinical
-statuses:
-  "16": caries
-  "26": filled
-  "36": crown
-supernumeraries:
-  - id: mesiodens-1
-    arch: upper
-    between: [11, 21]
-    kind: conical`;
+const YAML_SPEC_EXAMPLE = `// 1. Save src/chart.yaml next to your component
+// # yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
+// version: 1
+// dentition: permanent
+// theme: clinical
+// statuses:
+//   "16": caries
+//   "26": filled
+//   "36": crown
+
+// 2. Render with 1 prop (zero extra dependencies)
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}`;
 
 function InstallBlock({ t }: { t: Copy }) {
   const [manager, setManager] = useState<keyof typeof managers>("pnpm");

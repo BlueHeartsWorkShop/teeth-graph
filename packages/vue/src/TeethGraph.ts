@@ -10,14 +10,17 @@ import {
   type ChartTheme,
   chartCells,
   chartPresentation,
+  createTeethChartFromSpec,
   type DentalNotation,
   type FdiTooth,
   getThemeClassName,
   observeFdiCanvas,
   type SupernumeraryTooth,
+  type TeethChartSpec,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
 import {
+  computed,
   defineComponent,
   getCurrentInstance,
   h,
@@ -33,6 +36,8 @@ const BADGE_STYLE =
 
 /** Vue 격자 차트와 표기법 고정 래퍼에서 공유하는 런타임 prop 정의. */
 export const chartProps = {
+  /** 선언형 YAML 문자열 또는 TeethChartSpec 객체. 명시적 prop이 있으면 spec 값보다 우선합니다. */
+  spec: [String, Object] as PropType<string | TeethChartSpec>,
   /** 요청할 격자 렌더러. 기본값은 "svg"입니다. */
   renderer: String as PropType<ChartRenderer>,
   /** 선택으로 표시할 FDI 코드 배열. Universal 텍스트의 범위에도 사용합니다. */
@@ -82,6 +87,7 @@ export const TeethGraph = defineComponent({
   setup(props, { attrs, emit }) {
     const instance = getCurrentInstance();
     const canvas = ref<HTMLCanvasElement>();
+    const resolved = computed(() => (props.spec !== undefined ? createTeethChartFromSpec(props.spec) : undefined));
 
     watchPostEffect((onCleanup) => {
       const element = canvas.value;
@@ -92,7 +98,16 @@ export const TeethGraph = defineComponent({
     });
 
     return () => {
-      const options = props as ChartOptions;
+      const specState = resolved.value;
+      const supernumerary = props.supernumerary ?? specState?.supernumeraries;
+      const theme = props.theme ?? specState?.theme;
+      const options: ChartOptions = {
+        ...props,
+        notation: props.notation ?? specState?.notation,
+        renderer: props.renderer ?? specState?.renderer,
+        theme,
+        supernumerary,
+      };
       const interactive = instance?.vnode.props?.onToothClick !== undefined;
       const { surface, width, height, label, color, backgroundColor, fontFamily, glyphSize } = chartPresentation(
         options,
@@ -104,13 +119,13 @@ export const TeethGraph = defineComponent({
         ...(width === undefined ? {} : { width: `${width}px` }),
         ...(height === undefined ? {} : { height: `${height}px` }),
       };
-      const themeClass = getThemeClassName(props.theme);
+      const themeClass = getThemeClassName(theme);
       const common = { class: ["tg", themeClass].filter(Boolean).join(" "), "aria-label": label };
 
       const withStrip = (chart: VNode) => {
-        if (!props.supernumerary?.length) return chart;
+        if (!supernumerary?.length) return chart;
         const clickable = instance?.vnode.props?.onSupernumeraryClick !== undefined;
-        const badges = props.supernumerary.map((tooth) =>
+        const badges = supernumerary.map((tooth) =>
           h(
             clickable ? "button" : "span",
             {

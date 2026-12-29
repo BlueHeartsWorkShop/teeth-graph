@@ -1,6 +1,6 @@
 {
   "name": "@blueheartsworkshop/teeth-graph",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-dependency dental chart, odontogram & tooth numbering (ISO 3950 FDI / ADA Universal) library for JavaScript & TypeScript (SVG, Canvas, anatomical).",
   "author": {
     "name": "BlueHeartsWorkShop",

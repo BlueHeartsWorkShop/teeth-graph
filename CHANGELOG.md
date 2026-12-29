@@ -4,6 +4,12 @@
 
 All six packages share one version number.
 
+## [0.3.0] - 2026-12-29
+
+- **Core (`@blueheartsworkshop/teeth-graph`)**: Add built-in zero-dependency YAML parser (`parseTeethChartYaml`) in `packages/core/src/spec/yaml.ts`; allow passing raw YAML strings directly to `validateTeethChartSpec` and `createTeethChartFromSpec`.
+- **Adapters (`react`, `vue`, `svelte`, `wc`)**: Add 1-prop `spec?: string | TeethChartSpec` support across `AnatomicalTeethGraph`, `TeethGraph` (React, Vue, Svelte), and `<teeth-graph>` Web Component (attribute and property `spec`), with memoized parsing and explicit prop/attribute overrides.
+- **Docs & Site**: Update `docs/yaml-spec(.ko).md`, `docs/frameworks(.ko).md`, `README(.ko).md`, and homepage examples to lead with zero-dependency YAML-first usage.
+
 ## [0.2.0] - 2026-12-29
 
 - **Core (`@blueheartsworkshop/teeth-graph`)**: declarative YAML/JSON dental chart spec (`packages/core/src/spec/`), `validateTeethChartSpec`, `createTeethChartFromSpec`, `serializeTeethChartSpec`, `TeethChartSpecError`, JSON Schema Draft 2020-12 (`packages/core/schema/teeth-chart-spec.schema.json`), and `./spec` export + root re-exports.

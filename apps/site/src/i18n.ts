@@ -72,9 +72,9 @@ export const strings = {
       yaml: {
         title: "Declarative YAML spec",
         description:
-          "Define dentition, notation, theme, tooth statuses, supernumeraries, and notes as validated YAML or JSON shared across every adapter.",
+          "1. Save src/chart.yaml next to your component → 2. Pass <AnatomicalTeethGraph spec={chartYaml} /> with zero extra dependencies.",
         link: "Read the YAML spec guide",
-        note: "Zero-dependency core: parse YAML with your own parser (yaml / js-yaml) or JSON.parse, then validate with @blueheartsworkshop/teeth-graph/spec.",
+        note: "Built-in zero-dependency YAML parser: no external yaml or js-yaml package needed. Explicit props override spec defaults.",
       },
       featureItems: [
         ["Anatomical SVG", "Chart permanent, primary, or mixed dentition in an arch or linear layout."],
@@ -216,9 +216,9 @@ export const strings = {
       yaml: {
         title: "선언형 YAML 스펙",
         description:
-          "치열, 표기법, 테마, 치아 상태, 과잉치, 메모를 검증된 YAML 또는 JSON으로 정의하고 모든 어댑터에서 공유하세요.",
+          "1. 컴포넌트 옆에 src/chart.yaml 저장 → 2. <AnatomicalTeethGraph spec={chartYaml} /> 한 줄로 렌더링(추가 설치 없음).",
         link: "YAML 스펙 가이드 보기",
-        note: "무의존성 코어: yaml / js-yaml 같은 별도 파서나 JSON.parse로 파싱한 뒤 @blueheartsworkshop/teeth-graph/spec으로 검증합니다.",
+        note: "내장 무의존성 YAML 파서: yaml / js-yaml 같은 외부 패키지 설치가 필요 없습니다. 명시적 prop이 spec 기본값을 덮어씁니다.",
       },
       featureItems: [
         ["해부학 SVG", "영구치, 유치, 혼합치열을 치열궁 또는 직선 배치로 기록하세요."],

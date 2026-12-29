@@ -295,7 +295,16 @@ document.addEventListener("tooth-click", (event) => console.log((event as Custom
 
 ### Declarative YAML Chart Spec / 선언형 YAML 차트 스펙
 
-Define and validate chart configuration as YAML or JSON with zero runtime dependencies:
+**1. Save `src/chart.yaml` next to your component → 2. `<AnatomicalTeethGraph spec={chartYaml} />` (zero extra dependencies, built-in YAML parser):**
+
+```tsx
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}
+```
 
 ```yaml
 version: 1
@@ -323,13 +332,15 @@ notes:
 ```ts
 import {
   createTeethChartFromSpec,
+  parseTeethChartYaml,
   serializeTeethChartSpec,
   validateTeethChartSpec,
 } from "@blueheartsworkshop/teeth-graph/spec";
 
-// Pass a parsed YAML/JSON object (validation rejects unknown keys and prototype pollution keys).
-const spec = validateTeethChartSpec(parsedSpec);
-const state = createTeethChartFromSpec(spec); // defaults filled for any adapter
+// Pass a raw YAML string directly — no external yaml/js-yaml install needed.
+const spec = parseTeethChartYaml(chartYaml);
+const validated = validateTeethChartSpec(chartYaml);
+const state = createTeethChartFromSpec(chartYaml); // defaults filled for any adapter
 const cleanSpec = serializeTeethChartSpec(state); // version: 1, clean JSON/YAML output
 ```
 

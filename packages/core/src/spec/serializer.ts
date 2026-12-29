@@ -42,13 +42,13 @@ export interface TeethChartState {
 }
 
 /**
- * 선언형 차트 스펙을 검증하고 기본값을 적용한 차트 상태로 변환합니다.
+ * 선언형 차트 스펙(또는 원시 YAML 문자열)을 검증하고 기본값을 적용한 차트 상태로 변환합니다.
  *
- * @param spec - 검증할 차트 스펙 또는 알 수 없는 입력.
+ * @param spec - 검증할 차트 스펙, 원시 YAML 문자열 또는 알 수 없는 입력.
  * @returns 모든 프레임워크 어댑터에서 사용할 수 있는 정규화된 차트 상태.
  * @throws {import("./types.js").TeethChartSpecError} 스펙이 유효하지 않은 경우.
  */
-export function createTeethChartFromSpec(spec: TeethChartSpec | unknown): TeethChartState {
+export function createTeethChartFromSpec(spec: TeethChartSpec | string | unknown): TeethChartState {
   const validated = validateTeethChartSpec(spec);
   return {
     dentition: validated.dentition ?? DEFAULTS.dentition,

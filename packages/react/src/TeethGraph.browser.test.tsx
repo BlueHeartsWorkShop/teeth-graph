@@ -164,4 +164,41 @@ describe("React TeethGraph", () => {
     for (const [tooth] of onSupernumeraryClick.mock.calls) expect(tooth).toBe(mesiodens);
     expect((await axe.run(container)).violations).toEqual([]);
   });
+
+  it("renders AnatomicalTeethGraph and TeethGraph from a YAML spec string with prop overrides", async () => {
+    const yaml = `
+dentition: primary
+notation: UNIVERSAL
+theme: clinical
+statuses:
+  "55": caries
+supernumeraries:
+  - id: s1
+    label: M1
+    arch: upper
+    near: 51
+`;
+    const anatomical = await render(<AnatomicalTeethGraph spec={yaml} />);
+    const svg = anatomical.container.querySelector("svg");
+    expect(svg?.getAttribute("class")).toContain("tg--theme-clinical");
+    expect(anatomical.container.querySelectorAll("[data-tooth]")).toHaveLength(20);
+    expect(anatomical.container.querySelector('[data-tooth="55"]')?.getAttribute("data-status")).toBe("caries");
+    expect(anatomical.container.querySelector('[data-supernumerary-id="s1"]')).not.toBeNull();
+
+    await anatomical.rerender(
+      <AnatomicalTeethGraph spec={yaml} dentition="permanent" theme="paper" statuses={{ 16: "crown" }} />,
+    );
+    expect(anatomical.container.querySelector("svg")?.getAttribute("class")).toContain("tg--theme-paper");
+    expect(anatomical.container.querySelectorAll("[data-tooth]")).toHaveLength(32);
+    expect(anatomical.container.querySelector('[data-tooth="16"]')?.getAttribute("data-status")).toBe("crown");
+
+    const grid = await render(<TeethGraph spec={yaml} selected={[18, 17]} />);
+    expect(grid.container.querySelector(".tg")?.classList.contains("tg--theme-clinical")).toBe(true);
+    expect(grid.container.querySelector(".tg")?.textContent).toBe("#1-2");
+    expect(grid.container.querySelectorAll(".tg__supernumerary > span")).toHaveLength(1);
+
+    await grid.rerender(<TeethGraph spec={yaml} selected={[18, 17]} notation="FDI" theme="radiology" />);
+    expect(grid.container.querySelector("svg")?.classList.contains("tg--theme-radiology")).toBe(true);
+    expect(grid.container.querySelectorAll("text")).toHaveLength(2);
+  });
 });

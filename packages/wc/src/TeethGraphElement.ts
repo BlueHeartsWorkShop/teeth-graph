@@ -10,17 +10,21 @@ import {
   type ChartTheme,
   chartCells,
   chartPresentation,
+  createTeethChartFromSpec,
   type DentalNotation,
   type FdiTooth,
   getThemeClassName,
   isFdiTooth,
   observeFdiCanvas,
   type SupernumeraryTooth,
+  type TeethChartSpec,
+  type TeethChartState,
   universalChartText,
 } from "@blueheartsworkshop/teeth-graph";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PROPERTIES = [
+  "spec",
   "notation",
   "renderer",
   "selected",
@@ -90,6 +94,19 @@ export class TeethGraphElement extends Base {
   #missing: readonly FdiTooth[] | undefined;
   #stop: (() => void) | undefined;
   #supernumerary: readonly SupernumeraryTooth[] | undefined;
+  #spec: string | TeethChartSpec | undefined;
+  #specCache: { input: string | TeethChartSpec; state: TeethChartState } | undefined;
+
+  /** 선언형 YAML 문자열 또는 TeethChartSpec 객체. 명시적 속성/프로퍼티가 있으면 spec 값보다 우선합니다. */
+  get spec(): string | TeethChartSpec | undefined {
+    return this.#spec ?? this.getAttribute("spec") ?? undefined;
+  }
+  /** 선언형 차트 스펙을 프로퍼티에 보관합니다. 이후 spec 속성이 변경되면 속성값을 다시 사용합니다. */
+  set spec(value: string | TeethChartSpec | undefined) {
+    this.#spec = value;
+    this.#specCache = undefined;
+    this.#render();
+  }
 
   /** 표시 표기법. notation 속성을 대문자로 바꿨을 때 "UNIVERSAL"이면 Universal이며, 그 외에는 FDI입니다. */
   get notation(): DentalNotation {
@@ -227,6 +244,10 @@ export class TeethGraphElement extends Base {
    * @returns 반환값은 없습니다. 요소가 연결된 동안에만 다시 그립니다.
    */
   attributeChangedCallback(name: string): void {
+    if (name === "spec") {
+      this.#spec = undefined;
+      this.#specCache = undefined;
+    }
     if (name === "selected") this.#selected = undefined;
     if (name === "missing") this.#missing = undefined;
     if (name === "supernumerary") this.#supernumerary = undefined;
@@ -252,21 +273,36 @@ export class TeethGraphElement extends Base {
     this.#stop?.();
     this.#stop = undefined;
 
-    const supernumerary = this.supernumerary;
+    const rawSpec = this.spec;
+    let resolved: TeethChartState | undefined;
+    if (rawSpec !== undefined) {
+      if (this.#specCache && this.#specCache.input === rawSpec) {
+        resolved = this.#specCache.state;
+      } else {
+        resolved = createTeethChartFromSpec(rawSpec);
+        this.#specCache = { input: rawSpec, state: resolved };
+      }
+    }
+
+    const hasExplicitSupernumerary = this.#supernumerary !== undefined || this.hasAttribute("supernumerary");
+    const supernumerary = hasExplicitSupernumerary ? this.supernumerary : (resolved?.supernumeraries ?? []);
+    const notation = this.hasAttribute("notation") ? this.notation : (resolved?.notation ?? "FDI");
+    const renderer = this.hasAttribute("renderer") ? this.renderer : (resolved?.renderer ?? "svg");
+    const theme = this.hasAttribute("theme") ? this.theme : resolved?.theme;
     const options: ChartOptions = {
       supernumerary,
-      notation: this.notation,
-      renderer: this.renderer,
+      notation,
+      renderer,
       selected: this.selected,
       missing: this.missing,
       width: this.width,
       height: this.height,
       foreground: this.foreground,
       background: this.background,
-      theme: this.theme,
+      theme,
       ariaLabel: this.getAttribute("aria-label") ?? undefined,
     };
-    const themeClass = getThemeClassName(this.theme);
+    const themeClass = getThemeClassName(theme);
     const view = chartPresentation(options, this.interactive);
     // A label is only valid on an element that has a role.
     if (this.hasAttribute("aria-label") && !this.hasAttribute("role")) this.setAttribute("role", "group");

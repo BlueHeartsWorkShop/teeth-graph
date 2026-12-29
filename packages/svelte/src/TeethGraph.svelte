@@ -15,6 +15,7 @@
     CHART_VIEW_BOX,
     chartCells,
     chartPresentation,
+    createTeethChartFromSpec,
     getThemeClassName,
     observeFdiCanvas,
     universalChartText,
@@ -24,10 +25,20 @@
   let props: TeethGraphProps = $props();
   let canvas: HTMLCanvasElement | undefined = $state();
 
+  const resolved = $derived(props.spec !== undefined ? createTeethChartFromSpec(props.spec) : undefined);
+  const supernumerary = $derived(props.supernumerary ?? resolved?.supernumeraries);
+  const theme = $derived(props.theme ?? resolved?.theme);
+  const merged = $derived({
+    ...props,
+    notation: props.notation ?? resolved?.notation,
+    renderer: props.renderer ?? resolved?.renderer,
+    theme,
+    supernumerary,
+  });
   const interactive = $derived(props.onToothClick !== undefined);
-  const view = $derived(chartPresentation(props, interactive));
-  const chart = $derived(chartCells(props, interactive));
-  const themeClass = $derived(getThemeClassName(props.theme));
+  const view = $derived(chartPresentation(merged, interactive));
+  const chart = $derived(chartCells(merged, interactive));
+  const themeClass = $derived(getThemeClassName(theme));
   const classes = $derived(["tg", themeClass, props.class].filter(Boolean).join(" "));
   const stripClasses = $derived(["tg", "tg__supernumerary", themeClass].filter(Boolean).join(" "));
   const widthStyle = $derived(view.width === undefined ? null : `${view.width}px`);
@@ -53,7 +64,7 @@
     style:width={widthStyle}
     style:height={heightStyle}
     role="img"
-    aria-label={view.label}>{universalChartText(props)}</span>
+    aria-label={view.label}>{universalChartText(merged)}</span>
 {:else if view.surface === "canvas"}
   <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
   <canvas
@@ -113,7 +124,7 @@
         aria-hidden="true">{cell.symbol}</text>
     {/each}
   </svg>
-{/if}{#if props.supernumerary?.length}
+{/if}{#if supernumerary?.length}
   <span
     class={stripClasses}
     role="group"
@@ -122,7 +133,7 @@
     style:background-color={view.backgroundColor}
     style:font-family={view.fontFamily}
   >
-    {#each props.supernumerary as tooth (tooth.id)}
+    {#each supernumerary as tooth (tooth.id)}
       {#if props.onSupernumeraryClick}
         <button
           type="button"
