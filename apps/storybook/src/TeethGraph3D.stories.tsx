@@ -33,6 +33,11 @@ const SAMPLE_SUPERNUMERARY: SupernumeraryTooth[] = [
   { id: "S2", arch: "lower", near: 35, side: "lingual", kind: "supplemental" },
 ];
 
+const MISSING_SUCCESSORS: readonly FdiTooth[] = [11, 21, 15, 25, 35, 45];
+const PRIMARY_REF_SUPERNUMERARY: readonly SupernumeraryTooth[] = [
+  { id: "S-prim", arch: "upper", near: 51, side: "palatal", kind: "conical" },
+];
+
 const meta = {
   title: "Components/TeethGraph3D",
   component: TeethGraph3D,
@@ -133,6 +138,58 @@ export const MixedDentition3D: Story = {
     height: 400,
   },
   render: (args) => <Interactive3DViewer {...args} />,
+};
+
+function MixedMissingSuccessorsViewer({ locale, ...props }: TeethGraph3DProps & { locale: unknown }) {
+  const [dentition, setDentition] = useState<"primary" | "mixed">("mixed");
+  const [successorsMissing, setSuccessorsMissing] = useState(true);
+
+  return (
+    <div style={{ width: 720, maxWidth: "100%", display: "grid", gap: "0.75rem", fontSize: 13 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
+        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          Dentition
+          <select value={dentition} onChange={(event) => setDentition(event.target.value as "primary" | "mixed")}>
+            <option value="primary">{translate(locale, "Primary", "유치")}</option>
+            <option value="mixed">{translate(locale, "Mixed", "혼합치열")}</option>
+          </select>
+        </label>
+        <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <input
+            type="checkbox"
+            checked={successorsMissing}
+            onChange={(event) => setSuccessorsMissing(event.target.checked)}
+          />
+          {translate(locale, "Mark permanent successors missing", "영구 치계승 치아를 결손으로 표시")}
+        </label>
+      </div>
+      <TeethGraph3D
+        {...props}
+        dentition={dentition}
+        missing={successorsMissing ? MISSING_SUCCESSORS : []}
+        supernumerary={PRIMARY_REF_SUPERNUMERARY}
+      />
+      <output>
+        {translate(locale, "Dentition", "치열")}: {dentition} ·{" "}
+        {translate(locale, "Successors missing", "계승 치아 결손")}:{" "}
+        {successorsMissing ? translate(locale, "yes", "예") : translate(locale, "no", "아니오")}
+      </output>
+    </div>
+  );
+}
+
+export const MixedMissingSuccessors3D: Story = {
+  args: {
+    theme: "pediatric",
+    dentition: "mixed",
+    jawOpen: 0.35,
+    selected: [],
+    missing: MISSING_SUCCESSORS,
+    supernumerary: PRIMARY_REF_SUPERNUMERARY,
+    height: 400,
+  },
+  parameters: { controls: { exclude: ["dentition", "missing", "supernumerary"] } },
+  render: (args, { globals }) => <MixedMissingSuccessorsViewer {...args} locale={globals.locale} />,
 };
 
 export const SupernumeraryAndClinicalStatuses3D: Story = {
