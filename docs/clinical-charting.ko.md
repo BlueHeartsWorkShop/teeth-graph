@@ -131,7 +131,7 @@ groupContiguousTeeth([11, 12, 13, 16], { minLength: 3 }); // [[13, 12, 11]]
 
 ### 사양 파일 구조
 
- 선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 `packages/core/schema/teeth-chart-spec.schema.json`에 있는 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
+선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 `packages/core/schema/teeth-chart-spec.schema.json`에 있는 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
 
 ```yaml
 notation: "FDI"
@@ -162,12 +162,20 @@ supernumerary:
 ### `./spec` 내보내기 및 루트 재내보내기
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
 import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
 ```
 
 루트 패키지는 편의성을 위해 재내보냅니다:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph";
 ```

@@ -228,14 +228,22 @@ The schema at `packages/core/schema/teeth-chart-spec.schema.json` defines valid 
 The `./spec` subpath exports the spec-related types and functions:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
 import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
 ```
 
 The root `@blueheartsworkshop/teeth-graph` re-exports these for convenience:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph";
 ```
 
 See the [Core API reference](#1-core-) for the full type definition of `ChartSpec`.

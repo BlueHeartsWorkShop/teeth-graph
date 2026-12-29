@@ -187,7 +187,7 @@ TOOTH_STATUS_COLORS.caries; // "#dc2626"
 
 ### 사양 파일 구조
 
- 선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
+선언적 차트 사양은 `packages/core/src/spec/`에 정의되어 있으며 JSON Schema Draft 2020-12를 conforming하는 YAML 또는 JSON 객체로 구성됩니다. 최소 사양은 다음과 같습니다.
 
 ```yaml
 notation: "FDI"
@@ -228,14 +228,22 @@ supernumerary:
 `./spec` 서브패스는 spec 관련 타입과 함수를 내보냅니다:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
 import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
 ```
 
 루트 `@blueheartsworkshop/teeth-graph`는 편의성을 위해 이들을 재내보냅니다:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph";
 ```
 
 [Core API 참조](#1-core-)에서 `ChartSpec` 전체 타입 정의를 확인합니다.

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   createTeethChartFromSpec,
-  serializeTeethChartSpec,
   type SpecValidationIssue,
+  serializeTeethChartSpec,
   type TeethChartSpec,
   TeethChartSpecError,
   validateTeethChartSpec,
@@ -275,9 +275,7 @@ describe("teeth chart spec validation", () => {
       path: "$.notes.constructor",
       code: "prototype-pollution",
     });
-    expect(
-      issuesOf(JSON.parse('{"supernumeraries":[{"id":"x","arch":"upper","prototype":"bad"}]}'))[0],
-    ).toMatchObject({
+    expect(issuesOf(JSON.parse('{"supernumeraries":[{"id":"x","arch":"upper","prototype":"bad"}]}'))[0]).toMatchObject({
       path: "$.supernumeraries[0].prototype",
       code: "prototype-pollution",
     });

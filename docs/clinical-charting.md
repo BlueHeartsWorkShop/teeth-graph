@@ -162,12 +162,20 @@ The schema defines valid fields: `notation` (`"FDI"` or `"UNIVERSAL"`), `dentiti
 ### `./spec` export and root re-exports
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph/spec";
 import type { ChartSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
 ```
 
 The root package re-exports for convenience:
 
 ```ts
-import { validateTeethChartSpec, createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph";
+import {
+  validateTeethChartSpec,
+  createTeethChartFromSpec,
+  serializeTeethChartSpec,
+} from "@blueheartsworkshop/teeth-graph";
 ```
