@@ -175,7 +175,7 @@ pnpm add @blueheartsworkshop/teeth-graph-3d three
 
 ## YAML 스펙 통합
 
-네 가지 프레임워크 어댑터 모두 원시 YAML 문자열 또는 `TeethChartSpec` 객체를 받는 `spec` prop/속성을 지원합니다. 내장 무의존성 YAML 파서가 자동으로 파싱·검증하며, 명시적 prop이 있으면 spec 기본값을 덮어씁니다. 전체 스키마 레퍼런스는 [선언형 YAML / JSON 스펙](./yaml-spec.ko.md)을 참조하세요.
+네 가지 프레임워크 어댑터 모두 원시 YAML 문자열 또는 `TeethChartSpec` 객체를 받는 `spec` prop/속성을 지원합니다. 내장 무의존성 YAML 파서가 자동으로 파싱·검증하며, 명시적 prop이 있으면 spec 기본값을 덮어씁니다. 전체 스키마 레퍼런스는 [선언형 YAML / JSON 스펙](./yaml-spec.ko.md)에서 확인할 수 있습니다.
 
 ### React
 

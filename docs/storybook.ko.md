@@ -48,4 +48,4 @@ Storybook은 React와 Vite를 사용하며, `teeth-graph-source` 조건으로 �
 
 API나 예제가 바뀌면 관련 스토리와 명시적으로 정의한 `argTypes`, MDX 가이드, 사이트 문서를 함께 갱신합니다. `pnpm build-storybook`으로 정적 빌드를 검증합니다.
 
-[임상 차팅](./clinical-charting.ko.md), [테마](./theming.ko.md), [3D 뷰어 가이드](./3d.ko.md)도 참고하세요.
+[임상 차팅](./clinical-charting.ko.md), [테마](./theming.ko.md), [3D 뷰어 가이드](./3d.ko.md)도 참고할 수 있습니다.

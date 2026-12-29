@@ -4,7 +4,7 @@
 
 ## 예제 1. 컴포넌트에 YAML 문자열 바로 붙여넣기
 
-Teeth Graph React 패키지를 사용하는 앱에서 아래 코드를 `Chart.tsx`에 붙여넣고 `<Chart />`를 렌더링하세요. YAML은 일반 문자열이므로 파서 설치나 번들러 설정이 필요 없습니다. 앱에서 스타일을 이미 불러왔다면 CSS import는 한 번만 두세요.
+Teeth Graph React 패키지를 사용하는 앱에서 아래 코드를 `Chart.tsx`에 붙여넣고 `<Chart />`를 렌더링합니다. YAML은 일반 문자열이므로 파서 설치나 번들러 설정이 필요 없습니다. 앱에서 스타일을 이미 불러왔다면 CSS import는 한 번만 두면 됩니다.
 
 ```tsx
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
@@ -23,7 +23,7 @@ export function Chart() {
 
 ## 예제 2. 별도 YAML 파일 불러오기
 
-Vite를 사용한다면 예제 1의 백틱 안에 있는 내용만 `Chart.tsx` 옆의 `chart.yaml`에 저장하세요. Vite의 `?raw`는 파일 내용을 문자열로 가져옵니다.
+Vite를 사용한다면 예제 1의 백틱 안에 있는 내용만 `Chart.tsx` 옆의 `chart.yaml`에 저장합니다. Vite의 `?raw`는 파일 내용을 문자열로 가져옵니다.
 
 ```tsx
 import chartYaml from "./chart.yaml?raw";
@@ -37,11 +37,11 @@ export function Chart() {
 
 ## 진료 상황별 레시피
 
-아래 YAML은 예제 1의 문자열 내용이나 예제 2의 파일 내용으로 바로 사용할 수 있습니다. `statuses`와 `notes`의 키에는 FDI 치식을 쓰고, YAML에서는 `"16"`처럼 따옴표로 감싸세요.
+아래 YAML은 예제 1의 문자열 내용이나 예제 2의 파일 내용으로 바로 사용할 수 있습니다. `statuses`와 `notes`의 키에는 FDI 치식을 쓰고, YAML에서는 `"16"`처럼 따옴표로 감쌉니다.
 
 ### 1. 초진 검진
 
-16번은 우식(`caries`), 26번은 충전(`filled`), 36번은 크라운(`crown`), 46번은 결손(`missing`)으로 표시합니다. `notes`에는 16번의 우식 부위를 적었습니다. 메모는 차트 데이터에 보관되며, 화면에 보여 주려면 앱에서 별도로 표시하세요.
+16번은 우식(`caries`), 26번은 충전(`filled`), 36번은 크라운(`crown`), 46번은 결손(`missing`)으로 표시합니다. `notes`에는 16번의 우식 부위를 적었습니다. 메모는 차트 데이터에 보관되며, 화면에 보여 주려면 앱에서 별도로 표시해야 합니다.
 
 ```yaml
 version: 1
@@ -79,7 +79,7 @@ supernumeraries:
 
 ### 3. 보철·임플란트·근관치료
 
-14번과 16번에 크라운, 15번에 브리지 가공치, 36번에 임플란트, 46번에 근관치료 완료 상태를 기록합니다. 치아나 위치마다 표시 상태 하나를 지정하므로 임플란트 지지 크라운처럼 함께 기록할 내용은 `notes`에 적으세요.
+14번과 16번에 크라운, 15번에 브리지 가공치, 36번에 임플란트, 46번에 근관치료 완료 상태를 기록합니다. 치아나 위치마다 표시 상태 하나를 지정하므로 임플란트 지지 크라운처럼 함께 기록할 내용은 `notes`에 적습니다.
 
 ```yaml
 version: 1
@@ -118,7 +118,7 @@ const restored = createTeethChartFromSpec(JSON.parse(savedJson));
 console.log(restored.statuses[16], restored.notes["16"]);
 ```
 
-YAML로 저장하려면 위 예제처럼 단순한 매핑, 목록, 스칼라 값을 출력하는 YAML 작성 도구로 같은 객체를 변환하세요. 읽어 온 YAML 문자열을 `createTeethChartFromSpec(yamlText)`에 바로 전달하세요. 내장 YAML 파서는 읽기를 지원합니다. `name`을 보존하려면 원본 스펙이나 EMR 레코드에 보관하세요. 정규화된 차트 상태에는 `name`과 `version`이 포함되지 않습니다. 앱에서 치아 선택을 별도의 `selected` prop으로 관리한다면 필요한 경우 따로 저장하세요.
+YAML로 저장하려면 위 예제처럼 단순한 매핑, 목록, 스칼라 값을 출력하는 YAML 작성 도구로 같은 객체를 변환합니다. 읽어 온 YAML 문자열을 `createTeethChartFromSpec(yamlText)`에 바로 전달합니다. 내장 YAML 파서는 읽기를 지원합니다. `name`을 보존하려면 원본 스펙이나 EMR 레코드에 보관합니다. 정규화된 차트 상태에는 `name`과 `version`이 포함되지 않습니다. 앱에서 치아 선택을 별도의 `selected` prop으로 관리한다면 필요한 경우 따로 저장합니다.
 
 ## 번호 체계
 
@@ -172,7 +172,7 @@ const selected = universalToFdi(["8", "9", "A"]); // [11, 21, 55]
 - 치아 하나에는 상태 하나를 지정합니다.
 - `missing[]`이 `statuses`보다 우선합니다. 모든 렌더러가 따르는 `missing[]`을 권장합니다.
 - `selected`는 상태와 독립적이며 2D·3D에서 선택 색이 상태 색을 덮습니다.
-- 격자 차트는 `selected`와 `missing`을 사용해 치아를 표시합니다. 이 가이드의 YAML 상태를 표시하려면 해부학적 차트를 사용하세요.
+- 격자 차트는 `selected`와 `missing`을 사용해 치아를 표시합니다. 이 가이드의 YAML 상태를 표시하려면 해부학적 차트를 사용합니다.
 - 여러 상태를 색으로 구분하므로 텍스트 목록도 제공합니다([접근성](./ACCESSIBILITY.ko.md)).
 
 ## 과잉치
@@ -206,7 +206,7 @@ const supernumerary = [
 
 ## 개발자 레퍼런스
 
-YAML 필드, TypeScript 내보내기, 검증 오류 코드의 전체 목록은 [YAML·JSON 차트 스펙](./yaml-spec.ko.md#개발자-레퍼런스)에서 확인하세요. 차트 모델과 번호 변환 함수의 시그니처는 [API 레퍼런스](./api.ko.md)에 있습니다.
+YAML 필드, TypeScript 내보내기, 검증 오류 코드의 전체 목록은 [YAML·JSON 차트 스펙](./yaml-spec.ko.md#개발자-레퍼런스)에서 확인할 수 있습니다. 차트 모델과 번호 변환 함수의 시그니처는 [API 레퍼런스](./api.ko.md)에 있습니다.
 
 ### 해부학적 차트
 

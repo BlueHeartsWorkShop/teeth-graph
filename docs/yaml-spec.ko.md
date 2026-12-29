@@ -4,7 +4,7 @@
 
 ## 예제 1. 컴포넌트에 YAML 문자열 바로 붙여넣기
 
-Teeth Graph React 패키지를 사용하는 앱에서 아래 코드를 `Chart.tsx`에 붙여넣고 `<Chart />`를 렌더링하세요. YAML은 일반 문자열이므로 파서 설치나 번들러 설정이 필요 없습니다. 앱에서 스타일을 이미 불러왔다면 CSS import는 한 번만 두세요.
+Teeth Graph React 패키지를 사용하는 앱에서 아래 코드를 `Chart.tsx`에 붙여넣고 `<Chart />`를 렌더링합니다. YAML은 일반 문자열이므로 파서 설치나 번들러 설정이 필요 없습니다. 앱에서 스타일을 이미 불러왔다면 CSS import는 한 번만 두면 됩니다.
 
 ```tsx
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
@@ -23,7 +23,7 @@ export function Chart() {
 
 ## 예제 2. 별도 YAML 파일 불러오기
 
-Vite를 사용한다면 예제 1의 백틱 안에 있는 내용만 `Chart.tsx` 옆의 `chart.yaml`에 저장하세요. Vite의 `?raw`는 파일 내용을 문자열로 가져옵니다.
+Vite를 사용한다면 예제 1의 백틱 안에 있는 내용만 `Chart.tsx` 옆의 `chart.yaml`에 저장합니다. Vite의 `?raw`는 파일 내용을 문자열로 가져옵니다.
 
 ```tsx
 import chartYaml from "./chart.yaml?raw";
@@ -37,11 +37,11 @@ export function Chart() {
 
 ## 진료 상황별 레시피
 
-아래 YAML은 예제 1의 문자열 내용이나 예제 2의 파일 내용으로 바로 사용할 수 있습니다. `statuses`와 `notes`의 키에는 FDI 치식을 쓰고, YAML에서는 `"16"`처럼 따옴표로 감싸세요.
+아래 YAML은 예제 1의 문자열 내용이나 예제 2의 파일 내용으로 바로 사용할 수 있습니다. `statuses`와 `notes`의 키에는 FDI 치식을 쓰고, YAML에서는 `"16"`처럼 따옴표로 감쌉니다.
 
 ### 1. 초진 검진
 
-16번은 우식(`caries`), 26번은 충전(`filled`), 36번은 크라운(`crown`), 46번은 결손(`missing`)으로 표시합니다. `notes`에는 16번의 우식 부위를 적었습니다. 메모는 차트 데이터에 보관되며, 화면에 보여 주려면 앱에서 별도로 표시하세요.
+16번은 우식(`caries`), 26번은 충전(`filled`), 36번은 크라운(`crown`), 46번은 결손(`missing`)으로 표시합니다. `notes`에는 16번의 우식 부위를 적었습니다. 메모는 차트 데이터에 보관되며, 화면에 보여 주려면 앱에서 별도로 표시해야 합니다.
 
 ```yaml
 version: 1
@@ -79,7 +79,7 @@ supernumeraries:
 
 ### 3. 보철·임플란트·근관치료
 
-14번과 16번에 크라운, 15번에 브리지 가공치, 36번에 임플란트, 46번에 근관치료 완료 상태를 기록합니다. 치아나 위치마다 표시 상태 하나를 지정하므로 임플란트 지지 크라운처럼 함께 기록할 내용은 `notes`에 적으세요.
+14번과 16번에 크라운, 15번에 브리지 가공치, 36번에 임플란트, 46번에 근관치료 완료 상태를 기록합니다. 치아나 위치마다 표시 상태 하나를 지정하므로 임플란트 지지 크라운처럼 함께 기록할 내용은 `notes`에 적습니다.
 
 ```yaml
 version: 1
@@ -118,7 +118,7 @@ const restored = createTeethChartFromSpec(JSON.parse(savedJson));
 console.log(restored.statuses[16], restored.notes["16"]);
 ```
 
-YAML로 저장하려면 위 예제처럼 단순한 매핑, 목록, 스칼라 값을 출력하는 YAML 작성 도구로 같은 객체를 변환하세요. 읽어 온 YAML 문자열을 `createTeethChartFromSpec(yamlText)`에 바로 전달하세요. 내장 YAML 파서는 읽기를 지원합니다. `name`을 보존하려면 원본 스펙이나 EMR 레코드에 보관하세요. 정규화된 차트 상태에는 `name`과 `version`이 포함되지 않습니다. 앱에서 치아 선택을 별도의 `selected` prop으로 관리한다면 필요한 경우 따로 저장하세요.
+YAML로 저장하려면 위 예제처럼 단순한 매핑, 목록, 스칼라 값을 출력하는 YAML 작성 도구로 같은 객체를 변환합니다. 읽어 온 YAML 문자열을 `createTeethChartFromSpec(yamlText)`에 바로 전달합니다. 내장 YAML 파서는 읽기를 지원합니다. `name`을 보존하려면 원본 스펙이나 EMR 레코드에 보관합니다. 정규화된 차트 상태에는 `name`과 `version`이 포함되지 않습니다. 앱에서 치아 선택을 별도의 `selected` prop으로 관리한다면 필요한 경우 따로 저장합니다.
 
 ## 개발자 레퍼런스
 
@@ -152,7 +152,7 @@ import {
 
 ### 로드 및 검증
 
-원시 YAML 문자열을 `parseTeethChartYaml`, `validateTeethChartSpec`, `createTeethChartFromSpec`에 바로 전달하세요:
+원시 YAML 문자열을 `parseTeethChartYaml`, `validateTeethChartSpec`, `createTeethChartFromSpec`에 바로 전달할 수 있습니다.
 
 ```ts
 import { createTeethChartFromSpec, TeethChartSpecError } from "@blueheartsworkshop/teeth-graph/spec";
@@ -231,7 +231,7 @@ https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.
 | `status`   | 아니오 | 유효한 `toothStatus`                                                     |
 | `selected` | 아니오 | `boolean`                                                                |
 
-> **`between`과 `near`의 런타임 참고:** `validateTeethChartSpec`은 `typeof value === "number"`(유한 정수 FDI 코드, 예: `[11, 21]`, `11`)를 검사하는 반면, `teeth-chart-spec.schema.json`은 현재 `#/$defs/fdiToothCode`를 `"type": "string"`으로 선언하고 있습니다. `statuses`와 `notes`의 객체 키는 항상 문자열(`"16"`, `"26"`)입니다. 런타임에서는 `between`과 `near`에 숫자 FDI 코드를 전달하세요.
+> **`between`과 `near`의 런타임 참고:** `validateTeethChartSpec`은 `typeof value === "number"`(유한 정수 FDI 코드, 예: `[11, 21]`, `11`)를 검사하는 반면, `teeth-chart-spec.schema.json`은 현재 `#/$defs/fdiToothCode`를 `"type": "string"`으로 선언하고 있습니다. `statuses`와 `notes`의 객체 키는 항상 문자열(`"16"`, `"26"`)입니다. 런타임에서는 `between`과 `near`에 숫자 FDI 코드를 전달합니다.
 
 ### 런타임 검증 항목
 
@@ -252,7 +252,7 @@ YAML 파일 첫 줄에 스키마 지시어를 추가하면 VS Code(YAML 확장) 
 # yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
 ```
 
-`@blueheartsworkshop/teeth-graph`가 설치된 로컬 환경에서는 아래 경로를 사용하세요:
+`@blueheartsworkshop/teeth-graph`가 설치된 로컬 환경에서는 아래 경로를 사용합니다.
 
 ```yaml
 # yaml-language-server: $schema=./node_modules/@blueheartsworkshop/teeth-graph/schema/teeth-chart-spec.schema.json
@@ -260,4 +260,4 @@ YAML 파일 첫 줄에 스키마 지시어를 추가하면 VS Code(YAML 확장) 
 
 ### 프레임워크 통합
 
-컴포넌트가 지원하는 스펙 필드는 같은 항목의 prop을 직접 지정하면 그 값으로 바뀝니다. React, Vue 3, Svelte 5, Web Components 통합 예제는 [프레임워크 통합](./frameworks.ko.md#yaml-스펙-통합)을 참조하세요.
+컴포넌트가 지원하는 스펙 필드는 같은 항목의 prop을 직접 지정하면 그 값으로 바뀝니다. React, Vue 3, Svelte 5, Web Components 통합 예제는 [프레임워크 통합](./frameworks.ko.md#yaml-스펙-통합)에서 확인할 수 있습니다.
