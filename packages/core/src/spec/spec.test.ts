@@ -8,6 +8,7 @@ import {
   TeethChartSpecError,
   validateTeethChartSpec,
 } from "./index.js";
+import { parseTeethChartYamlValue } from "./yaml.js";
 
 function issuesOf(input: unknown): readonly SpecValidationIssue[] {
   try {
@@ -468,5 +469,147 @@ notes:
       }
     }
     expect(() => parseTeethChartYaml(123 as unknown as string)).toThrow(TeethChartSpecError);
+  });
+});
+
+describe("parseTeethChartYamlValue", () => {
+  it("strips comments and document markers while preserving hashes in values", () => {
+    const yaml = [
+      "--- # start",
+      "# comment only",
+      "",
+      "  plain: chair#2 # trailing comment",
+      String.raw`  double: "chair \"#2\"" # trailing comment`,
+      "  single: 'patient''s #2' # trailing comment",
+      "...",
+    ].join("\r\n");
+
+    expect(parseTeethChartYamlValue(yaml)).toEqual({
+      plain: "chair#2",
+      double: 'chair "#2"',
+      single: "patient's #2",
+    });
+  });
+
+  it("decodes double-quoted escapes", () => {
+    expect(parseTeethChartYamlValue(String.raw`text: "a\nb\rc\td\be\ff\0g\"h\\i\/j\u00E9"`)).toEqual({
+      text: 'a\nb\rc\td\be\ff\0g"h\\i/jé',
+    });
+    expect(parseTeethChartYamlValue(String.raw`text: "\q"`)).toEqual({ text: "q" });
+  });
+
+  it("parses scalar types in a flow sequence and preserves quoted and non-finite values as strings", () => {
+    const yaml = `[TrUe, FALSE, NuLl, ~, +12, -3, .5, 2., -1.25E+2, 2e-3, 1e999, 'true', "12", 0x10]`;
+
+    expect(parseTeethChartYamlValue(yaml)).toEqual([
+      true,
+      false,
+      null,
+      null,
+      12,
+      -3,
+      0.5,
+      2,
+      -125,
+      0.002,
+      "1e999",
+      "true",
+      "12",
+      "0x10",
+    ]);
+  });
+
+  it("parses nested flow collections and ignores delimiters inside quoted keys and values", () => {
+    const yaml = String.raw`{"a\":b": ['it''s, [fine]', "x\", y: {z}", {child:[1, 2]}], 'it''s:key':{}, empty:[], missing:}`;
+
+    expect(parseTeethChartYamlValue(yaml)).toEqual({
+      'a":b': ["it's, [fine]", 'x", y: {z}', { child: [1, 2] }],
+      "it's:key": {},
+      empty: [],
+      missing: null,
+    });
+  });
+
+  it("parses mixed block sequences, nested mappings, and entries without values", () => {
+    const yaml = [
+      "items:",
+      "  - https://example.test",
+      "  -",
+      "    - first",
+      "    - {name: second}",
+      "  -",
+      "    name: third",
+      "    details:",
+      "      [1, 2]",
+      "  -   name: fourth",
+      "      label:",
+      "      active: false",
+      "  -",
+      "empty:",
+    ].join("\n");
+
+    expect(parseTeethChartYamlValue(yaml)).toEqual({
+      items: [
+        "https://example.test",
+        ["first", { name: "second" }],
+        { name: "third", details: [1, 2] },
+        { name: "fourth", label: null, active: false },
+        null,
+      ],
+      empty: null,
+    });
+    expect(parseTeethChartYamlValue("-")).toEqual([null]);
+  });
+
+  it.each([
+    ["an empty array item", "[1, ]", "invalid_syntax", "Line 2: Empty inline array item"],
+    ["an unclosed object", "{key: value", "invalid_syntax", "Line 2: Unterminated inline object"],
+    ["an empty object entry", "{key: value, }", "invalid_syntax", "Line 2: Empty inline object entry"],
+    ["an object entry without a colon", "{key}", "invalid_syntax", 'Line 2: Expected "key: value" in inline object'],
+    ["a duplicate flow key", "{key: 1, 'key': 2}", "duplicate_key", 'Line 2: Duplicate key "key"'],
+    ["a forbidden quoted key", "{'__proto__': value}", "prototype-pollution", 'Line 2: Forbidden key "__proto__"'],
+    ["a missing key", ": value", "invalid_syntax", "Line 2: Empty key"],
+    ["an empty quoted key", '"": value', "invalid_syntax", "Line 2: Empty key"],
+    ["an unmatched flow closer", "[1, }]", "invalid_syntax", 'Line 2: Unexpected "}"'],
+    ["an unclosed nested collection", "[[1]", "invalid_syntax", "Line 2: Unterminated flow collection"],
+    ["an unclosed flow quote", '["value]', "invalid_syntax", "Line 2: Unterminated quoted string"],
+    ["an unexpected closer in a sequence", "- ]", "invalid_syntax", 'Line 2: Unexpected "]"'],
+    ["an unclosed single quote", "key: 'value", "invalid_scalar", "Line 2: Unterminated single-quoted string"],
+    [
+      "text after a single quote",
+      "key: 'value' extra",
+      "invalid_scalar",
+      "Line 2: Unexpected characters after quoted string",
+    ],
+    [
+      "text after a double quote",
+      'key: "value" extra',
+      "invalid_scalar",
+      "Line 2: Unexpected characters after quoted string",
+    ],
+    ["an incomplete escape", 'key: "value' + "\\", "invalid_scalar", "Line 2: Unterminated escape sequence"],
+    [
+      "an invalid unicode escape",
+      String.raw`key: "\u12G4"`,
+      "invalid_scalar",
+      "Line 2: Invalid unicode escape sequence",
+    ],
+    [
+      "an over-indented mapping entry",
+      "key: value\n  extra: value",
+      "invalid_indentation",
+      "Line 3: Unexpected indentation",
+    ],
+    ["an over-indented sequence item", "- first\n  - second", "invalid_indentation", "Line 3: Unexpected indentation"],
+    ["a sequence item in a mapping", "key: value\n- item", "invalid_syntax", "Line 3: Unexpected list item in mapping"],
+    ["a mapping entry after a sequence", "- item\nkey: value", "invalid_syntax", "Line 3: Unexpected content"],
+    ["content after a root flow value", "[]\nkey: value", "invalid_syntax", "Line 3: Unexpected content"],
+  ])("reports %s with its source line", (_description, yaml, code, message) => {
+    expect(() => parseTeethChartYamlValue(`# first line\n${yaml}`)).toThrow(
+      expect.objectContaining({
+        name: "TeethChartSpecError",
+        issues: [{ path: "$", code, message }],
+      }),
+    );
   });
 });

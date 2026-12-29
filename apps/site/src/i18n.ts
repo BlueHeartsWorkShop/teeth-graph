@@ -70,11 +70,11 @@ export const strings = {
       package: "Package",
       features: "Charting for your workflow",
       yaml: {
-        title: "Declarative YAML spec",
+        title: "Chart teeth with YAML",
         description:
-          "1. Save src/chart.yaml next to your component → 2. Pass <AnatomicalTeethGraph spec={chartYaml} /> with zero extra dependencies.",
-        link: "Read the YAML spec guide",
-        note: "Built-in zero-dependency YAML parser: no external yaml or js-yaml package needed. Explicit props override spec defaults.",
+          "Paste this example into your React app. Change the FDI tooth numbers and statuses to chart your findings.",
+        link: "See the clinical charting recipes",
+        note: "The example needs no extra YAML package or bundler configuration. The guide also shows how to load a separate .yaml file.",
       },
       featureItems: [
         ["Anatomical SVG", "Chart permanent, primary, or mixed dentition in an arch or linear layout."],
@@ -214,11 +214,10 @@ export const strings = {
       package: "패키지",
       features: "치과 차트 기능",
       yaml: {
-        title: "선언형 YAML 스펙",
-        description:
-          "1. 컴포넌트 옆에 src/chart.yaml 저장 → 2. <AnatomicalTeethGraph spec={chartYaml} /> 한 줄로 렌더링(추가 설치 없음).",
-        link: "YAML 스펙 가이드 보기",
-        note: "내장 무의존성 YAML 파서: yaml / js-yaml 같은 외부 패키지 설치가 필요 없습니다. 명시적 prop이 spec 기본값을 덮어씁니다.",
+        title: "YAML로 치과 차트 만들기",
+        description: "React 앱에 예제를 붙여넣으세요. FDI 치식과 상태를 바꿔 진료 소견을 표시할 수 있습니다.",
+        link: "진료 상황별 예제 보기",
+        note: "별도 YAML 패키지나 번들러 설정은 필요 없습니다. 가이드에서 별도 .yaml 파일을 불러오는 방법도 확인할 수 있습니다.",
       },
       featureItems: [
         ["해부학 SVG", "영구치, 유치, 혼합치열을 치열궁 또는 직선 배치로 기록하세요."],

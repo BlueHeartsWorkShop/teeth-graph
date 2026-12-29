@@ -14,19 +14,14 @@ const installPackages = [
   ["3D", "teeth-graph-3d"],
 ] as const;
 
-const YAML_SPEC_EXAMPLE = `// 1. Save src/chart.yaml next to your component
-// # yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
-// version: 1
-// dentition: permanent
-// theme: clinical
-// statuses:
-//   "16": caries
-//   "26": filled
-//   "36": crown
+const YAML_SPEC_EXAMPLE = `import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
 
-// 2. Render with 1 prop (zero extra dependencies)
-import chartYaml from "./chart.yaml?raw";
-import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+const chartYaml = \`
+statuses:
+  "16": caries
+  "26": filled
+\`;
 
 export function Chart() {
   return <AnatomicalTeethGraph spec={chartYaml} />;

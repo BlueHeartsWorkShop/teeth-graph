@@ -1,25 +1,130 @@
 [한국어](./yaml-spec.ko.md)
 
-# Declarative YAML / JSON Spec
+# YAML and JSON for dental charts
 
-**1. Save `src/chart.yaml` next to your component → 2. `<AnatomicalTeethGraph spec={chartYaml} />` (zero extra deps).**
+## Example 1. Paste a YAML string into the component
+
+In a React app with Teeth Graph installed, paste this into `Chart.tsx` and render `<Chart />`. The YAML is an ordinary string, so it needs no parser install or bundler configuration. Import the stylesheet once per app.
 
 ```tsx
-import chartYaml from "./chart.yaml?raw";
 import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
+
+const chartYaml = `
+statuses:
+  "16": caries
+  "26": filled
+`;
 
 export function Chart() {
   return <AnatomicalTeethGraph spec={chartYaml} />;
 }
 ```
 
-> **Built-in zero-dependency YAML parser.** `@blueheartsworkshop/teeth-graph` parses YAML directly with zero runtime dependencies. You do not need to install any external YAML parser package.
+## Example 2. Import a separate YAML file
 
-`@blueheartsworkshop/teeth-graph/spec` lets you describe a dental chart as a plain, serializable YAML or JSON document, validate it at runtime, resolve defaults for any framework adapter, and serialize chart state back to a clean `version: 1` spec.
+In Vite, save the text inside the backticks in Example 1 as `chart.yaml` next to `Chart.tsx`. Vite’s `?raw` imports the file as text.
 
-## Exports
+```tsx
+import chartYaml from "./chart.yaml?raw";
+import { AnatomicalTeethGraph } from "@blueheartsworkshop/teeth-graph-react";
+import "@blueheartsworkshop/teeth-graph-react/styles.css";
 
-Import from the `@blueheartsworkshop/teeth-graph/spec` subpath:
+export function Chart() {
+  return <AnatomicalTeethGraph spec={chartYaml} />;
+}
+```
+
+## Recipes for common charting tasks
+
+Use the YAML below in the string from Example 1 or in the file from Example 2. Use FDI tooth numbers as the keys in `statuses` and `notes`, and quote them in YAML, for example `"16"`.
+
+### 1. Initial examination or checkup
+
+This checkup chart marks caries on 16, a filling on 26, a crown on 36, and 46 as missing. The note on 16 records the site of the caries. Notes stay in the chart data. To show them to the reader, render them separately in your app.
+
+```yaml
+version: 1
+dentition: permanent
+theme: clinical
+statuses:
+  "16": caries
+  "26": filled
+  "36": crown
+  "46": missing
+notes:
+  "16": "Occlusal caries recorded at checkup"
+```
+
+### 2. Pediatric mixed dentition and a mesiodens
+
+`dentition: mixed` shows permanent and primary teeth together. Permanent tooth 16 has a filling and primary tooth 55 has caries. The chart places a conical, impacted mesiodens palatally between 11 and 21. Give the supernumerary tooth its own `id` and use numeric FDI codes in `between`.
+
+```yaml
+version: 1
+dentition: mixed
+theme: pediatric
+statuses:
+  "16": filled
+  "55": caries
+supernumeraries:
+  - id: mesiodens-1
+    label: Md
+    arch: upper
+    between: [11, 21]
+    side: palatal
+    kind: conical
+    status: impacted
+```
+
+### 3. Prosthodontics, implants, and endodontics
+
+Record crowns on 14 and 16, a bridge pontic at 15, an implant at 36, and completed root canal treatment on 46. Each tooth or site has one display status. Use `notes` for additional findings, such as the crown supported by the implant.
+
+```yaml
+version: 1
+dentition: permanent
+theme: clinical
+statuses:
+  "14": crown
+  "15": pontic
+  "16": crown
+  "36": implant
+  "46": root-canal
+notes:
+  "36": "Implant-supported crown in place"
+  "46": "Root canal treatment completed"
+```
+
+### 4. Save and reload a chart in an EMR or database
+
+Pass the chart state your app is editing to `serializeTeethChartSpec` to get an object with `version: 1`. This example stores a JSON string, then parses the retrieved string and uses `createTeethChartFromSpec` to validate it and fill in defaults.
+
+```ts
+import { createTeethChartFromSpec, serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
+
+const state = createTeethChartFromSpec({
+  dentition: "permanent",
+  statuses: { 16: "caries", 46: "missing" },
+  notes: { "16": "Occlusal caries" },
+});
+
+const spec = serializeTeethChartSpec(state);
+const savedJson = JSON.stringify(spec);
+
+// This example uses the same string where your app would read the stored value.
+const restored = createTeethChartFromSpec(JSON.parse(savedJson));
+
+console.log(restored.statuses[16], restored.notes["16"]);
+```
+
+To store YAML, write the same object with a YAML writer that emits simple mappings, lists, and scalar values like those above. Then pass the retrieved YAML text directly to `createTeethChartFromSpec(yamlText)`. The built-in YAML parser handles reading. To keep `name`, store it with the source spec or EMR record. The normalized chart state omits `name` and `version`. If your app keeps tooth selections in a separate `selected` prop, save that separately when needed.
+
+## Developer Reference
+
+### Exports
+
+Import these exports from `@blueheartsworkshop/teeth-graph/spec` or the root package.
 
 ```ts
 import {
@@ -45,36 +150,7 @@ import {
 | `TeethChartState`          | `interface`                                                                    | Normalized chart state with all defaults populated for framework adapters.                             |
 | `SpecValidationIssue`      | `{ readonly path: string; readonly code: string; readonly message: string }`   | Individual validation issue entry.                                                                     |
 
-## Example YAML
-
-```yaml
-# yaml-language-server: $schema=https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
-version: 1
-name: Initial consultation
-dentition: permanent
-notation: FDI
-renderer: svg
-theme: clinical
-statuses:
-  "16": caries
-  "26": filled
-  "36": crown
-  "46": missing
-supernumeraries:
-  - id: mesiodens-1
-    label: M1
-    arch: upper
-    between: [11, 21]
-    side: palatal
-    kind: conical
-    status: impacted
-notes:
-  "16": Occlusal restoration planned
-```
-
-Quote FDI tooth code keys (`"16"`, `"26"`) in YAML so parsers keep them as string object keys.
-
-## Loading and Validating
+### Loading and Validating
 
 Pass a raw YAML string directly to `parseTeethChartYaml`, `validateTeethChartSpec`, or `createTeethChartFromSpec`:
 
@@ -94,7 +170,7 @@ try {
 }
 ```
 
-## Defaults (`createTeethChartFromSpec`)
+### Defaults (`createTeethChartFromSpec`)
 
 When optional fields are omitted, `createTeethChartFromSpec` fills them with:
 
@@ -110,25 +186,7 @@ When optional fields are omitted, `createTeethChartFromSpec` fills them with:
 
 Note that `TeethChartState` does not include `version` or `name`.
 
-## Serializing Back to a Spec
-
-```ts
-import { serializeTeethChartSpec } from "@blueheartsworkshop/teeth-graph/spec";
-
-const spec = serializeTeethChartSpec({
-  dentition: "mixed",
-  notation: "FDI",
-  renderer: "svg",
-  theme: "pediatric",
-  statuses: { 55: "caries", 16: "healthy" },
-  notes: undefined, // stripped before validation
-});
-// spec.version === 1
-```
-
-`serializeTeethChartSpec` removes `undefined` optional spec fields on plain objects, validates the result with `validateTeethChartSpec`, and always sets `version: 1`.
-
-## Schema Reference
+### Schema Reference
 
 The JSON Schema (Draft 2020-12) is shipped in the package at `packages/core/schema/teeth-chart-spec.schema.json` and hosted at:
 
@@ -136,7 +194,7 @@ The JSON Schema (Draft 2020-12) is shipped in the package at `packages/core/sche
 https://blueheartsworkshop.github.io/teeth-graph/schema/teeth-chart-spec.schema.json
 ```
 
-All top-level fields are optional (`required` is empty) and `additionalProperties` is `false`.
+All top-level fields are optional and `additionalProperties` is `false`.
 
 | Key               | Type / Allowed Values                                                                 | Description                                         |
 | ----------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
@@ -146,20 +204,20 @@ All top-level fields are optional (`required` is empty) and `additionalPropertie
 | `notation`        | `"FDI" \| "UNIVERSAL"`                                                                | Display tooth numbering system.                     |
 | `renderer`        | `"svg" \| "canvas"`                                                                   | Preferred renderer.                                 |
 | `theme`           | `"default" \| "clinical" \| "radiology" \| "pediatric" \| "high-contrast" \| "paper"` | Built-in chart theme preset.                        |
-| `statuses`        | `Record<FdiToothCode, ToothStatus>`                                                   | Map of FDI tooth codes to clinical statuses.        |
-| `supernumeraries` | `SupernumeraryTooth[]`                                                                | Optional list of supernumerary teeth.               |
-| `notes`           | `Record<FdiToothCode, string>`                                                        | Map of FDI tooth codes to free-text clinical notes. |
+| `statuses`        | `ToothStatusMap`                                                                      | Map of FDI tooth codes to clinical statuses.        |
+| `supernumeraries` | `readonly SupernumeraryTooth[]`                                                       | Optional list of supernumerary teeth.               |
+| `notes`           | `Record<string, string>`                                                              | Map of FDI tooth codes to free-text clinical notes. |
 
-### Valid `toothStatus` values
+#### Valid `toothStatus` values
 
 `healthy`, `caries`, `filled`, `crown`, `implant`, `root-canal`, `missing`, `impacted`, `pontic`, `retained-root`.
 
-### Valid FDI tooth codes
+#### Valid FDI tooth codes
 
 - Permanent: `11`–`18`, `21`–`28`, `31`–`38`, `41`–`48`
 - Primary: `51`–`55`, `61`–`65`, `71`–`75`, `81`–`85`
 
-### `supernumeraryTooth` fields
+#### `supernumeraryTooth` fields
 
 | Key        | Required | Type / Allowed Values                                                    |
 | ---------- | -------- | ------------------------------------------------------------------------ |
@@ -175,19 +233,18 @@ All top-level fields are optional (`required` is empty) and `additionalPropertie
 
 > **Runtime note on `between` and `near`:** `validateTeethChartSpec` checks `typeof value === "number"` (finite integer FDI codes such as `[11, 21]` and `11`), while `teeth-chart-spec.schema.json` currently declares `#/$defs/fdiToothCode` as `"type": "string"`. For `statuses` and `notes`, object keys are always strings (`"16"`, `"26"`). Pass numeric FDI codes for `between` and `near` at runtime.
 
-## Runtime Validation Checks
+### Runtime Validation Checks
 
-`validateTeethChartSpec` collects all issues into `TeethChartSpecError.issues` and rejects:
+Each entry in `TeethChartSpecError.issues` has a `path`, `code`, and `message`. YAML syntax errors stop parsing. Once the input has been parsed, the validator reports the field issues it finds together.
 
-- Non-plain root or nested objects (`invalid-type`, `invalid-statuses`, `invalid-notes`, `invalid-supernumerary`)
-- Prototype pollution keys (`__proto__`, `constructor`, `prototype`) (`prototype-pollution`)
-- Unknown keys at top level or inside supernumeraries (`unknown-key`)
-- Invalid `version`, `name`, `dentition`, `notation`, `renderer`, `theme`
-- Invalid or non-canonical FDI tooth keys/codes and non-finite numbers (`invalid-tooth-code`, `non-finite-number`)
-- Invalid tooth status values (`invalid-status`)
-- Missing/empty or duplicate supernumerary IDs (`missing-required-field`, `invalid-id`, `duplicate-supernumerary-id`)
+- YAML syntax, indentation, scalars, duplicate keys, and empty documents (`invalid_syntax`, `invalid_indentation`, `invalid_scalar`, `duplicate_key`, `empty_document`)
+- Root, status map, note map, or supernumerary list or item types (`invalid-type`, `invalid-statuses`, `invalid-notes`, `invalid-supernumeraries`, `invalid-supernumerary`)
+- Forbidden keys and unknown keys at the top level or in a supernumerary entry (`prototype-pollution`, `unknown-key`)
+- Invalid top-level settings (`invalid-version`, `invalid-name`, `invalid-dentition`, `invalid-notation`, `invalid-renderer`, `invalid-theme`)
+- Invalid FDI codes, statuses, or notes (`invalid-tooth-code`, `non-finite-number`, `invalid-status`, `invalid-note`)
+- Missing required fields, duplicate IDs, or invalid fields on supernumerary teeth (`missing-required-field`, `duplicate-supernumerary-id`, `invalid-id`, `invalid-arch`, `invalid-label`, `invalid-between`, `invalid-side`, `invalid-kind`, `invalid-selected`)
 
-## IDE Autocomplete
+### IDE Autocomplete
 
 Add the schema directive as the first line of any YAML file (supported by VS Code with the YAML extension):
 
@@ -201,6 +258,6 @@ For local/offline schemas inside a project with `@blueheartsworkshop/teeth-graph
 # yaml-language-server: $schema=./node_modules/@blueheartsworkshop/teeth-graph/schema/teeth-chart-spec.schema.json
 ```
 
-## Framework Integration
+### Framework Integration
 
-See [Framework integration](./frameworks.md#yaml-spec-integration) for React, Vue 3, Svelte 5, and Web Component examples.
+Explicit props override the corresponding spec values supported by each component. See [Framework integration](./frameworks.md#yaml-spec-integration) for React, Vue 3, Svelte 5, and Web Component examples.
